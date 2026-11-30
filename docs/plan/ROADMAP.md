@@ -72,9 +72,9 @@ What still runs in the browser and is only checked by plausibility. Tile buying 
 
 1. **`verify.ts` stays record-and-clamp** (IDL-89, IDL-208): no flag refuses a save or costs an account its ranking; the server clamps what it can explain (gems, XP, Embers, the trusted economy). Moving more of the economy into server actions (IDL-134) is the real fix.
 2. **Economy actions** by the server where they pay out: castle upgrade (start, cost and finish time in the ledger; today the server only checks the timer on its own clock, `castle_jump`), rebirth/Embers, farm purchases, building costs. Batch them (one call per few seconds) rather than one per click (IDL-134).
-3. **XP award** (IDL-135) of tile purchases and the attribute allocation (the server already models and clamps XP, `cloudSave/xpModel.ts`, and derives the fight level from the saved XP).
+3. **XP award** of tile purchases (IDL-134; the attribute allocation is already the server's): the server already models and clamps XP, `cloudSave/xpModel.ts`, and derives the fight level from the saved XP.
 4. **Merchant and sell** (gold for gear, resource sell/buy, upgrades): server-priced. **Done (IDL-121, `lib/offline/shelf.ts`, `trade.ts`):** the shelf is rolled, rotated and refreshed by the server (sealed random source, server clocks), a shelf piece is bought by its place on that shelf at the server's price, and shop purchases, paid refreshes and resource trades are recorded as spent. Merchant upgrade levels are priced by the server too (`buyUpgrade`), and a craft's resources are checked and recorded (`spendResources`). **Left:** gold and resources themselves stay in the browser until a server-held balance (IDL-134).
-5. **Spawn caps from the real map**: monsters and chests count free tiles from the map; the overall share (`SPAWN_LIMIT`, `ticketCap`) still use an estimate from the owned-tile count.
+5. **Spawn caps from the real map**: **done (IDL-135)**. Monsters, chests and the overall share (`SPAWN_LIMIT`, `ticketCap`) count free tiles from the map the server looks at (`sites.free`, counted in `placeTickets`); the owned-tile estimate is only the fallback until the next look and for rows from before.
 
 Notes from reading the code (not measured against the live project):
 
