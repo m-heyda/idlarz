@@ -13,21 +13,11 @@ import {
 import { RESOURCE_CAP } from '@/config/economy';
 import { calculateResourceRates } from '@/utils/game/income';
 import { buyCost, merchantLevel, merchantUpgradeCost, sellPayout } from '@/utils/game/merchant';
-import {
-	afterRefresh,
-	bestWornGrade,
-	freeRefreshesLeft,
-	generateMerchantStock,
-	paidRefreshesNow,
-	refreshCooldown,
-	refreshCost,
-	shopPriceOf,
-} from '@/lib/merchant';
+import { freeRefreshesLeft, paidRefreshesNow, refreshCooldown, refreshCost, shopPriceOf } from '@/lib/merchant';
 import { emitSaveEvent } from '@/lib/saveEvents';
 import { gearIncome } from '@/lib/gearEconomy';
-import { addDrop, averageItemLevel } from '@/lib/inventory';
+import { addDrop } from '@/lib/inventory';
 import { plainItem } from '@/lib/itemInstance';
-import { castleLevelOf } from '@/lib/castleWard';
 import { ITEM_CATALOG } from '@/catalog';
 import type { Resources } from '@/types/game';
 import { isPositiveNumber, limitCtx, type GameGet, type GameSet } from './base';
@@ -35,7 +25,7 @@ import type { InventorySync } from './inventorySync';
 import audioManager from '@/utils/audioManager';
 
 export const createMerchantSlice = (set: GameSet, get: GameGet, inv: InventorySync) => {
-	const { sendInventoryOp, settlePurchase } = inv;
+	const { sendInventoryOp, settlePurchase, requestShelf } = inv;
 
 	return {
 		// Sell resources to the merchant for gold. Gold and XP cannot be sold.
@@ -114,7 +104,7 @@ export const createMerchantSlice = (set: GameSet, get: GameGet, inv: InventorySy
 			if (added.overflow > 0) return false;
 			// the server did not put it in the bag: the offer is back on the shelf and the price is back in the purse
 			sendInventoryOp(
-				{ action: 'buyOffer', item },
+				{ action: 'buyOffer', index, item },
 				settlePurchase(price, () =>
 					set((s) =>
 						s.merchantStock
@@ -133,28 +123,15 @@ export const createMerchantSlice = (set: GameSet, get: GameGet, inv: InventorySy
 			return true;
 		},
 
-		// A new shelf of goods for gold (the free reshuffle comes with the timer, in `tick`)
+		// A new shelf of goods for gold (the free reshuffle comes with the timer, in `tick`). The server rolls it, keeps the clocks and prices it (IDL-121): the browser only checks what it can see and asks; the new shelf and the price arrive with the answer
 		refreshMerchantStock: () => {
 			const state = get();
-			const castle = castleLevelOf(state.tiles);
 			if (refreshCooldown(state.merchantRefresh, state.playSeconds) > 0) return false;
 			const free = freeRefreshesLeft(state.merchantRefresh, state.playSeconds) > 0;
 			const paid = paidRefreshesNow(state.merchantRefreshes, state.merchantRefresh, state.playSeconds);
 			const cost = free ? 0 : refreshCost(paid, limitCtx(state));
 			if (state.resources.gold < cost) return false;
-			set({
-				resources: { ...state.resources, gold: state.resources.gold - cost },
-				merchantStock: generateMerchantStock(
-					castle,
-					averageItemLevel(state.equipment),
-					Math.random,
-					state.playSeconds,
-					limitCtx(state),
-					bestWornGrade(state.equipment),
-				),
-				merchantRefreshes: paid + (free ? 0 : 1),
-				merchantRefresh: afterRefresh(state.merchantRefresh, state.playSeconds, free, paid),
-			});
+			if (!requestShelf('refresh')) return false;
 			emitSaveEvent('refreshMerchantStock');
 			return true;
 		},
@@ -170,24 +147,50 @@ export const createMerchantSlice = (set: GameSet, get: GameGet, inv: InventorySy
 			if (state.resources.gold < cost) return false;
 			const merchantUpgrades = { ...state.merchantUpgrades, [id]: level + 1 };
 			const grow = id === 'packrat2' ? Array.from({ length: def.effectPerLevel }, () => null) : [];
+			// Foreman and Skinner change the income: the rates follow at once (the other bonuses do not touch them)
+			const ratesFor = (s: ReturnType<GameGet>, upgrades: typeof merchantUpgrades) =>
+				id === 'foreman' || id === 'skinner'
+					? {
+							resourceRates: calculateResourceRates(
+								s.tiles,
+								s.characterStats,
+								s.farmLevels,
+								s.prestige,
+								s.farmUpgrades,
+								upgrades,
+								gearIncome(s.equipment, s.paragonSpent),
+							),
+						}
+					: {};
+			// the server prices the level from the one it knows (IDL-121): the browser previews it, and the answer settles it. A refusal takes the level and the price back; another price is corrected by the difference
+			sendInventoryOp({ action: 'upgrade', id }, (reply) => {
+				if (reply?.ok && reply.upgrade) {
+					const gap = cost - reply.upgrade.cost;
+					const reached = reply.upgrade.level;
+					set((now) => {
+						const levels = merchantLevel(now.merchantUpgrades, id) < reached ? { ...now.merchantUpgrades, [id]: reached } : now.merchantUpgrades;
+						return {
+							merchantUpgrades: levels,
+							resources: gap !== 0 ? { ...now.resources, gold: Math.min(Math.max(0, now.resources.gold + gap), RESOURCE_CAP) } : now.resources,
+							...ratesFor(now, levels),
+						};
+					});
+					return;
+				}
+				set((now) => {
+					const levels = { ...now.merchantUpgrades, [id]: Math.max(0, merchantLevel(now.merchantUpgrades, id) - 1) };
+					return {
+						merchantUpgrades: levels,
+						resources: { ...now.resources, gold: Math.min(now.resources.gold + cost, RESOURCE_CAP) },
+						...ratesFor(now, levels),
+					};
+				});
+			});
 			set({
 				merchantUpgrades,
 				bag: [...state.bag, ...grow],
 				resources: { ...state.resources, gold: state.resources.gold - cost },
-				// Foreman and Skinner change the income: the rates follow at once (the other bonuses do not touch them)
-				...(id === 'foreman' || id === 'skinner'
-					? {
-							resourceRates: calculateResourceRates(
-								state.tiles,
-								state.characterStats,
-								state.farmLevels,
-								state.prestige,
-								state.farmUpgrades,
-								merchantUpgrades,
-								gearIncome(state.equipment, state.paragonSpent),
-							),
-						}
-					: {}),
+				...ratesFor(state, merchantUpgrades),
 			});
 			audioManager.playSound('buysell');
 			return true;

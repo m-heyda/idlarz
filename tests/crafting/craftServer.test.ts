@@ -306,3 +306,28 @@ test('crafting XP is scaled by CRAFTING.xpScale: a Minor Healing Potion gives ab
 	assert.equal(craftXpOf(RECIPE_BY_ID.potion_minor, 10), Math.round(one * 10 * 1e6) / 1e6, 'a batch is the one-craft value times the count, without drift');
 	assert.equal(craftXpOf(RECIPE_BY_ID.potion_minor, 0), 0);
 });
+
+// IDL-121: the resources a craft used are taken off what the server believes the player holds
+
+test('a craft records its resources as gone since the save; a craft the player could not have paid for is refused whole', async () => {
+	const p = await player();
+	const r = await craft(p, 'glass_vial', 3, 10 * SEC);
+	assert.equal(r.ok, true);
+	assert.deepEqual(p.ledger().stats.tradeSince.sold, { stone: 30, coal: 15 }, '10 stone and 5 coal per vial');
+
+	const stats = p.ledger().stats;
+	p.m.ledgers.set('u1', { ...p.ledger(), stats: { ...stats, tradeSince: { ...stats.tradeSince, sold: { ...stats.tradeSince.sold, stone: 1e300 } } } });
+	const refused = await craft(p, 'glass_vial', 1, 20 * SEC);
+	assert.equal(refused.ok, false);
+	assert.equal(refused.reason, 'no_resources');
+	assert.equal(p.ledger().craft.queue.length, 1, 'nothing was queued by the refused craft');
+});
+
+test('cancelling a batch gives its resources back on the record', async () => {
+	const p = await player();
+	await craft(p, 'glass_vial', 3, 10 * SEC);
+	assert.deepEqual(p.ledger().stats.tradeSince.sold, { stone: 30, coal: 15 });
+	const cancelled = ok(await craftStep(p.m.deps, 'u1', key(), { action: 'cancel', slot: 0 }, T0 + 12 * SEC));
+	assert.equal(cancelled.ok, true);
+	assert.deepEqual(p.ledger().stats.tradeSince.sold, {}, 'the units are back');
+});
