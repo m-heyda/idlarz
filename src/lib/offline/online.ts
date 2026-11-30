@@ -39,10 +39,13 @@ import { applyOpen } from '@/lib/offline/openChest';
 import { combatView, dismissTicket, runCombat, type CombatEnv } from '@/lib/offline/fight';
 import type { CombatCommand, QueueResult } from '@/lib/offline/fightTypes';
 import { addTotals, type GrantTotals, type Ledger } from '@/lib/offline/ledger';
-import { applyOp, needsNoFight, receiveInto, sellContextOf, shopCostOf, type InventoryOp } from '@/lib/offline/inventory';
+import { MERCHANT_UPGRADES } from '@/config/merchant';
+import { RECIPE_BY_ID } from '@/catalog/recipes';
+import { craftCostFactor, craftNeeds } from '@/lib/crafting';
+import { applyOp, growBag, needsNoFight, receiveInto, sellContextOf, shopCostOf, type InventoryOp } from '@/lib/offline/inventory';
 import { sealedRng } from '@/lib/offline/seal';
 import { recordChest, recordCraft, recordCraftedRare, recordRock } from '@/lib/offline/stats';
-import { buyResource, sellResource, spendGold } from '@/lib/offline/trade';
+import { buyResource, buyUpgrade, returnResources, sellResource, spendGold, spendResources, upgradesWithServerLevels } from '@/lib/offline/trade';
 import { buyOffer, shelfAfterRebirth, shelfStep } from '@/lib/offline/shelf';
 import {
 	UNCLAIMED_SEC,
@@ -429,6 +432,17 @@ export const inventoryStep = (deps: ServiceDeps, userId: string, key: string, op
 			if (!bought) return refusal();
 			return { ledger: bought.ledger, value: { ok: true, gold: 0, count: 0, inv: bought.inv, serverNowSec: ctx.nowSec } };
 		}
+		if (op.action === 'upgrade') {
+			// a merchant upgrade level (IDL-121): priced from the level the server knows and recorded as spent; Pack Rat grows the server's bag at once
+			const bought = buyUpgrade(ledger, ctx.stored, ctx.nowSec, op.id);
+			if (!bought) return refusal();
+			const slots = op.id === 'packrat2' ? MERCHANT_UPGRADES.packrat2.effectPerLevel : 0;
+			const inv = growBag(ledger.inv!, slots);
+			return {
+				ledger: { ...bought.ledger, inv },
+				value: { ok: true, gold: 0, count: 0, inv, serverNowSec: ctx.nowSec, upgrade: { id: op.id, level: bought.level, cost: bought.cost } },
+			};
+		}
 		const blocked = needsNoFight(op) && !!ledger.combat?.fight;
 		const result = blocked ? null : applyOp(ledger.inv!, op, sellContextOf(ctx.stored.core));
 		if (!result || !result.ok) return refusal();
@@ -480,6 +494,17 @@ export const craftStep = (deps: ServiceDeps, userId: string, key: string, reques
 						: request.action === 'enchant'
 							? applyEnchant(ledger.inv!, ledger.craft, request.index, request.mode, request.affix, nowMs, env)
 							: applyCancel(ledger.inv!, ledger.craft, request.slot, nowMs, env);
+		// the browser paid the resources; the server checks they could have been paid and takes them off what it believes the player holds (a cancel gives them back) (IDL-121)
+		let paidLedger = ledger;
+		let paidReason: CraftReply['reason'];
+		if (result.ok && 'recipeId' in request && request.count > 0) {
+			const recipe = Object.prototype.hasOwnProperty.call(RECIPE_BY_ID, request.recipeId) ? RECIPE_BY_ID[request.recipeId] : undefined;
+			const needs = recipe ? craftNeeds(recipe, request.count, craftCostFactor(env.limits)).resources : [];
+			const spent = spendResources(ledger, ctx.stored, ctx.nowSec, needs);
+			if (spent) paidLedger = spent;
+			else paidReason = 'no_resources';
+		} else if (result.ok && result.refund?.length) paidLedger = returnResources(ledger, result.refund);
+		if (paidReason) return { ledger, value: { ok: false, reason: paidReason, crafted: 0, inv: ledger.inv!, craft: ledger.craft, serverNowSec: ctx.nowSec } };
 		const value: CraftReply = {
 			ok: result.ok,
 			...(result.reason ? { reason: result.reason } : {}),
@@ -494,10 +519,10 @@ export const craftStep = (deps: ServiceDeps, userId: string, key: string, reques
 		return {
 			ledger: result.ok
 				? {
-						...ledger,
+						...paidLedger,
 						inv: result.inv,
 						craft: result.craft,
-						stats: recordCraftedRare(recordCraft(ledger.stats, result.crafted ?? 0), craftedGearAdded(ledger.inv!, result.inv)),
+						stats: recordCraftedRare(recordCraft(paidLedger.stats, result.crafted ?? 0), craftedGearAdded(ledger.inv!, result.inv)),
 					}
 				: ledger,
 			value,
@@ -557,7 +582,13 @@ export const rebirthStep = (
 		const picked = resolveKeep(inv, keep, keepSlots(judged.to));
 		if (!picked.ok) return { ledger: ctx.ledger, value: { ok: false, reason: 'bad_keep', to: 0, gain: 0, inv, serverNowSec: ctx.nowSec } };
 		const wiped: Inventory = {
-			...rebirthInventory(inv, ctx.stored.core.merchantUpgrades, ctx.stored.core.prestige, ctx.stored.core.playerClass, picked.items),
+			...rebirthInventory(
+				inv,
+				upgradesWithServerLevels(ctx.stored.core.merchantUpgrades, ctx.ledger.stats.tradeSince.upgrades),
+				ctx.stored.core.prestige,
+				ctx.stored.core.playerClass,
+				picked.items,
+			),
 			rebirth: {
 				to: judged.to,
 				gain: judged.gain,

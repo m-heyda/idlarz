@@ -147,24 +147,50 @@ export const createMerchantSlice = (set: GameSet, get: GameGet, inv: InventorySy
 			if (state.resources.gold < cost) return false;
 			const merchantUpgrades = { ...state.merchantUpgrades, [id]: level + 1 };
 			const grow = id === 'packrat2' ? Array.from({ length: def.effectPerLevel }, () => null) : [];
+			// Foreman and Skinner change the income: the rates follow at once (the other bonuses do not touch them)
+			const ratesFor = (s: ReturnType<GameGet>, upgrades: typeof merchantUpgrades) =>
+				id === 'foreman' || id === 'skinner'
+					? {
+							resourceRates: calculateResourceRates(
+								s.tiles,
+								s.characterStats,
+								s.farmLevels,
+								s.prestige,
+								s.farmUpgrades,
+								upgrades,
+								gearIncome(s.equipment, s.paragonSpent),
+							),
+						}
+					: {};
+			// the server prices the level from the one it knows (IDL-121): the browser previews it, and the answer settles it. A refusal takes the level and the price back; another price is corrected by the difference
+			sendInventoryOp({ action: 'upgrade', id }, (reply) => {
+				if (reply?.ok && reply.upgrade) {
+					const gap = cost - reply.upgrade.cost;
+					const reached = reply.upgrade.level;
+					set((now) => {
+						const levels = merchantLevel(now.merchantUpgrades, id) < reached ? { ...now.merchantUpgrades, [id]: reached } : now.merchantUpgrades;
+						return {
+							merchantUpgrades: levels,
+							resources: gap !== 0 ? { ...now.resources, gold: Math.min(Math.max(0, now.resources.gold + gap), RESOURCE_CAP) } : now.resources,
+							...ratesFor(now, levels),
+						};
+					});
+					return;
+				}
+				set((now) => {
+					const levels = { ...now.merchantUpgrades, [id]: Math.max(0, merchantLevel(now.merchantUpgrades, id) - 1) };
+					return {
+						merchantUpgrades: levels,
+						resources: { ...now.resources, gold: Math.min(now.resources.gold + cost, RESOURCE_CAP) },
+						...ratesFor(now, levels),
+					};
+				});
+			});
 			set({
 				merchantUpgrades,
 				bag: [...state.bag, ...grow],
 				resources: { ...state.resources, gold: state.resources.gold - cost },
-				// Foreman and Skinner change the income: the rates follow at once (the other bonuses do not touch them)
-				...(id === 'foreman' || id === 'skinner'
-					? {
-							resourceRates: calculateResourceRates(
-								state.tiles,
-								state.characterStats,
-								state.farmLevels,
-								state.prestige,
-								state.farmUpgrades,
-								merchantUpgrades,
-								gearIncome(state.equipment, state.paragonSpent),
-							),
-						}
-					: {}),
+				...ratesFor(state, merchantUpgrades),
 			});
 			audioManager.playSound('buysell');
 			return true;

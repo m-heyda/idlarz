@@ -12,7 +12,8 @@ import { countJunk, isJunk } from '../../src/lib/loot/junk';
 import { addDrop, emptyBag } from '../../src/lib/inventory';
 import { plainItem, sellValueOf } from '../../src/lib/itemInstance';
 import { sellPayout } from '../../src/utils/game/merchant';
-import { MERCHANT_GOODS } from '../../src/config/merchant';
+import { MERCHANT_GOODS, MERCHANT_UPGRADES } from '../../src/config/merchant';
+import { merchantUpgradeCost } from '../../src/utils/game/merchant';
 import { refreshCost, shopPriceOf } from '../../src/lib/merchant';
 import { TRADE_RECORD_MAX_AGE_SEC, TRADE_SLACK, TRADE_SLACK_UNITS } from '../../src/lib/offline/trade';
 import { ITEM_CATALOG, LOOT_PROFILES } from '../../src/catalog';
@@ -797,4 +798,39 @@ test('a shop potion is priced by the server and recorded as spent', async () => 
 	const before = spentOf(p);
 	assert.equal((await op(p, { action: 'buyShop', id: 'steel_helm', qty: 1 })).ok, false);
 	assert.equal(spentOf(p), before);
+});
+
+/** A player whose last save holds a lot of gold, so the price of an upgrade is plausible */
+const richPlayer = () => {
+	const state = game();
+	state.resources = { ...state.resources, gold: 1e12 };
+	return player(state);
+};
+
+test('a merchant upgrade level is priced by the server from the level it knows, recorded as spent, and compounds; an unknown, retired or maxed one is refused', async () => {
+	const p = await richPlayer();
+	const first = await op(p, { action: 'upgrade', id: 'haggler' });
+	assert.equal(first.ok, true);
+	assert.equal(first.upgrade!.level, 1);
+	assert.equal(first.upgrade!.cost, merchantUpgradeCost('haggler', 0));
+	assert.equal(spentOf(p), first.upgrade!.cost);
+	const second = await op(p, { action: 'upgrade', id: 'haggler' });
+	assert.equal(second.upgrade!.level, 2, 'the next level is priced from the one the server holds, not from a save');
+	assert.equal(second.upgrade!.cost, merchantUpgradeCost('haggler', 1));
+	assert.equal(p.m.ledgers.get(p.id)!.stats.tradeSince.upgrades!.haggler, 2);
+	for (const id of ['nonsense', 'packrat', '__proto__']) assert.equal((await op(p, { action: 'upgrade', id })).ok, false, id);
+});
+
+test('Pack Rat grows the server bag at once', async () => {
+	const p = await richPlayer();
+	const before = p.inv().bag.length;
+	const bought = await op(p, { action: 'upgrade', id: 'packrat2' });
+	assert.equal(bought.ok, true);
+	assert.equal(bought.inv.bag.length, before + MERCHANT_UPGRADES.packrat2.effectPerLevel);
+});
+
+test('an upgrade the player could not have paid for is refused and records nothing', async () => {
+	const p = await player(); // 100 gold in the last save
+	assert.equal((await op(p, { action: 'upgrade', id: 'packrat2' })).ok, false);
+	assert.equal(spentOf(p), 0);
 });

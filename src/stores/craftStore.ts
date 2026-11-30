@@ -18,6 +18,7 @@ const REFUSAL: Record<CraftRefusal, string> = {
 	locked: 'Your crafting level is too low.',
 	too_fast: 'Slow down: one craft per second.',
 	no_components: 'Not enough components.',
+	no_resources: 'Not enough resources.',
 	stock_full: 'The component stock is full.',
 	bag_full: 'Your bag is full.',
 	not_in_stash: 'None of that in the crafting stash.',

@@ -219,6 +219,7 @@ export const needsNoFight = (op: InventoryOp): boolean =>
 	op.action !== 'buyShop' &&
 	op.action !== 'buyOffer' &&
 	op.action !== 'shelf' &&
+	op.action !== 'upgrade' &&
 	op.action !== 'autoSell' &&
 	op.action !== 'use' &&
 	op.action !== 'open' &&
@@ -365,6 +366,7 @@ export const applyOp = (inv: Inventory, op: InventoryOp, sellCtx: SellContext): 
 			return refused(inv);
 		case 'buyOffer':
 		case 'shelf':
+		case 'upgrade':
 			// the shelf is the server's (IDL-121): a piece is bought from it, and it is rolled, by `lib/offline/shelf.ts`
 			return refused(inv);
 	}
@@ -376,6 +378,10 @@ export const receiveOffer = (inv: Inventory, item: ItemInstance): Inventory | nu
 	const added = addDrop(inv.bag, { kind: 'gear', item });
 	return added.overflow > 0 ? null : bump(inv, { bag: added.bag });
 };
+
+/** The bag with `slots` more places (the Pack Rat upgrade the server just priced), never past the hard limit. A bigger bag shows as a new version. */
+export const growBag = (inv: Inventory, slots: number): Inventory =>
+	slots > 0 ? bump(inv, { bag: padBag(inv.bag, Math.min(HARD_LIMITS.bagSize, inv.bag.length + slots)) }) : inv;
 
 /** What a `buyShop` costs: the catalog price times the quantity (null for something the shop does not sell). */
 export const shopCostOf = (op: Extract<InventoryOp, { action: 'buyShop' }>): number | null => {
@@ -431,6 +437,8 @@ export const parseOp = (raw: unknown): InventoryOp | null => {
 						...(isRecord(raw.item) ? { item: raw.item as unknown as ItemInstance } : {}),
 					}
 				: null;
+		case 'upgrade':
+			return typeof raw.id === 'string' && raw.id.length <= 40 ? { action: 'upgrade', id: raw.id } : null;
 		case 'shelf':
 			return raw.mode === 'rotate' || raw.mode === 'refresh' ? { action: 'shelf', mode: raw.mode } : null;
 		default:

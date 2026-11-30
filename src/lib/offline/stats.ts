@@ -100,13 +100,15 @@ export const emptyShelf = (): ShelfRecord => ({ at: 0, rolls: 0, paid: 0, refres
 export interface TradeSince {
 	sold: Record<string, number>;
 	boughtGold: number;
+	/** Merchant upgrade levels the server priced since the last accepted save (IDL-121): per upgrade id, the level reached. A save that holds that level releases the entry. Additive: absent reads as none. */
+	upgrades?: Record<string, number>;
 	/** Server time (s) the record started holding something: a record that no save has accounted for within `TRADE_RECORD_MAX_AGE_SEC` is dropped (`settleTrades`). Additive: absent reads as "start at the next settle". */
 	since?: number;
 }
 
 export const emptyTrade = (): TradeSince => ({ sold: {}, boughtGold: 0 });
 
-export const isEmptyTrade = (t: TradeSince): boolean => t.boughtGold === 0 && Object.keys(t.sold).length === 0;
+export const isEmptyTrade = (t: TradeSince): boolean => t.boughtGold === 0 && Object.keys(t.sold).length === 0 && Object.keys(t.upgrades ?? {}).length === 0;
 
 /** Counters are written to the ledger at most this often by the save path (kills and chests are written with their own request, which writes the ledger anyway). */
 export const STATS_EVERY_MS = 10 * 60_000;
@@ -161,7 +163,8 @@ const tradeOf = (value: unknown): TradeSince => {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return emptyTrade();
 	const t = value as Record<string, unknown>;
 	const since = num(t.since);
-	return { sold: counts(t.sold), boughtGold: num(t.boughtGold), ...(since > 0 ? { since } : {}) };
+	const upgrades = counts(t.upgrades);
+	return { sold: counts(t.sold), boughtGold: num(t.boughtGold), ...(Object.keys(upgrades).length > 0 ? { upgrades } : {}), ...(since > 0 ? { since } : {}) };
 };
 
 const ids = (value: unknown): string[] =>

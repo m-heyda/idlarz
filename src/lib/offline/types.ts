@@ -52,6 +52,8 @@ export type InventoryOp =
 	| { action: 'buyOffer'; index?: number; item?: ItemInstance }
 	/** The merchant's shelf (IDL-121): `rotate` asks for the shelf, rolled again when its time is up; `refresh` is a free or paid refresh. The server's clocks decide, and the answer carries the shelf (`InventoryReply.shelf`) */
 	| { action: 'shelf'; mode: 'rotate' | 'refresh' }
+	/** One level of a merchant upgrade (IDL-121): the server prices it from the level it knows and records the spend; the answer carries the level and the price (`InventoryReply.upgrade`) */
+	| { action: 'upgrade'; id: string }
 	/** The merchant's resource trades (IDL-319): priced on the server, judged against what the last save and the rates can explain (`lib/offline/trade.ts`) */
 	| { action: 'sellResource'; resource: string; qty: number }
 	| { action: 'buyResource'; resource: string; qty: number }
@@ -193,6 +195,8 @@ export interface InventoryReply {
 	opened?: OpenedChest;
 	/** The merchant's shelf as the server holds it (only on a `shelf` operation and only when it did something; times are server seconds, see `ShelfRecord`) */
 	shelf?: ShelfReply;
+	/** The upgrade level the server reached and what it cost (only on an `upgrade` operation that was done) */
+	upgrade?: { id: string; level: number; cost: number };
 }
 
 /** The merchant's shelf in an answer: the offers, the server's refresh record and the gold a paid refresh cost (0 for a free one or a plain look). */
@@ -253,6 +257,8 @@ export type CraftRefusal =
 	| 'locked'
 	| 'too_fast'
 	| 'no_components'
+	/** The resources of a craft are more than the player could plausibly hold (IDL-121) */
+	| 'no_resources'
 	| 'stock_full'
 	| 'bag_full'
 	| 'queue_full'

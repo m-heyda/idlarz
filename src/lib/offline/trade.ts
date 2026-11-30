@@ -1,10 +1,17 @@
-import { MERCHANT_BUYABLE, MERCHANT_MAX_TRADE_QTY, MERCHANT_RESOURCE_PRICES } from '@/config/merchant';
+import {
+	MERCHANT_BUYABLE,
+	MERCHANT_MAX_TRADE_QTY,
+	MERCHANT_RESOURCE_PRICES,
+	MERCHANT_RETIRED,
+	MERCHANT_UPGRADES,
+	type MerchantUpgradeId,
+} from '@/config/merchant';
 import type { StoredSave } from '@/lib/cloudSave/pipeline';
 import { isRecord } from '@/lib/isRecord';
 import { sellContextOf } from '@/lib/offline/inventory';
 import { addTotals, type GrantTotals, type Ledger } from '@/lib/offline/ledger';
 import { emptyTrade, isEmptyTrade, recordSale, type TradeSince } from '@/lib/offline/stats';
-import { buyCost, sellPayout } from '@/utils/game/merchant';
+import { buyCost, merchantUpgradeCost, sellPayout } from '@/utils/game/merchant';
 
 // SERVER ONLY. The merchant's resource trades (IDL-319): the price, the Haggler and Idol bonuses and the buy multiplier are worked out here, from the last accepted save, never from a figure the browser sends. The browser still previews the trade
 // at once and the answer settles it (the same optimistic path as every inventory change). The server cannot see the live stock (it lives in the browser's save), so a trade is judged against an **upper bound** of what the player can hold: the last accepted
@@ -61,7 +68,13 @@ const unexplained = (estimate: number, amount: number, have: number): number => 
  * later, correct save arrives the rest is released and an honest player is never held back for ever. The same goes for the gold a purchase should have cost. A record that no save has released within {@link TRADE_RECORD_MAX_AGE_SEC}
  * (10 minutes since its first trade) is dropped whole: a purchase the browser lost (a reload, a retry that undid it) never shows as a debit in any save, and would otherwise cut the gold bound for ever. A new run (rebirth, New Game) or a first save starts the record again.
  */
-export const settleTrades = (ledger: Ledger, previous: StoredSave | null, newCore: { resources?: unknown }, nowSec: number, newRun: boolean): TradeSince => {
+export const settleTrades = (
+	ledger: Ledger,
+	previous: StoredSave | null,
+	newCore: { resources?: unknown; merchantUpgrades?: unknown },
+	nowSec: number,
+	newRun: boolean,
+): TradeSince => {
 	const trade = ledger.stats.tradeSince;
 	if (newRun || !previous || isEmptyTrade(trade)) return emptyTrade();
 	// a record nothing has released for too long is dropped; one from before the age was kept starts counting now
@@ -73,7 +86,15 @@ export const settleTrades = (ledger: Ledger, previous: StoredSave | null, newCor
 		const left = unexplained(stockEstimate(ledger, previous, nowSec, resource), units, num(resources[resource]));
 		if (left > 0) sold[resource] = left;
 	}
-	const left: TradeSince = { sold, boughtGold: unexplained(stockEstimate(ledger, previous, nowSec, 'gold'), trade.boughtGold, num(resources.gold)) };
+	// an upgrade level stays on the record until a save holds it (IDL-121)
+	const levels = isRecord(newCore.merchantUpgrades) ? newCore.merchantUpgrades : {};
+	const upgrades: Record<string, number> = {};
+	for (const [id, level] of Object.entries(trade.upgrades ?? {})) if (level > num(levels[id])) upgrades[id] = level;
+	const left: TradeSince = {
+		sold,
+		boughtGold: unexplained(stockEstimate(ledger, previous, nowSec, 'gold'), trade.boughtGold, num(resources.gold)),
+		...(Object.keys(upgrades).length > 0 ? { upgrades } : {}),
+	};
 	return isEmptyTrade(left) ? left : { ...left, since };
 };
 
@@ -156,4 +177,83 @@ export const spendGold = (ledger: Ledger, stored: StoredSave, nowSec: number, co
 	const record = liveTrade(ledger.stats.tradeSince, nowSec);
 	if (cost > stockBound(ledger, stored, nowSec, 'gold', 0, record.boughtGold)) return null;
 	return { ...ledger, stats: { ...ledger.stats, tradeSince: { ...record, since: record.since ?? nowSec, boughtGold: record.boughtGold + cost } } };
+};
+
+/** The merchant levels of a save with the ones the server priced since added (the larger of each): what a rebirth reads, so a Pack Rat level bought a moment before it is not lost. */
+export const upgradesWithServerLevels = (saved: unknown, priced: Record<string, number> | undefined): Record<string, number> => {
+	const out: Record<string, number> = isRecord(saved) ? { ...(saved as Record<string, number>) } : {};
+	for (const [id, level] of Object.entries(priced ?? {})) out[id] = Math.max(out[id] ?? 0, level);
+	return out;
+};
+
+/**
+ * The level of a merchant upgrade the server knows: the last accepted save's, or the level the server itself priced since (the larger).
+ *
+ * @category Economy/Merchant
+ * @order 13
+ */
+export const knownUpgradeLevel = (ledger: Ledger, stored: StoredSave, nowSec: number, id: string): number => {
+	const saved = isRecord(stored.core.merchantUpgrades) ? num(stored.core.merchantUpgrades[id]) : 0;
+	return Math.max(saved, liveTrade(ledger.stats.tradeSince, nowSec).upgrades?.[id] ?? 0);
+};
+
+/**
+ * Buys one level of a merchant upgrade (IDL-121): the cost is `merchantUpgradeCost` of the level the server knows (never a figure from the browser), recorded as spent like any merchant purchase, and the new level goes on the since-save record
+ * so the next upgrade is priced from it and a flagged save cannot lose it (`restoreMerchantLevels`). Refused for an unknown or retired upgrade, one at its top level, or a price the player cannot plausibly pay.
+ *
+ * @category Economy/Merchant
+ * @order 14
+ * @formula
+ * price = ceil(baseCost x costGrowth ^ known level)
+ */
+export const buyUpgrade = (ledger: Ledger, stored: StoredSave, nowSec: number, id: string): { ledger: Ledger; level: number; cost: number } | null => {
+	if (!Object.prototype.hasOwnProperty.call(MERCHANT_UPGRADES, id) || MERCHANT_RETIRED.has(id)) return null;
+	const upgrade = id as MerchantUpgradeId;
+	const level = knownUpgradeLevel(ledger, stored, nowSec, id);
+	if (level >= MERCHANT_UPGRADES[upgrade].maxLevel) return null;
+	const cost = merchantUpgradeCost(upgrade, level);
+	const spent = spendGold(ledger, stored, nowSec, cost);
+	if (!spent) return null;
+	const record = spent.stats.tradeSince;
+	return {
+		cost,
+		level: level + 1,
+		ledger: {
+			...spent,
+			stats: { ...spent.stats, tradeSince: { ...record, since: record.since ?? nowSec, upgrades: { ...record.upgrades, [id]: level + 1 } } },
+		},
+	};
+};
+
+/**
+ * Takes merchant resources a craft used (the browser paid them, as it holds the stock) off what the server believes the player holds (IDL-121): each amount must fit under what the last save, the income since and the server's own grants can explain
+ * ({@link stockBound}, the same loose bound as a sale), and it goes on the sold-since-save record, so the next save has to show the resources gone and one resource cannot be spent twice. Refused (null) for a craft the player could not have paid.
+ *
+ * @category Economy/Merchant
+ * @order 15
+ */
+export const spendResources = (ledger: Ledger, stored: StoredSave, nowSec: number, used: readonly { key: string; qty: number }[]): Ledger | null => {
+	if (used.length === 0) return ledger;
+	const record = liveTrade(ledger.stats.tradeSince, nowSec);
+	const sold = { ...record.sold };
+	for (const { key, qty } of used) {
+		if (!Number.isFinite(qty) || qty < 0) return null;
+		const have = sold[key] ?? 0;
+		if (qty > stockBound(ledger, stored, nowSec, key, have)) return null;
+		sold[key] = have + qty;
+	}
+	return { ...ledger, stats: { ...ledger.stats, tradeSince: { ...record, since: record.since ?? nowSec, sold } } };
+};
+
+/** Gives resources back to the sold-since-save record (a cancelled craft refunds them): nothing goes below zero. */
+export const returnResources = (ledger: Ledger, used: readonly { key: string; qty: number }[]): Ledger => {
+	const record = ledger.stats.tradeSince;
+	if (used.length === 0 || Object.keys(record.sold).length === 0) return ledger;
+	const sold = { ...record.sold };
+	for (const { key, qty } of used) {
+		const left = (sold[key] ?? 0) - Math.max(0, qty);
+		if (left > 0) sold[key] = left;
+		else delete sold[key];
+	}
+	return { ...ledger, stats: { ...ledger.stats, tradeSince: { ...record, sold } } };
 };

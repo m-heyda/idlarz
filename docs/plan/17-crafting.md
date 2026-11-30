@@ -16,7 +16,7 @@ The top tiers need recipe costs ten times higher or more, with a `craft-sim` ret
 
 ### 3. Materials are still paid by the browser
 
-Resources are client-held, so the server cannot deduct them: the browser pays and the spend is checked by the spending audit (a client that does not pay is flagged and unranked). **Enforced crafting** needs the server-priced merchant (IDL-121) or the server-owned economy (IDL-134); crafting is a strong reason to schedule them.
+Resources are client-held, so the server cannot deduct them: the browser pays. Since IDL-121 the server takes each craft's merchant resources off what it believes the player holds (the same loose bound and since-save record as a resource sale, `spendResources` in `trade.ts`; a cancel gives them back), so a craft the player could not have paid for is refused (`no_resources`) and the next save has to show the resources gone. Exact enforcement (a server-held stock) needs the server-owned economy (IDL-134).
 
 ### 4. Skill materials (IDL-359)
 
