@@ -82,10 +82,15 @@ export const trustedEconomy = (prev: SaveSummary | null, claimed: SaveSummary, r
  * Merchant levels the stored game keeps when they are not paid for (IDL-168): no higher than the last trusted save held them. Pack Rat is
  * left alone (its bag survives a rebirth, so its levels were paid in earlier runs and cannot be judged against this run's play time).
  */
-export const restoreMerchantLevels = (claimed: Record<string, number>, trusted: Record<string, number> | undefined): Record<string, number> => {
+export const restoreMerchantLevels = (
+	claimed: Record<string, number>,
+	trusted: Record<string, number> | undefined,
+	pricedByServer: Record<string, number> | undefined = undefined,
+): Record<string, number> => {
 	const out: Record<string, number> = {};
 	for (const [id, level] of Object.entries(claimed)) {
-		const kept = (PACKRAT_IDS as readonly string[]).includes(id) ? level : Math.min(level, trusted?.[id] ?? 0);
+		// the levels the server itself priced since the trusted save are paid for too (IDL-121)
+		const kept = (PACKRAT_IDS as readonly string[]).includes(id) ? level : Math.min(level, Math.max(trusted?.[id] ?? 0, pricedByServer?.[id] ?? 0));
 		if (kept > 0 && id in MERCHANT_UPGRADES) out[id as MerchantUpgradeId] = kept;
 	}
 	return out;

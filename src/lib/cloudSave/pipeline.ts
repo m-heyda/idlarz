@@ -374,7 +374,11 @@ export const acceptSave = async (
 		if (worth.exceeds && baseline)
 			state = {
 				...state,
-				merchantUpgrades: restoreMerchantLevels(state.merchantUpgrades, baseline.core.merchantUpgrades as Record<string, number> | undefined),
+				merchantUpgrades: restoreMerchantLevels(
+					state.merchantUpgrades,
+					baseline.core.merchantUpgrades as Record<string, number> | undefined,
+					ledger?.stats.tradeSince.upgrades,
+				),
 			};
 		const restored = summarize(state);
 		restored.derived.xpBase = summary.derived.xpBase;
