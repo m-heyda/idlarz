@@ -5,7 +5,9 @@ import { CASTLE_WARD } from '../../src/config/castle';
 import { SPAWN_LIMIT } from '../../src/config/spawns';
 import { castleLevelOf } from '../../src/lib/castleWard';
 import { freeTiles, spawnCap } from '../../src/lib/spawnLimits';
-import { ticketCap, TICKET_CAP } from '../../src/lib/offline/tickets';
+import { emptyBank, siteKey, ticketCap, TICKET_CAP } from '../../src/lib/offline/tickets';
+import { placeTickets } from '../../src/lib/offline/placement';
+import { sealedRng } from '../../src/lib/offline/seal';
 import { pickPersisted } from '../../src/lib/sanitizeSave';
 import { summarize } from '../../src/lib/cloudSave/summary';
 import { syntheticWorld } from '../../src/utils/worldGen';
@@ -56,4 +58,23 @@ test('IDL-221: the save summary counts the lakes the cap subtracts', () => {
 	growTo(40);
 	const s = summarize(pickPersisted(api()));
 	assert.equal(s.derived.lakesOwned, biomeCount(api().tiles, 'lake'));
+});
+
+test('IDL-135: a look at the map counts the free land from the real map, and the cap uses it while the look is of the land the save describes', () => {
+	const castleLevel = 1;
+	const world = syntheticWorld(400, 3);
+	const lakes = biomeCount(world, 'lake');
+	const { owned } = world.stats;
+	const rebirths = 0;
+	const key = siteKey({ tilesOwned: owned, castleLevel, rebirths });
+	const looked = placeTickets(emptyBank(0), world, key, rebirths, (kind, n) => sealedRng('free-secret-0123456789abcd', 'u1', 1, kind, n));
+	assert.equal(looked.sites!.free, freeTiles(world, castleLevel), 'the look counts what the browser counts');
+	const ctx = { luck: 0, tilesOwned: owned, lakesOwned: lakes, castleLevel, rebirths };
+	assert.equal(ticketCap(ctx, { ...looked, sitesKey: key }), ticketCap(ctx), 'the same land gives the same cap as the estimate');
+	// a map the save's counts do not describe (the estimate would say 400 tiles of land) holds only what is really there
+	const real = { sites: { monster: 5, boss: 1, free: 20 }, sitesKey: key };
+	assert.equal(ticketCap(ctx, real), Math.max(SPAWN_LIMIT.minAllowed, Math.floor(20 * SPAWN_LIMIT.maxFraction)), 'the real count wins');
+	// until the next look (the land changed) and for a row from before the count, the estimate holds
+	assert.equal(ticketCap(ctx, { ...real, sitesKey: 'older' }), ticketCap(ctx), 'a look of other land is not used');
+	assert.equal(ticketCap(ctx, { sites: { monster: 5, boss: 1 }, sitesKey: key }), ticketCap(ctx), 'a row without the count falls back to the estimate');
 });

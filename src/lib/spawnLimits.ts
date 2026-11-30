@@ -11,7 +11,7 @@ export const wardTiles = (castleLevel: number): number => (castleLevel >= CASTLE
 
 /**
  * Owned land a monster or chest can stand on: not the castle, not a lake, outside the ward. An estimate, never below 0.
- * One formula for the client (`freeTiles`, from the live map) and the server (`ticketCap`, from the save's counts), so the same map gives the same cap.
+ * One formula for the client (`freeTiles`, from the live map) and the server (`ticketCap`, from the real map at its last look, `sites.free`, or from the save's counts before one), so the same map gives the same cap.
  *
  * @formula free = max(0, owned - castle - lakes - wardTiles(castleLevel))
  */
