@@ -16,6 +16,7 @@ const num = (value: unknown): number | null => (typeof value === 'number' && Num
  * The read-only `away` block of `GET /api/auth/me`: gap = now minus the later of the ledger anchor and the last accepted save (as `claimOffline` measures it), with the cap and efficiency the last
  * save stored (`derived.offlineCapSec` / `offlineEfficiency`, the base limits when an older row lacks them). `null` with no save, an unreadable time, or a gap under `offlineMinGapSec` (nothing to show).
  * It never claims anything and never touches the ledger.
+ * Save flags do not change the bar: they only record and the claim never reads them, so the bar shows what the claim will pay (IDL-384).
  *
  * @category Saves & Server/Away time
  * @order 2

@@ -49,3 +49,11 @@ test('the ledger anchor is read with the client given for it: the player token m
 	assert.equal((await loadAway(user, 'u1', NOW))?.gapSec, 5 * 3600, 'with only the player token the ledger read is refused and the save time counts');
 	assert.equal((await loadAway(user, 'u1', NOW, server))?.gapSec, 2 * 3600, 'read with the server client, the later anchor counts');
 });
+
+test('save flags never change the away bar: they only record, and the claim does not read them (IDL-384)', async () => {
+	const saved = { server_saved_at: new Date(NOW - 5 * H).toISOString(), derived, flags: ['gold_jump', 'discovered_illegal'] };
+	const clean = { ...saved, flags: [] };
+	const flagged = await loadAway(fakeDb({ player_saves: saved }), 'u1', NOW);
+	assert.deepEqual(flagged, await loadAway(fakeDb({ player_saves: clean }), 'u1', NOW));
+	assert.deepEqual(flagged, { gapSec: 5 * 3600, capSec: 9 * 3600, efficiency: 0.6 });
+});
