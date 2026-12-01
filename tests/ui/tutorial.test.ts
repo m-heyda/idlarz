@@ -27,6 +27,8 @@ const base = (over: Partial<TutorialFacts> = {}): TutorialFacts => ({
 	seen: {},
 	rebirths: 0,
 	rebirthReady: false,
+	skillsUnlocked: 0,
+	skillSlots: 0,
 	open: [],
 	...over,
 });
@@ -101,6 +103,10 @@ test('milestone lessons: income, gear, rebirth and auto-battle', () => {
 	assert.equal(fires('rebirth-embers', base()), false);
 	assert.equal(fires('rebirth-embers', base({ rebirthReady: true })), true);
 	assert.equal(fires('auto-battle', base({ rebirths: 1 })), true);
+	assert.equal(fires('skills-first', base()), false);
+	assert.equal(fires('skills-first', base({ skillsUnlocked: 1 })), true);
+	assert.equal(fires('skills-slot-3', base({ skillSlots: 2 })), false);
+	assert.equal(fires('skills-slot-3', base({ skillSlots: 3 })), true);
 });
 
 test('every resource lesson exists for the eight new resources', () => {

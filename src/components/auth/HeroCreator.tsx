@@ -5,6 +5,7 @@ import { PLAYER_CLASSES, PLAYER_CLASS_ORDER, type PlayerClassId } from '@/config
 import { AVATARS, CLASS_AVATARS, avatarById } from '@/catalog/avatars';
 import { CHARACTER_NAME_MAX } from '@/lib/authValidation';
 import { describeClassPassives } from '@/lib/classPassives';
+import ClassSkillLine from '@/components/game/ClassSkillLine';
 import AvatarArt from '@/components/game/AvatarArt';
 import '@/styles/HeroCreator.css';
 
@@ -138,6 +139,7 @@ const HeroCreator: React.FC<HeroCreatorProps> = ({ name, onName, playerClass, on
 							)}
 						</span>
 					</div>
+					<ClassSkillLine playerClass={playerClass} />
 				</div>
 			</div>
 		</div>

@@ -57,7 +57,12 @@ export const withSeen = (seen: Record<string, boolean>, game: Pick<GameInput, 'r
  * The facts the triggers read, taken from the game state, the events the guide counted and the windows that are open. Pure.
  * `castleAffordable` uses the first upgrade's price table row for the castle's current level.
  */
-export const factsFromGame = (game: GameInput, counters: TutorialCounters, open: readonly string[]): TutorialFacts => {
+export const factsFromGame = (
+	game: GameInput,
+	counters: TutorialCounters,
+	open: readonly string[],
+	skills: { unlocked: number; slots: number } = { unlocked: 0, slots: 0 },
+): TutorialFacts => {
 	const castleLevel = castleLevelOf(game.tiles);
 	const cost = CASTLE_UPGRADE.upgradeCosts[castleLevel - 1] as Partial<Record<string, number>> | undefined;
 	const stock = game.resources as unknown as Record<string, number>;
@@ -82,6 +87,8 @@ export const factsFromGame = (game: GameInput, counters: TutorialCounters, open:
 		seen: counters.seen,
 		rebirths: game.prestige.rebirths,
 		rebirthReady: rebirth.requirements.every((r) => r.met),
+		skillsUnlocked: skills.unlocked,
+		skillSlots: skills.slots,
 		open,
 	};
 };

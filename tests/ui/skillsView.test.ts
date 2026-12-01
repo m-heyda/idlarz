@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SKILL_LEVEL_XP, SKILL_ROSTER, ROSTER_IDS } from '../../src/catalog/skillRoster';
 import { skillMaterialName } from '../../src/catalog/skillMaterials';
 import type { SkillsReport } from '../../src/lib/offline/skillsTypes';
-import { clearSlot, placeInSlot, skillCost, skillRows, skillText, slotViews, toggleAuto } from '../../src/lib/skillsView';
+import { classSkillOf, clearSlot, hotbarOf, placeInSlot, skillCost, skillRows, skillText, slotViews, toggleAuto } from '../../src/lib/skillsView';
 
 // IDL-420: the Skills tab's view logic. The tab shows what the server's report says and asks the server for every change.
 
@@ -105,4 +105,38 @@ test('the texts come from the numbers: no skill is left without one, and a highe
 	assert.match(skillText('heal', 5), /does not change it yet/, 'the levels of Heal and Stun change nothing yet, and the text says so');
 	assert.match(skillCost('heal', 1), /20 mana, 12 s cooldown/);
 	assert.ok(SKILL_ROSTER.flame_hand.base.power === 0.35);
+});
+
+test('the hotbar holds the skill of each open slot with its numbers at its level, and the level a closed slot opens at', () => {
+	const bar = hotbarOf(report({ slots: ['heal', 'flame_hand', null], xp: { flame_hand: SKILL_LEVEL_XP[3] }, auto: [true, false, true] }), 12);
+	assert.deepEqual(
+		bar.map((slot) => [slot.open, slot.id, slot.auto]),
+		[
+			[true, 'heal', true],
+			[true, 'flame_hand', false],
+			[false, null, true],
+		],
+	);
+	assert.deepEqual([bar[0].manaCost, bar[0].cooldownSec, bar[0].level], [20, 12, 1], 'Heal keeps its own numbers');
+	assert.equal(bar[1].level, 4);
+	assert.ok(bar[1].manaCost > 30 && bar[1].cooldownSec < 20, 'a higher level costs more mana and cools down faster');
+	assert.equal(bar[2].opensAt, 30);
+	assert.equal(
+		hotbarOf(report({ slots: ['heal', 'stun', null] }), 4)[0].id,
+		null,
+		'a slot the level has not opened shows nothing even when the report names a skill',
+	);
+});
+
+test('each class has one skill for the pickers, with a one-sentence line', () => {
+	assert.deepEqual(
+		['warrior', 'paladin', 'ranger', 'mage'].map((c) => classSkillOf(c)?.name),
+		['Whirlwind', 'Jade Spire', 'Chain Orbs', 'Void Meteor'],
+	);
+	assert.equal(classSkillOf('nobody'), null);
+	assert.equal(classSkillOf(undefined), null);
+	for (const c of ['warrior', 'paladin', 'ranger', 'mage']) {
+		const line = classSkillOf(c)!.line;
+		assert.ok(line.endsWith('.') && !line.includes('. '), line);
+	}
 });
