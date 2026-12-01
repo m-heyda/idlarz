@@ -169,3 +169,54 @@ export const clearSlot = (slots: readonly (string | null)[], slot: number): (str
 /** The Auto list after switching one slot */
 export const toggleAuto = (auto: readonly boolean[], slot: number): boolean[] =>
 	Array.from({ length: SKILL_SLOTS }, (_, i) => (i === slot ? auto[i] === false : auto[i] !== false));
+
+/** One slot of the fight hotbar */
+export interface HotbarSlot {
+	slot: number;
+	open: boolean;
+	/** The character level that opens it */
+	opensAt: number;
+	id: RosterSkillId | null;
+	auto: boolean;
+	level: number;
+	name: string;
+	icon: string;
+	/** Exact mana cost and cooldown at the skill's level (what the server judges) */
+	manaCost: number;
+	cooldownSec: number;
+	/** The tooltip text: the effect and the cost */
+	text: string;
+}
+
+/** The three slots of the hotbar for this hero: the skill each holds with its numbers at its level, or the level the slot opens at. */
+export const hotbarOf = (report: SkillsReport, heroLevel: number): HotbarSlot[] =>
+	slotViews(report, heroLevel).map((view, slot): HotbarSlot => {
+		const id = view.open ? view.id : null;
+		const level = id ? skillLevelOfXp(report.xp[id] ?? 0) : 1;
+		const numbers = id
+			? id === 'heal' || id === 'stun'
+				? { manaCost: SKILLS[id].manaCost, cooldownSec: SKILLS[id].cooldownSec }
+				: skillAtLevel(id, level)
+			: { manaCost: 0, cooldownSec: 0 };
+		return {
+			slot,
+			open: view.open,
+			opensAt: view.opensAt,
+			id,
+			auto: view.auto,
+			level,
+			name: id ? SKILL_ROSTER[id].name : '',
+			icon: id ? `/pixel/${SKILL_ROSTER[id].icon}` : '',
+			manaCost: numbers.manaCost,
+			cooldownSec: numbers.cooldownSec,
+			text: id ? `${skillText(id, level)} (${skillCost(id, level)})` : '',
+		};
+	});
+
+/** The skill a class brings from level 1 (shown on the class pickers): its name, picture and the first sentence of what it does. Null for an unknown class. */
+export const classSkillOf = (playerClass: unknown): { id: RosterSkillId; name: string; icon: string; line: string } | null => {
+	const id = ROSTER_IDS.find((candidate) => SKILL_ROSTER[candidate].kind === 'class' && SKILL_ROSTER[candidate].playerClass === playerClass);
+	if (!id) return null;
+	const text = skillText(id, 1);
+	return { id, name: SKILL_ROSTER[id].name, icon: `/pixel/${SKILL_ROSTER[id].icon}`, line: text.split('. ')[0].replace(/\.$/, '') + '.' };
+};

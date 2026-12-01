@@ -4,7 +4,8 @@ import { formatCompact, formatNumber, tidy } from '@/utils/formatters';
 import { formatRest } from '@/hooks/useRestCountdown';
 import { COMBAT } from '@/config/combatConfig';
 import { COMBAT_BACKGROUND_STYLE, combatBackgroundUrl } from '@/config/combatBackground';
-import { SKILLS, SKILL_ICONS, SKILL_IDS, skillDescription } from '@/catalog/skills';
+import type { RosterSkillId } from '@/catalog/skillRoster';
+import { hotbarOf, type HotbarSlot } from '@/lib/skillsView';
 import { monsterSpriteUrl } from '@/catalog/monsters';
 import { monsterArtSize } from '@/config/monsterArtSize';
 import { SLASH_FRAME, SLASH_SHEETS, type SlashFx } from '@/config/slashFx';
@@ -278,7 +279,11 @@ export interface CombatPanelProps {
 	restSec?: number | null;
 	restLabel?: string;
 	/** A click on a skill slot or a potion slot does what its hotkey does (the server decides whether it goes through); left out in the lab */
-	onSkill?: (id: (typeof SKILL_IDS)[number]) => void;
+	onSkill?: (id: RosterSkillId) => void;
+	/** The three skill slots of the hotbar (the server's loadout, `hotbarOf`); left out: Heal and Stun as a hero with nothing chosen has them */
+	hotbar?: HotbarSlot[];
+	/** Switches Auto of one slot (the server decides; allowed in a fight) */
+	onSlotAuto?: (slot: number) => void;
 	onPotion?: (id: string) => void;
 	onFlee: () => void;
 	onCloseResult: () => void;
@@ -293,9 +298,14 @@ export interface CombatPanelProps {
  * The combat window as pure view: everything it shows comes in by props. The game's CombatWidget feeds it the real fight; the map lab
  * (/map-lab, Combat preview) feeds it a mock one, so the art is judged in the very window the player sees.
  */
+/** The hotbar of a hero who never chose a loadout: Heal then Stun, as before (the lab, and the first answer of a game that has none yet) */
+const DEFAULT_HOTBAR = (level: number): HotbarSlot[] =>
+	hotbarOf({ xp: {}, stage: {}, unlocked: [], slots: ['heal', 'stun', null], auto: [true, true, true], cores: {} }, level);
+
 const CombatPanel: React.FC<CombatPanelProps> = (p) => {
 	const { monster, flip, fight, over, player, cd } = p;
 	const def = monsterDef(monster.type);
+	const hotbar = p.hotbar ?? DEFAULT_HOTBAR(player.level);
 	const wip = labPreviewOf(monster.art);
 	const label = wip?.label ?? def.label;
 	const boss = wip ? wip.grade === 'boss' : def.grade === 'boss';
@@ -341,40 +351,66 @@ const CombatPanel: React.FC<CombatPanelProps> = (p) => {
 							</button>
 						))}
 						<span className='fight-skill-group'>
-							{SKILL_IDS.map((id, i) => {
-								const skill = SKILLS[id];
-								const locked = player.level < skill.unlockLevel;
-								const left = cd[id];
-								const key = (p.potionSlots ?? COMBAT.potionBaseSlots) + 1 + i;
-								const detail = locked
-									? `Unlocks at level ${skill.unlockLevel}.`
-									: `Costs ${skill.manaCost} mana, cooldown ${skill.cooldownSec} s. Press ${key} or click.`;
+							{hotbar.map((slot) => {
+								if (!slot.id) {
+									return (
+										<span key={slot.slot} className='fight-skill-wrap'>
+											<span
+												className='fight-skill'
+												data-locked='true'
+												data-empty={slot.open}
+												aria-label={slot.open ? 'Empty skill slot' : `Skill slot opens at level ${slot.opensAt}`}
+											>
+												<span className='fight-skill-lv'>{slot.open ? '' : `Lv ${slot.opensAt}`}</span>
+											</span>
+										</span>
+									);
+								}
+								const id = slot.id;
+								const left = cd[id] ?? 0;
+								const key = (p.potionSlots ?? COMBAT.potionBaseSlots) + 1 + slot.slot;
+								const short = player.mp < slot.manaCost;
 								return (
-									<span key={id} className='fight-skill-wrap'>
-										<HoverTip placement='above' align='center' tip={<HintTooltip title={skill.name} text={`${skillDescription(skill)} ${detail}`} />}>
+									<span key={slot.slot} className='fight-skill-wrap'>
+										<HoverTip
+											placement='above'
+											align='center'
+											tip={<HintTooltip title={`${slot.name}, level ${slot.level}`} text={`${slot.text} Press ${key} or click.`} />}
+										>
 											<button
 												type='button'
-												disabled={locked}
 												onClick={() => p.onSkill?.(id)}
 												className='fight-skill'
-												data-locked={locked}
-												data-nomana={!locked && player.mp < skill.manaCost}
-												aria-label={`${skill.name}. ${detail}`}
+												data-locked='false'
+												data-nomana={short}
+												aria-label={`${slot.name}, level ${slot.level}. Press ${key} or click.`}
 											>
 												{/* eslint-disable-next-line @next/next/no-img-element */}
-												<img className='fight-skill-icon' src={SKILL_ICONS[id]} alt='' draggable={false} />
+												<img className='fight-skill-icon' src={slot.icon} alt='' draggable={false} />
 												<span className='fight-hotkey'>{key}</span>
-												{!locked && left > 0 && (
+												<span className='fight-skill-lv'>Lv {slot.level}</span>
+												{left > 0 && (
 													<>
-														<span className='fight-cooldown' style={{ height: `${Math.min(100, (left / skill.cooldownSec) * 100)}%` }} />
+														<span className='fight-cooldown' style={{ height: `${Math.min(100, (left / slot.cooldownSec) * 100)}%` }} />
 														<b className='fight-cd-num'>{Math.ceil(left)}</b>
 													</>
 												)}
 											</button>
 										</HoverTip>
-										<span className='fight-skill-cost' data-short={!locked && player.mp < skill.manaCost}>
-											{skill.manaCost} MP
+										<span className='fight-skill-cost' data-short={short}>
+											{Math.round(slot.manaCost)} MP
 										</span>
+										{p.onSlotAuto && !p.autoUseLocked && (
+											<button
+												type='button'
+												className='fight-skill-auto'
+												data-on={slot.auto}
+												title={slot.auto ? 'Auto casts this skill. Click to cast it by hand only.' : 'Cast by hand only. Click to let Auto cast it.'}
+												onClick={() => p.onSlotAuto?.(slot.slot)}
+											>
+												Auto
+											</button>
+										)}
 									</span>
 								);
 							})}

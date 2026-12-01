@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { INTRO, INTRO_ID, TUTORIAL_PATH } from '@/catalog/tutorial';
 import { lessonBeat, newlyDone, nextBeat, type Beat } from '@/lib/tutorial/engine';
 import { factsFromGame, withSeen } from '@/lib/tutorial/facts';
+import { skillSlotsAt } from '@/catalog/skillRoster';
+import { useSkillsStore } from '@/stores/skillsStore';
 import { guideVisible } from '@/lib/tutorial/live';
 import { buildNumbers } from '@/lib/tutorial/numbers';
 import { useGameStore } from '@/stores/gameStore';
@@ -92,7 +94,10 @@ const TutorialGuide: React.FC<{ ready: boolean }> = ({ ready }) => {
 			if (!game.isHydrated || !t.loaded) return;
 			const seen = withSeen(t.counters.seen, game);
 			if (seen !== t.counters.seen) t.setCounters({ ...t.counters, seen });
-			const facts = factsFromGame(game, { ...t.counters, seen }, useWindowStore.getState().order);
+			const facts = factsFromGame(game, { ...t.counters, seen }, useWindowStore.getState().order, {
+				unlocked: useSkillsStore.getState().unlocked.length,
+				slots: skillSlotsAt(game.level.level),
+			});
 			// what the player already did (also on their own) is recorded, whether or not the guide is on: the starter bundles are theirs
 			for (const step of newlyDone(facts, t.progress)) useTutorialStore.getState().completeStep(step.id);
 			if (!useSettingsStore.getState().guideEnabled) {

@@ -141,3 +141,18 @@ test('the request body is checked: at most three slots of known skills, booleans
 	assert.equal(parseSkillsBody({ action: 'loadout', slots: [], auto: ['yes'] }), null);
 	assert.equal(parseSkillsBody({ action: 'nope' }), null);
 });
+
+test('an Auto-only request switches slots and nothing else (it never looks at a fight, so the hotbar can use it mid-fight)', async () => {
+	const m = await strong();
+	ok(await syncTickets(m.deps, 'u1', T0 + 1000));
+	const set = ok(await skillsStep(m.deps, 'u1', 'skills-key-0021', { action: 'loadout', slots: ['stun', 'heal', null] }, T0 + 2000));
+	assert.equal(set.ok, true);
+	const out = ok(await skillsStep(m.deps, 'u1', 'skills-key-0022', { action: 'auto', auto: [false, true, false] }, T0 + 3000));
+	assert.equal(out.ok, true);
+	const book = m.ledgers.get('u1')!.stats.skillbook;
+	assert.deepEqual(book.auto, [false, true, false]);
+	assert.deepEqual(book.loadout?.slice(0, 2), ['stun', 'heal'], 'the loadout is untouched');
+	assert.deepEqual(parseSkillsBody({ action: 'auto', auto: [true, false] }), { action: 'auto', auto: [true, false] });
+	assert.equal(parseSkillsBody({ action: 'auto', auto: ['on'] }), null);
+	assert.equal(parseSkillsBody({ action: 'auto' }), null);
+});

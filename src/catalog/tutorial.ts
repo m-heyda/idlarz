@@ -34,6 +34,9 @@ export interface TutorialFacts {
 	rebirths: number;
 	/** Every rebirth requirement is met */
 	rebirthReady: boolean;
+	/** Skills the account has unlocked with a core (Heal, Stun and the class skill do not count) and the skill slots the hero has open */
+	skillsUnlocked: number;
+	skillSlots: number;
 	/** Windows that are open now */
 	open: readonly string[];
 }
@@ -300,6 +303,23 @@ export const TUTORIAL_LESSONS: readonly Lesson[] = [
 		focus: 'soft',
 		text: () => 'Auto-battle is unlocked. Switch it on in the combat panel and the game fights the monsters for you.',
 		fires: (f) => f.rebirths >= 1,
+	},
+	{
+		id: 'skills-first',
+		title: 'A new skill',
+		focus: 'soft',
+		target: 'tab-equipment',
+		text: () =>
+			'You unlocked a new skill. Open the Hero window, then its Skills tab, and put it in a slot. Auto casts it for you, and it levels up every time it does something in a fight.',
+		fires: (f) => f.skillsUnlocked >= 1,
+	},
+	{
+		id: 'skills-slot-3',
+		title: 'A third skill slot',
+		focus: 'soft',
+		target: 'tab-equipment',
+		text: () => 'Your third skill slot is open. Fill it in the Hero window under Skills; when mana is short, the earlier slot is cast first.',
+		fires: (f) => f.skillSlots >= 3,
 	},
 ];
 

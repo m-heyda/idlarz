@@ -16,7 +16,12 @@ export interface SkillsReport {
 	cores: Record<string, number>;
 }
 
-export type SkillsRequest = { action: 'sync' } | { action: 'loadout'; slots: (string | null)[]; auto?: boolean[] } | { action: 'unlock'; id: string };
+export type SkillsRequest =
+	| { action: 'sync' }
+	| { action: 'loadout'; slots: (string | null)[]; auto?: boolean[] }
+	/** Auto per slot only: allowed in a fight too (the hotbar's switches) */
+	| { action: 'auto'; auto: boolean[] }
+	| { action: 'unlock'; id: string };
 
 export type SkillsRefusal = SkillbookRefusal | UnlockRefusal;
 
@@ -33,6 +38,10 @@ export interface SkillsReply {
 export const parseSkillsBody = (body: Record<string, unknown>): SkillsRequest | null => {
 	if (body.action === 'sync') return { action: 'sync' };
 	if (body.action === 'unlock') return typeof body.id === 'string' && isRosterSkillId(body.id) ? { action: 'unlock', id: body.id } : null;
+	if (body.action === 'auto')
+		return Array.isArray(body.auto) && body.auto.length <= 3 && body.auto.every((on) => typeof on === 'boolean')
+			? { action: 'auto', auto: body.auto as boolean[] }
+			: null;
 	if (body.action !== 'loadout' || !Array.isArray(body.slots) || body.slots.length > 3) return null;
 	if (!body.slots.every((slot) => slot === null || (typeof slot === 'string' && isRosterSkillId(slot)))) return null;
 	if (body.auto !== undefined && !(Array.isArray(body.auto) && body.auto.length <= 3 && body.auto.every((on) => typeof on === 'boolean'))) return null;

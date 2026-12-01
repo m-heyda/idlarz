@@ -279,3 +279,21 @@
 	font-size: 0.65rem;
 	line-height: 1.15;
 }
+
+/* the class skill under a class's bonuses (new hero, change class) */
+.class-skill {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	font-size: 13px;
+	color: #d8c8a0;
+	text-align: left;
+}
+
+.class-skill-icon {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	image-rendering: pixelated;
+}

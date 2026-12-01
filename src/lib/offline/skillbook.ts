@@ -141,6 +141,12 @@ export const setLoadout = (
 	return { ok: true, book: { ...b, loadout: next, auto: auto ? Array.from({ length: SKILL_SLOTS }, (_, i) => auto[i] !== false) : b.auto } };
 };
 
+/** Sets Auto per slot and nothing else: allowed in a fight too (it changes no loadout, XP, stage or cooldown). */
+export const setAuto = (b: Skillbook, auto: readonly boolean[]): Skillbook => ({
+	...b,
+	auto: Array.from({ length: SKILL_SLOTS }, (_, i) => auto[i] !== false),
+});
+
 /**
  * Adds skill XP: nothing for an unknown skill or a non-positive amount. XP stops filling at a breakthrough level (4, 8) until the breakthrough is paid, and never goes above the XP of the maximum level (`skillXpCeiling`).
  * Whole XP only, so a level is never decided on a fraction.
