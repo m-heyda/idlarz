@@ -12,6 +12,7 @@ import { isBoss } from '@/lib/monsters';
 import { runCombat, type CombatEnv } from '@/lib/offline/fight';
 import { freshCombat, type FightEvent } from '@/lib/offline/fightTypes';
 import { newLedger } from '@/lib/offline/ledger';
+import type { Skillbook } from '@/lib/offline/skillbook';
 import type { MonsterKind, MonsterTicket } from '@/lib/offline/tickets';
 import { savedVitals } from '@/lib/offline/profile';
 import { plainItem as plain } from '@/lib/itemInstance';
@@ -95,17 +96,22 @@ export interface SimInput {
 	level?: number;
 	/** Paragon points spent (see `SimSetup`) */
 	paragon?: SimSetup['paragon'];
-	/** Auto-use switched on (the default): potions, Heal and Stun by the fixed rules */
+	/** Auto-use switched on (the default): potions and the skills of the loadout by their own rules */
 	autoUse?: boolean;
+	/** The hero's class and skillbook (levels, breakthroughs, loadout); absent: no class and Heal then Stun, as before Skills v2 */
+	playerClass?: PlayerClassId;
+	skillbook?: Skillbook;
 	/** Picks the sealed random stream, so a table is reproducible */
 	seed: string;
 }
 
-interface SimResult {
+export interface SimResult {
 	won: boolean;
 	outcome: 'won' | 'timeout' | 'defeated' | 'stalled';
 	timeSec: number;
 	hpLeftFraction: number;
+	/** The skill XP the fight gave, by skill (the skills' casts that did something; empty without skills) */
+	skillXp: Record<string, number>;
 }
 
 const SECRET = 'fight-sim-secret-0123456789';
@@ -120,6 +126,8 @@ export interface SimSetup {
 	level?: number;
 	/** The hero's class (absent: none, as a save from before classes), for the class skills of Skills v2 */
 	playerClass?: PlayerClassId;
+	/** The skillbook of the ledger (absent: none, which plays as Heal then Stun) */
+	skillbook?: Skillbook;
 	/** Paragon points spent, by upgrade id (`PARAGON_UPGRADES`): the combat ones reach the fight profile through the same `idolFx` record the save pipeline stamps; absent = none, the fight is exactly the one without */
 	paragon?: Partial<Record<ParagonId, number>>;
 	/** The monsters waiting on the map, placed (ticket numbers count up from 1) */
@@ -145,7 +153,17 @@ const paragonFx = (paragon: SimSetup['paragon']) => {
 };
 
 /** A player, a map with monsters on it and the server clock at `START`: what the fight engine runs on (for the sim and for engine tests). */
-export const simSetup = ({ equipment = {}, character = freshCharacter(), potions = [], level = 1, playerClass, paragon, monsters, seed }: SimSetup) => {
+export const simSetup = ({
+	equipment = {},
+	character = freshCharacter(),
+	potions = [],
+	level = 1,
+	playerClass,
+	skillbook,
+	paragon,
+	monsters,
+	seed,
+}: SimSetup) => {
 	const characterStats: Record<string, number> = { availablePoints: 0 };
 	for (const key of BASE_KEYS) characterStats[key] = character[key];
 	const core = {
@@ -174,13 +192,30 @@ export const simSetup = ({ equipment = {}, character = freshCharacter(), potions
 	// the sim lets the engine pick the monsters one after the other, so auto-battle is on (a new player starts with it off)
 	const vitals = savedVitals(core);
 	const combat = { ...freshCombat(START, vitals.hp, vitals.mp), autoBattle: true };
-	const ledger = { ...base, runId: 1, combat, bank: { ...base.bank, accAt: START, monsters: [...normals, ...(bossDef ? [ticket(bossDef, 'boss')] : [])] } };
+	const ledger = {
+		...base,
+		...(skillbook ? { stats: { ...base.stats, skillbook } } : {}),
+		runId: 1,
+		combat,
+		bank: { ...base.bank, accAt: START, monsters: [...normals, ...(bossDef ? [ticket(bossDef, 'boss')] : [])] },
+	};
 	const env = (nowSec: number): CombatEnv => ({ secret: SECRET, userId: seed, stored, nowSec });
 	return { ledger, env, start: START, stored };
 };
 
-const simulateFight = ({ equipment, monster, character, potions, level, paragon, autoUse = true, seed }: SimInput): SimResult => {
-	const { ledger, env } = simSetup({ equipment, character, potions, level, paragon, monsters: [monster], seed });
+export const simulateFight = ({
+	equipment,
+	monster,
+	character,
+	potions,
+	level,
+	playerClass,
+	skillbook,
+	paragon,
+	autoUse = true,
+	seed,
+}: SimInput): SimResult => {
+	const { ledger, env } = simSetup({ equipment, character, potions, level, playerClass, skillbook, paragon, monsters: [monster], seed });
 
 	// the first request fights the monster (a click on it, so auto-battle's win-chance gate does not decide); then the clock runs on one second at a time until the fight is decided
 	let state = runCombat(ledger, env(START), { autoUse, commands: [{ kind: 'fight', n: 1 }] }).ledger;
@@ -194,9 +229,11 @@ const simulateFight = ({ equipment, monster, character, potions, level, paragon,
 	}
 	const end = seen.find((e) => e.kind === 'won' || e.kind === 'defeated' || e.kind === 'timeout');
 	const hp = state.combat!.hp;
-	if (!end) return { won: false, outcome: 'stalled', timeSec: now - START, hpLeftFraction: hp / maxHp };
+	const skillXp: Record<string, number> = {};
+	for (const [id, xp] of Object.entries(state.stats.skillbook.xp)) skillXp[id] = xp - (ledger.stats.skillbook.xp[id] ?? 0);
+	if (!end) return { won: false, outcome: 'stalled', timeSec: now - START, hpLeftFraction: hp / maxHp, skillXp };
 	const outcome = end.kind as 'won' | 'defeated' | 'timeout';
-	return { won: outcome === 'won', outcome, timeSec: end.t - START, hpLeftFraction: outcome === 'won' ? hp / maxHp : 0 };
+	return { won: outcome === 'won', outcome, timeSec: end.t - START, hpLeftFraction: outcome === 'won' ? hp / maxHp : 0, skillXp };
 };
 
 export interface SimSummary {
