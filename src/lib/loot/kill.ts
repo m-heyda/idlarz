@@ -21,6 +21,8 @@ export interface KillContext {
 	owned?: readonly string[];
 	/** Bad-luck counters from the save */
 	pity?: Readonly<Record<string, number>>;
+	/** The account has never been given a legendary and the hero is high enough (`LEGENDARY_FIRST`): a boss's unique table always triggers (IDL-402) */
+	firstLegendary?: boolean;
 	/** A lucky monster: the gold and XP are multiplied and it adds a guaranteed gear roll */
 	lucky?: boolean;
 	/** Bestiary mastery against this monster (`masteryBonusesFor`), in %: extra kill gold, extra kill XP and a higher chance of the gear roll */
@@ -111,6 +113,7 @@ export const rollKillLoot = (monster: Pick<Monster, 'type' | 'level'>, ctx: Kill
 			level: monster.level,
 			owned: ctx.owned,
 			pity: ctx.pity,
+			firstLegendary: ctx.firstLegendary,
 			luck: ctx.luck,
 			dropChancePct: ctx.masteryLootPct,
 			epicFindPct: ctx.epicFindPct,
