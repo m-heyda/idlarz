@@ -43,7 +43,7 @@ test('the daily bonus pays 35 a day on a full streak and only day 1 when claimed
 });
 
 test("the one-off pools are the catalogs' totals", () => {
-	assert.deepEqual(gemPools(), { achievements: 29_525, milestones: 2_800, mastery: 1_380 });
+	assert.deepEqual(gemPools(), { achievements: 29_525, milestones: 2_800, mastery: 3_900 });
 });
 
 test('the claimed share rises in a straight line between the listed days and stops at the last', () => {

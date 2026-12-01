@@ -753,7 +753,7 @@ export const DEEDS: readonly DeedDef[] = [
 		tags: ['bestiary', 'mastery'],
 		badge: 'badge_scroll_check_silver',
 		lore: 'Every tier is a page. The book is long and the monsters keep writing it.',
-		how: 'Reach a mastery tier of a monster (10, 100, 500 and 2,500 kills; a boss at 1, 5, 25 and 100) and press Claim in the Bestiary.',
+		how: 'Reach a mastery tier of a monster (10, 100, 500, 2,500, 5,000 and 10,000 kills; a boss at 1, 5, 25, 100, 250 and 500) and press Claim in the Bestiary.',
 		tiers: ['archivist_1', 'archivist_10', 'archivist_50', 'archivist_150', 'archivist_all'],
 	},
 	{
