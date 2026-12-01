@@ -670,10 +670,37 @@ test('building_copies: a save with four copies of one Producer is flagged unless
 		const first = summarize(pickPersisted(api()));
 		assert.equal(first.derived.maxCopies, Math.max(1, builtBuildings(api().tiles).length));
 		const flags = (summary: typeof first, slots: number) => verifyTransition({ summary, serverSavedAt: T0 }, summary, T0 + 5000, undefined, {}, 0, slots);
-		const four = { ...first, derived: { ...first.derived, maxCopies: 4 } };
-		const three = { ...first, derived: { ...first.derived, maxCopies: 3 } };
+		// a save that holds both Ember Building Slots levels (3 copies)
+		const four = { ...first, derived: { ...first.derived, maxCopies: 4, emberCopies: 3 } };
+		const three = { ...first, derived: { ...first.derived, maxCopies: 3, emberCopies: 3 } };
 		assert.equal(flags(four, 0).includes('building_copies'), true);
 		assert.equal(flags(four, 1).includes('building_copies'), false, 'the Gem shop slot allows the fourth');
 		assert.equal(flags(three, 0).includes('building_copies'), false);
+		// a row from before the field allows what the Ember shop gives at most
+		const legacy = { ...first, derived: { ...first.derived, maxCopies: 3, emberCopies: undefined } };
+		assert.equal(flags(legacy, 0).includes('building_copies'), false);
+		assert.equal(flags({ ...legacy, derived: { ...legacy.derived, maxCopies: 4 } }, 0).includes('building_copies'), true);
+	});
+});
+
+test('building_copies: the copies a save may hold follow its own Ember Building Slots levels (IDL-411)', () => {
+	withBuildings(() => {
+		gameWith('forest', 4, 5);
+		const T0 = 1_000_000;
+		const flagsFor = (level: number, copies: number, slots = 0) => {
+			const prestige = { ...api().prestige, upgrades: { ...api().prestige.upgrades, buildslots: level } };
+			const summary = summarize({ ...pickPersisted(api()), prestige });
+			assert.equal(summary.derived.emberCopies, 1 + level, 'the summary records 1 + the level');
+			const next = { ...summary, derived: { ...summary.derived, maxCopies: copies } };
+			return verifyTransition({ summary: next, serverSavedAt: T0 }, next, T0 + 5000, undefined, {}, 0, slots).includes('building_copies');
+		};
+		assert.equal(flagsFor(0, 1), false);
+		assert.equal(flagsFor(0, 2), true, 'a second copy needs a Building Slots level');
+		assert.equal(flagsFor(1, 2), false);
+		assert.equal(flagsFor(1, 3), true);
+		assert.equal(flagsFor(2, 3), false);
+		assert.equal(flagsFor(2, 4), true, 'the fourth needs the Gem shop slot');
+		assert.equal(flagsFor(2, 4, 1), false);
+		assert.equal(flagsFor(0, 2, 1), false, 'the Gem shop slot is the second copy of a save without Ember levels');
 	});
 });
