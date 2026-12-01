@@ -13,6 +13,7 @@
  * @order 4
  */
 import type { Recipe, RecipeInput } from './recipes';
+import { SKILL_CRAFT_RATIO, SKILL_MATERIAL_TIERS, SKILL_SCHOOLS, skillMaterialLabel, skillMaterialName, type SkillMaterialTier } from './skillMaterials';
 
 export type ComponentGroup = 'metal' | 'fastener' | 'gem' | 'tool' | 'extract' | 'material' | 'part';
 
@@ -160,6 +161,21 @@ const PART_RECIPES = [
 ];
 
 /** The refined components (ingots, cut gems, tools, extracts), merged into `COMPONENTS` */
+/** Skill cores (IDL-359): `SKILL_CRAFT_RATIO` pieces of one tier make one of the next, per school (a tier 4 core is 27 fragments). The pieces are ingredients of the crafting bag (`ing_skill_<school>_<tier>`); a core never stands in for a lower one. */
+const SKILL_CORE_UNLOCK: Readonly<Record<number, { unlock: number; xp: number; timeSec: number }>> = {
+	2: { unlock: 10, xp: 12, timeSec: 20 },
+	3: { unlock: 30, xp: 40, timeSec: 45 },
+	4: { unlock: 50, xp: 90, timeSec: 90 },
+};
+const SKILL_RECIPES: Recipe[] = SKILL_SCHOOLS.flatMap((school) =>
+	SKILL_MATERIAL_TIERS.filter((tier) => tier > 1).map((tier) => {
+		const from = skillMaterialName(school, (tier - 1) as SkillMaterialTier);
+		const to = skillMaterialName(school, tier);
+		const { unlock, xp, timeSec } = SKILL_CORE_UNLOCK[tier];
+		return recipe(to, skillMaterialLabel(school, tier), [ing(from, SKILL_CRAFT_RATIO)], `ing_${to}`, unlock, xp, timeSec);
+	}),
+);
+
 export const REFINED_COMPONENTS: readonly RefinedComponent[] = [...METAL_COMPONENTS, ...FASTENER_COMPONENTS, ...PART_COMPONENTS, ...GEM_COMPONENTS];
 
 /** The potion recipes made of them: healing and mana, the Vitality Tonic and seven elixirs (one per buff family, `catalog/buffs.ts`). The items are in `catalog/items/consumables.ts`. */
@@ -277,4 +293,4 @@ const POTION_RECIPES: Recipe[] = [
 ];
 
 /** Every refined recipe in the order the crafting list shows them (metals, parts and extracts, gems, potions) */
-export const REFINED_RECIPES: readonly Recipe[] = [...METAL_RECIPES, ...FASTENER_RECIPES, ...PART_RECIPES, ...GEM_RECIPES, ...POTION_RECIPES];
+export const REFINED_RECIPES: readonly Recipe[] = [...METAL_RECIPES, ...FASTENER_RECIPES, ...PART_RECIPES, ...GEM_RECIPES, ...POTION_RECIPES, ...SKILL_RECIPES];
