@@ -4,7 +4,7 @@ import { limitOf } from '@/lib/limits';
 import { combatOf, type CombatEnv } from '@/lib/offline/fightContext';
 import { autoUseUnlocked } from '@/lib/combat';
 import { growthLimits, prestigeOfCore } from '@/lib/offline/prestigeOfCore';
-import { masteryOfLedger, potionsForEstimate, resumeHpOf, winnableBy, winPctBy } from '@/lib/offline/fightProfile';
+import { endHpAfterKill, masteryOfLedger, potionsForEstimate, resumeHpOf, winnableBy, winPctBy } from '@/lib/offline/fightProfile';
 import { nextRetry, pickTarget, placedTarget, queueView } from '@/lib/offline/fightTargets';
 import { projectFight } from '@/lib/offline/fightProject';
 import type { CombatView, FightPlan } from '@/lib/offline/fightTypes';
@@ -55,6 +55,8 @@ export const combatView = (ledger: Ledger, env: CombatEnv, since: number, behind
 	}
 	const potions = potionsForEstimate(ledger.inv ?? inventoryFromCore(env.stored.core), c, autoUseUnlocked(ledger.rebirths, prestigeOfCore(env.stored.core)));
 	const runningBuffs = activeBuffs(ledger.buffs, c.at);
+	// mid-fight the queue's win chances are for the next fight: the hero's HP at the end of this one (the projected win) plus Heal on Kill, not the HP the fight started with
+	const hpForNext = f && plan?.outcome === 'won' ? endHpAfterKill(p, plan) : c.hp;
 	return {
 		hp: c.hp,
 		mp: c.mp,
@@ -76,7 +78,7 @@ export const combatView = (ledger: Ledger, env: CombatEnv, since: number, behind
 				}
 			: null,
 		...(plan ? { plan } : {}),
-		queue: queueView(ledger, c, winPctBy(p, c.hp, potions, masteryOfLedger(ledger)), growthLimits(env.stored)),
+		queue: queueView(ledger, c, winPctBy(p, hpForNext, potions, masteryOfLedger(ledger)), growthLimits(env.stored)),
 		queueMax: limitOf('battleQueue', { prestige: prestigeOfCore(env.stored.core) }),
 		autoBattle: c.autoBattle,
 		autoUse: c.autoUse,
