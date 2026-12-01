@@ -168,8 +168,8 @@ Menu icons, equipment slot icons, banners, bars, frames, effects.
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `skill_heal` | <img src="../../public/pixel/icons/skill_heal.png" width="64" alt="skill_heal"> | 32x32 | used | src/catalog/skillMaterials.ts, src/catalog/skills.ts | `pixel/icons/skill_heal.png` |
-| `skill_stun` | <img src="../../public/pixel/icons/skill_stun.png" width="64" alt="skill_stun"> | 32x32 | used | src/catalog/skillMaterials.ts, src/catalog/skills.ts | `pixel/icons/skill_stun.png` |
+| `skill_heal` | <img src="../../public/pixel/icons/skill_heal.png" width="64" alt="skill_heal"> | 32x32 | used | src/catalog/skillMaterials.ts, src/catalog/skillRoster.ts, src/catalog/skills.ts | `pixel/icons/skill_heal.png` |
+| `skill_stun` | <img src="../../public/pixel/icons/skill_stun.png" width="64" alt="skill_stun"> | 32x32 | used | src/catalog/skillMaterials.ts, src/catalog/skillRoster.ts, src/catalog/skills.ts | `pixel/icons/skill_stun.png` |
 
 ## unknown
 

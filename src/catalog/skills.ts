@@ -26,7 +26,7 @@ export interface SkillDef {
  *   **Stun** (level 10, 15 mana, 30 s) freezes the monster's attack timer for 10 s, fights only; the monster's `stunResist` % can make it fail (mana and cooldown are still spent).
  * - **Auto-use** (switch, default on; a fixed preset in `COMBAT.auto`, {@link autoUse}): a potion below 40% HP (best fit for the missing HP), Heal below 50%, Stun whenever it is ready.
  *
- * Nothing else is learned or levelled. Four classes (warrior, paladin, ranger, mage) give a portrait, a name (`PLAYER_CLASSES`) and two passives each (`CLASS_PASSIVES`, lib/classPassives.ts).
+ * Nothing else is learned or levelled **in a fight yet**. Skills v2 (IDL-415) has its data in place: the eleven-skill roster with levels 1 to 10, the slots (character levels 5, 10 and 30) and the breakthrough levels are `catalog/skillRoster.ts`; the account's XP, unlocks, loadout and Auto per slot are the `skillbook` of the ledger's lifetime stats (`lib/offline/skillbook.ts`), which survives a rebirth. The fight still reads `SKILLS` above: XP by use, the new effects, the hotbar and the Skills tab follow (IDL-416 to IDL-420). Four classes (warrior, paladin, ranger, mage) give a portrait, a name (`PLAYER_CLASSES`) and two passives each (`CLASS_PASSIVES`, lib/classPassives.ts).
  *
  * @category Combat/Potions and skills
  */
