@@ -57,7 +57,6 @@ Clarify: the ladder above 1 trillion.
 
 | Step | What | Size |
 |---|---|---|
-| 5.2 | `discovered: string[]` optional in the save core, with a legal-by-map server check; discovery survives rebirth (the five biome letters `j d o b w` exist and are frozen). Critical path of P8. IDL-87 | S |
 | 5.4 | `verify.ts` shadow flags `biome_locked` and `biome_too_near`. IDL-89 | S |
 | 5.5 | Sim: rebirth-aware expansion pattern to calibrate the minimum distances (there is no global offset in the code); the decided two-neighbour rule for gated biomes is not built either. IDL-90 | M |
 

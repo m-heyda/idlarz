@@ -3,6 +3,7 @@
 
 import { EMBER_DISABLED, EMBER_UPGRADES, type EmberUpgradeId } from '@/config/rebirth';
 import { PACKRAT_IDS } from '@/config/merchant';
+import { withLand } from '@/lib/discovery';
 import { INITIAL_CHARACTER_STATS } from '@/config/character';
 import { ATTR_KEYS, attributeBudget } from '@/lib/offline/attrs';
 import type { Paragon } from '@/lib/offline/paragon';
@@ -98,6 +99,7 @@ export const createRebirthSlice = (set: GameSet, get: GameGet, inv: InventorySyn
 			gemBuilders: state.gemBuilders, // so does the Gem shop's Additional builder
 			gemCraft: state.gemCraft, // and its crafting items
 			paragonSpent, // the paragon points are the account's too (the server keeps them across a rebirth, unless the player took them back)
+			discovered: withLand(state.discovered, state.tiles), // the biomes met are the account's: one bought since the last save counts before the map is wiped
 			idolLevels: state.idolLevels, // the Idols' levels are the account's: only the buildings go with the map, they are placed again for free
 			autoSellUpTo: state.autoSellUpTo, // a setting, not gear
 			merchantUpgrades,

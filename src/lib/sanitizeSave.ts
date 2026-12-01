@@ -7,6 +7,7 @@ import { BUILDINGS_FLAG } from '@/config/buildings';
 import { buildingDef, fitsBiome } from '@/catalog/buildings';
 import { IDOLS } from '@/catalog/idols';
 import { idolEconomy } from '@/lib/idolEconomy';
+import { readDiscovered } from '@/lib/discovery';
 import { HARD_LIMITS } from '@/config/limits';
 import { buildingLevelCap, copiesAllowed, buildingUpgradeDuration, levelOfTile, upgradeCapOf } from '@/lib/buildings';
 import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '@/config/castle';
@@ -97,6 +98,8 @@ export const PERSISTED_KEYS = [
 export type PersistedGame = Pick<GameState, (typeof PERSISTED_KEYS)[number]> & {
 	buildingUpgrades?: GameState['buildingUpgrades'];
 	idolLevels?: GameState['idolLevels'];
+	/** The biomes the account has met (absent until one was bought; written only when not empty, so an older save stays byte-identical) */
+	discovered?: GameState['discovered'];
 	/** The paragon points the server holds (never part of a save: the pipeline sets it from the ledger before the numbers are derived) */
 	paragonSpent?: GameState['paragonSpent'];
 };
@@ -110,6 +113,7 @@ export const pickPersisted = (state: GameState): PersistedGame => {
 		out.buildingUpgrades = state.buildingUpgrades;
 		out.idolLevels = state.idolLevels;
 	}
+	if (state.discovered?.length) out.discovered = state.discovered;
 	return out as unknown as PersistedGame;
 };
 
@@ -440,6 +444,8 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 			if (v > 0) lootPity[key] = v;
 		}
 	}
+	// the biomes the account has met (optional: a save from before it has none; unknown or repeated ids are dropped, the server settles the rest)
+	const discovered = readDiscovered(raw.discovered);
 	let autoSellUpTo: string | null = null;
 	if (raw.autoSellUpTo !== undefined && raw.autoSellUpTo !== null) {
 		if (typeof raw.autoSellUpTo !== 'string' || !Object.prototype.hasOwnProperty.call(RARITIES, raw.autoSellUpTo)) return fail('auto-sell rarity');
@@ -705,6 +711,7 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 			merchantRefreshes,
 			merchantRefresh,
 			...(BUILDINGS_FLAG.enabled ? { buildingUpgrades, idolLevels } : {}),
+			...(discovered.length > 0 ? { discovered } : {}),
 		},
 	};
 };
