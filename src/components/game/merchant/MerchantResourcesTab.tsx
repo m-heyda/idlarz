@@ -8,7 +8,7 @@ import { RESOURCE_TIERS, resourcesInTier } from '@/catalog/resources';
 import { useRememberedOpen } from '@/hooks/useRememberedOpen';
 import { resourceDiscovered } from '@/lib/resourceDiscovery';
 import { useGameStore } from '@/stores/gameStore';
-import { MERCHANT_CUSTOM_MAX, useUiStore } from '@/stores/uiStore';
+import { MERCHANT_CUSTOM_MAX, amountText, useUiStore } from '@/stores/uiStore';
 import { formatNumber, formatRate, parseAmount, tidy } from '@/utils/formatters';
 import { buyCost, sellMultiplier, sellPayout } from '@/utils/game/merchant';
 
@@ -191,7 +191,7 @@ const MerchantResourcesTab: React.FC = () => {
 						setPreset(id as Amount);
 						setCustom('');
 					}}
-					onSlider={(n) => setCustom(String(n))}
+					onSlider={(n) => setCustom(amountText(n))}
 					parse={parseAmount}
 					format={compact}
 					maxLength={MERCHANT_CUSTOM_MAX}

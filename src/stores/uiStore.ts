@@ -60,7 +60,10 @@ let flashTimer: ReturnType<typeof setTimeout> | null = null;
 /** How much one Sell / Buy click moves in the Merchant window: a preset number of units, or all of it */
 type MerchantAmount = number | 'max';
 const MERCHANT_PRESETS: readonly MerchantAmount[] = [1_000, 1_000_000, 1_000_000_000, 'max'];
-export const MERCHANT_CUSTOM_MAX = 12;
+/** Longest merchant amount text kept (typed or written by the slider): a 1T amount is 13 digits, so 12 cut it to a tenth (IDL-401) */
+export const MERCHANT_CUSTOM_MAX = 24;
+/** A whole amount as plain digits (never "1e+21"), for the field the slider writes into */
+export const amountText = (n: number): string => (Number.isFinite(n) && n > 0 ? BigInt(Math.floor(n)).toString() : '');
 const MERCHANT_TABS: readonly MerchantTab[] = ['resources', 'goods', 'upgrades', 'gambling'];
 
 /** Stored values are checked on the way in: anything else (an old or edited entry, such as the retired `quests` tab) falls back to the default */
