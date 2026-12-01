@@ -7,6 +7,7 @@ import { effectiveStats } from '@/lib/effectiveStats';
 import { gearBuildTimePct, gearChestSpeedPct, gearEconomy, gearIncome, xpGainPct } from '@/lib/gearEconomy';
 import { attributesWithGear } from '@/lib/gearAttributes';
 import { idolEconomy, xpPctAt } from '@/lib/idolEconomy';
+import { limitOf } from '@/lib/limits';
 import { offlineCapSec, offlineEfficiency } from '@/lib/offline/limits';
 import { calculateResourceRates } from '@/utils/game/income';
 import { countOwnedTiles, economyTiles } from '@/utils/game/tiles';
@@ -47,6 +48,8 @@ export interface SaveDerived {
 	buildings?: Record<string, number>;
 	/** The most copies of one Producer or Extractor on the map (absent while the building system is off, or when none stands): the server judges it against what the account can own (`building_copies` in verify.ts) */
 	maxCopies?: number;
+	/** How many copies of one Producer or Extractor the save's own Ember shop levels allow (1 + its Building Slots levels, never the Gem shop's slot, which is the ledger's): `building_copies` in verify.ts judges `maxCopies` against it. Absent on rows from before (read as 3, the most the Ember shop gives). */
+	emberCopies?: number;
 	/** For each of `buildingUpgrades`, the per-second rates once that upgrade alone is done (absent while the building system is off) */
 	ratesAfterBuildings?: (Resources | null)[];
 	/** Rows from before several builders: the one running building upgrade and the rates once it is done. Read only (through `derivedJobs`), never written. */
@@ -217,6 +220,7 @@ export const summarize = (state: PersistedGame): SaveSummary => {
 						builders: builderCount({ prestige: state.prestige }),
 						buildings: Object.fromEntries(builtBuildings(state.tiles).map((b) => [b.id, b.level])),
 						maxCopies: maxCopiesOf(state.tiles),
+						emberCopies: limitOf('buildingCopies', { prestige: state.prestige }),
 					}
 				: {}),
 			castleUpgrade: state.castleUpgrade ? { ...state.castleUpgrade } : null,

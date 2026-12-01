@@ -40,7 +40,6 @@ Gem slices G2-G5 and the parked ideas are at the end.
 
 | Step | What | Size |
 |---|---|---|
-| 3.4 | **Spawn tables per distance band and relevance fade** (outgrown families rarer, floor 0.1, never gone); per-band danger offset (closes R7). IDL-215 already built the first slice: the type pick is weighted by the hero's win chance and new spawns and their growth are capped near what the hero beats (`offline/spawnWeights.ts`); 3.4 replaces the window-midpoint estimate with per-band weights and keeps the floor. IDL-53 | M |
 
 ### P4 · Glossary and mastery: finish
 
@@ -57,7 +56,6 @@ Clarify: the ladder above 1 trillion.
 
 | Step | What | Size |
 |---|---|---|
-| 5.2 | `discovered: string[]` optional in the save core, with a legal-by-map server check; discovery survives rebirth (the five biome letters `j d o b w` exist and are frozen). Critical path of P8. IDL-87 | S |
 | 5.4 | `verify.ts` shadow flags `biome_locked` and `biome_too_near`. IDL-89 | S |
 | 5.5 | Sim: rebirth-aware expansion pattern to calibrate the minimum distances (there is no global offset in the code); the decided two-neighbour rule for gated biomes is not built either. IDL-90 | M |
 

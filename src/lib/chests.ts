@@ -74,6 +74,8 @@ export interface ChestContext {
 	castleLevel?: number;
 	/** Gear of this rarity or lower is auto-sold, so a full bag does not turn it into gold first */
 	autoSellUpTo?: string | null;
+	/** Base item ids the player already has (bag + worn): a chest never hands out a legendary the player holds (IDL-402). Absent: no check (the browser's own guest rolls). */
+	owned?: readonly string[];
 }
 
 const between = (random: () => number, [lo, hi]: [number, number]) => lo + random() * (hi - lo);
@@ -141,7 +143,7 @@ export function rollChestLoot(ctx: ChestContext, random: () => number = Math.ran
 		return { kind: 'xp', xp: Math.max(CHEST.xp.floor, Math.floor(ctx.rates.xp * minutes * 60)), minutes };
 	}
 	if (kind === 'item') {
-		const result = generateLoot({ sourceId: 'chest', castleLevel: ctx.castleLevel, luck: ctx.luck }, random);
+		const result = generateLoot({ sourceId: 'chest', castleLevel: ctx.castleLevel, luck: ctx.luck, owned: ctx.owned }, random);
 		if (result.warnings.length) console.warn('[loot]', ...result.warnings);
 		const drop = result.drops[0];
 		const sold = drop?.kind === 'gear' && isAutoSold(drop.item, ctx.autoSellUpTo ?? null);

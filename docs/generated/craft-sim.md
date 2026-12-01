@@ -193,9 +193,9 @@ Gate 1:
 | G3 Iron | 15 | 600 | 19-20 / 29-30 | 317,000 | 2,519 | 7,810 | 8,875 | 35.72 | 3250 | 27 | ok |
 | G4 Steel | 25 | 900 | 31-32 / 41-42 | 175,227 | 17,164 | 50,433 | 67,449 | 2.60 | 7800 | 27 | ok |
 | G5 Knight | 35 | 1200 | 43-44 / 53-54 | 1,462,412 | 157,542 | 488,754 | 574,283 | 2.55 | 18200 | 73 | ok |
-| G6 Obsidian | 50 | 1500 | 55-56 / 65-66 | 6,364,123 | 856,766 | 2,657,374 | 3,176,442 | 2.00 | 41600 | 159 | ok |
-| G7 Runed | 65 | 1800 | 67-68 / 77-78 | 58,327,046 | 9,391,579 | 29,268,665 | 34,496,574 | 1.69 | 91000 | 239 | ok |
-| G8 Ancient | 80 | 1800 | 79-80 / 79-80 | 84,335,497 | 36,473,766 | 36,702,119 | 43,384,369 | 1.94 | 195000 | 0 | ok |
+| G6 Obsidian | 50 | 1500 | 55-56 / 65-66 | 6,364,123 | 856,766 | 2,657,374 | 3,176,442 | 2.00 | 208000 | 32 | ok |
+| G7 Runed | 65 | 1800 | 67-68 / 77-78 | 58,327,046 | 9,391,579 | 29,268,665 | 34,496,574 | 1.69 | 780000 | 28 | ok |
+| G8 Ancient | 80 | 1800 | 79-80 / 79-80 | 84,335,497 | 36,473,766 | 36,702,119 | 43,384,369 | 1.94 | 910000 | 0 | ok |
 
 Gate 2: mean sell value of one piece near the top item level of each grade (Luck 0, Intelligence 5), crafted against drops at the same item level.
 
@@ -245,10 +245,10 @@ Crafting nonstop, always the recipe with the most XP per hour among those unlock
 | 20 | 1.8 | 21.3 | 27,711,308 | Iron Maul |
 | 30 | 2.6 | 44.4 | 74,402,592 | Steel Maul |
 | 45 | 7.9 | 113.6 | 3,614,268,062 | Knight Maul |
-| 60 | 22.7 | 314.4 | 7,276,391,403 | Obsidian Maul |
-| 80 | 55.4 | 976 | 101,063,595,830 | Runed Maul |
+| 60 | 4.5 | 198.4 | 4,640,009,861 | Obsidian Maul |
+| 80 | 6.5 | 287.4 | 15,852,034,016 | Runed Maul |
 
-Crafting nonstop, level 80 would take about 976 hours of batches; the materials, not the clock, are the limit long before that.
+Crafting nonstop, level 80 would take about 287 hours of batches; the materials, not the clock, are the limit long before that.
 
 ## Days per level
 
@@ -256,10 +256,10 @@ A player who visits a few times a day, refilling every queue slot with a full ba
 
 | Player | Level 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 3 visits a day, 100 M gold a day | 2 d | 3 d | 4 d | 5 d | 10 d | 44 d | 273 d | over 2 years |
-| 1 visit a day, 100 M gold a day | 3 d | 6 d | 8 d | 11 d | 16 d | 49 d | 280 d | over 2 years |
-| 3 visits a day, 30 M gold a day | 2 d | 3 d | 5 d | 7 d | 26 d | 137 d | over 2 years | over 2 years |
-| 1 visit a day, 30 M gold a day | 3 d | 6 d | 8 d | 13 d | 31 d | 143 d | over 2 years | over 2 years |
+| 3 visits a day, 100 M gold a day | 2 d | 3 d | 4 d | 5 d | 10 d | 17 d | 46 d | 128 d |
+| 1 visit a day, 100 M gold a day | 3 d | 6 d | 8 d | 11 d | 16 d | 23 d | 52 d | 134 d |
+| 3 visits a day, 30 M gold a day | 2 d | 3 d | 5 d | 7 d | 26 d | 49 d | 146 d | 422 d |
+| 1 visit a day, 30 M gold a day | 3 d | 6 d | 8 d | 13 d | 31 d | 54 d | 152 d | 428 d |
 
 ## Early days per level
 
@@ -269,3 +269,43 @@ The first weeks of a casual player (`casual` of the pace sim: one click a second
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 3 visits a day | 1 d | 2 d | 3 d | 4 d | 7 d | 8 d | 14 d |
 | 1 visit a day | 2 d | 3 d | 5 d | 7 d | 9 d | 10 d | 15 d |
+
+## Where the ingredients come from
+
+Every ingredient a recipe needs, traced back through the components it is made of, with the heaviest single craft that asks for it. Rocks: a new rock appears every 15 minutes of play (4 an hour), no Luck; the hours are what the heaviest craft needs collected from rocks alone. Monsters: units per kill of the best single family or monster table at the level the drop starts (the extra amount per level is left out), and the kills the heaviest craft needs. Boss kills: the same for the best boss table (a boss stands once per boss timer, 1.5 h). **Slow** = more than 168 hours of rocks and more than 1000 kills and more than 40 boss kills (a source that does not exist counts as too slow). The numbers measure; whether a need is too heavy is a balance call (IDL-410).
+
+| Ingredient | Tier | Per rock | Best monster (per kill) | Boss | Chest | Heaviest craft | Units | Hours by rocks | Kills | Boss kills | |
+|---|---:|---:|---|:---:|:---:|---|---:|---:|---:|---:|---|
+| hourglass_sand | 4 | - | bannerWraith (0.01) | yes | - | Elixir of Time Shift | 5 | no rock | 500 | 3 |  |
+| moon | 3 | - | rimeWraith (0.03) | yes | - | Knight Charm | 4 | no rock | 133 | 3 |  |
+| hollow_log | 1 | - | Plant (0.08) | - | - | Stormstring | 10 | no rock | 125 | none |  |
+| horn_dark | 2 | - | gloomCerberus (0.08) | yes | - | Dawnsplitter | 10 | no rock | 125 | 7 |  |
+| amethyst | 1 | - | Elemental (0.02) | yes | yes | Cut Amethyst | 2 | no rock | 100 | 1 |  |
+| glowberry | 2 | - | mushroomWizard (0.15) | yes | - | Elixir of Arcana | 9 | no rock | 60 | 3 |  |
+| fire_drop | 3 | - | Dragon (0.02) | yes | - | Obsidian Amulet | 1 | no rock | 50 | 1 |  |
+| dried_herbs | 1 | - | Plant (0.21) | - | - | Elixir of Might | 6 | no rock | 29 | none |  |
+| blood | 1 | - | sporeHound (0.15) | yes | - | Elixir of Fortitude | 4 | no rock | 27 | 1 |  |
+| claw | 1 | - | Dragon (0.12) | - | yes | Elixir of Might | 3 | no rock | 25 | none |  |
+| dark_potion | 2 | - | blightedHusk (0.06) | yes | - | Elixir of Fortitude | 1 | no rock | 17 | 1 |  |
+| grapes | 1 | - | grayGleaner (0.28) | yes | - | Elixir of Fortitude | 4 | no rock | 14 | 1 |  |
+| clay | 1 | - | Construct (0.24) | - | - | Elixir of Ironskin | 3 | no rock | 13 | none |  |
+| orange_mushrooms | 1 | - | sporebackOgre (0.4) | yes | - | Fungal Extract | 3 | no rock | 8 | 0 |  |
+| heart_gem | 4 | 0.0001 | gildedChampion (0.004) | yes | - | Runed Charm | 3 | 10,025 | 750 | 3 |  |
+| emerald_star | 3 | 0.0002 | eyeHorror (0.02) | yes | - | Knight Amulet | 4 | 4,010 | 200 | 4 |  |
+| gold_ore | 3 | 0.0124 | gildedChampion (0.045) | yes | - | Dawnsplitter | 100 | 2,021 | 2,222 | 29 |  |
+| obsidian | 2 | 0.0018 | magmaKnight (0.05) | - | - | Ancient Sword | 12 | 1,648 | 240 | none |  |
+| ruby | 4 | 0.0005 | eyeHorror (0.006) | - | yes | Runed Ring | 3 | 1,367 | 500 | none |  |
+| sapphire | 4 | 0.0005 | mothwingHexer (0.006) | - | yes | Runed Amulet | 3 | 1,367 | 500 | none |  |
+| dark_shard | 2 | 0.0013 | gloomCerberus (0.05) | yes | - | Dawnsplitter | 5 | 964 | 100 | 3 |  |
+| crystal | 3 | 0.004 | blossomRonin (0.02) | - | - | Elixir of Time Shift | 6 | 376 | 300 | none |  |
+| ember_coal | 3 | 0.0346 | frostFlameKnight (0.24) | yes | - | Dawnsplitter | 50 | 361 | 208 | 13 |  |
+| garnet | 3 | 0.0052 | hedgeBandit (0.02) | - | yes | Cut Garnet | 2 | 95 | 100 | none |  |
+| lapis | 3 | 0.0059 | millstoneGolem (0.02) | - | yes | Cut Lapis | 2 | 84 | 100 | none |  |
+| silver_ore | 2 | 0.0473 | frostguardKnight (0.075) | - | - | Ancient Sword | 8 | 42 | 107 | none |  |
+| iron_ore | 1 | 0.1541 | eyeHorror (0.12) | - | yes | Ancient Sword | 24 | 39 | 200 | none |  |
+| turquoise | 2 | 0.0166 | - | - | yes | Cut Turquoise | 2 | 30 | none | none |  |
+| geode | 2 | 0.0166 | tidepoolGolem (0.06) | yes | - | Cut Geode Stone | 2 | 30 | 33 | 1 |  |
+| jasper | 2 | 0.0176 | - | - | yes | Cut Jasper | 2 | 28 | none | none |  |
+| malachite | 2 | 0.0188 | vinewhipPanther (0.05) | - | yes | Cut Malachite | 2 | 27 | 40 | none |  |
+| flint | 1 | 0.2618 | - | - | yes | Runed Amulet | 10 | 10 | none | none |  |
+| copper_ore | 2 | 0.1086 | cairnSentinel (0.2) | yes | yes | Copper Ingot | 2 | 5 | 10 | 0 |  |

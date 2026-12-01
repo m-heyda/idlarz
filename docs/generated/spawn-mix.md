@@ -7,11 +7,11 @@ What a hero in the starter kit (points spent 60 % Strength, 40 % Vitality) meets
 | Hero | Pick | under 10 % | 10-50 % | 50-90 % | 90 % and up | Win chance above 50 % | ...once grown fully |
 |---|---|---|---|---|---|---|---|
 | level 1 | uniform (before) | 74 % | 1 % | 8 % | 17 % | **25 %** | 0 % |
-| level 1 | weighted (now) | 28 % | 4 % | 21 % | 47 % | **67 %** | 67 % |
+| level 1 | weighted (now) | 26 % | 3 % | 21 % | 50 % | **71 %** | 71 % |
 | level 5 | uniform (before) | 71 % | 3 % | 2 % | 25 % | **26 %** | 0 % |
-| level 5 | weighted (now) | 27 % | 4 % | 5 % | 64 % | **70 %** | 70 % |
+| level 5 | weighted (now) | 25 % | 4 % | 4 % | 67 % | **71 %** | 71 % |
 | level 10 | uniform (before) | 61 % | 10 % | 3 % | 26 % | **30 %** | 0 % |
-| level 10 | weighted (now) | 17 % | 19 % | 14 % | 50 % | **64 %** | 64 % |
+| level 10 | weighted (now) | 15 % | 5 % | 21 % | 59 % | **80 %** | 80 % |
 
 Bosses (stand 8 or more tiles from the castle; the same weights and level cap as normal monsters):
 
@@ -23,3 +23,22 @@ Bosses (stand 8 or more tiles from the castle; the same weights and level cap as
 | level 5 | weighted (now) | 100 % | 0 % | 0 % | 0 % | **0 %** | 0 % |
 | level 10 | uniform (before) | 100 % | 0 % | 0 % | 0 % | **0 %** | 0 % |
 | level 10 | weighted (now) | 100 % | 0 % | 0 % | 0 % | **0 %** | 0 % |
+
+## By distance band
+
+The same hero on castle level 1 land that reaches 30 tiles out (the wilds start at 22), in the four home biomes: where the new normal monsters stand (home 1-6, outskirts 7-12, frontier 13-21, wilds 22+ tiles), how the weak : mid : strong classes mix there (`DISTANCE_BANDS` `tierWeights`: home 3:2:1, outskirts 2:2:1, frontier 1:2:2, wilds 1:2:4, `offline/spawnWeights.ts`) and the mean chance of the hero to beat them at the level they appear at. The win chance falls outward and the weak share falls with it (this land holds no strong biome: those start with the rebirth biomes).
+
+| Hero | Band | Share of land | Share of spawns | Weak | Mid | Strong | Mean win chance |
+|---|---|---|---|---|---|---|---|
+| level 1 | home | 4 % | 10 % | 91 % | 9 % | 0 % | 78 % |
+| level 1 | outskirts | 12 % | 28 % | 83 % | 17 % | 0 % | 74 % |
+| level 1 | frontier | 33 % | 35 % | 67 % | 33 % | 0 % | 35 % |
+| level 1 | wilds | 50 % | 28 % | 39 % | 61 % | 0 % | 3 % |
+| level 5 | home | 4 % | 7 % | 95 % | 5 % | 0 % | 82 % |
+| level 5 | outskirts | 12 % | 20 % | 77 % | 23 % | 0 % | 72 % |
+| level 5 | frontier | 33 % | 36 % | 70 % | 30 % | 0 % | 55 % |
+| level 5 | wilds | 50 % | 37 % | 60 % | 40 % | 0 % | 21 % |
+| level 10 | home | 4 % | 9 % | 98 % | 2 % | 0 % | 86 % |
+| level 10 | outskirts | 12 % | 18 % | 79 % | 21 % | 0 % | 65 % |
+| level 10 | frontier | 33 % | 29 % | 70 % | 30 % | 0 % | 62 % |
+| level 10 | wilds | 50 % | 44 % | 75 % | 25 % | 0 % | 46 % |

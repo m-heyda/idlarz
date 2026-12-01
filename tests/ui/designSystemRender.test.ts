@@ -24,6 +24,18 @@ test('Slot passes native button props through and marks rarity, empty and equipp
 	assert.doesNotMatch(html(h(Slot, { rarity: 'common', count: 1 })), /data-rarity|ds-slot-count/);
 });
 
+test('Slot: a huge stack count is short, so it never spills out of the slot', () => {
+	const label = (count: number | string) => html(h(Slot, { icon: '/x.png', count })).match(/ds-slot-count">([^<]*)</)?.[1];
+	assert.equal(label(2), '2');
+	assert.equal(label(999), '999');
+	assert.equal(label(1500), '1.5K');
+	assert.equal(label(126_000), '126K');
+	assert.equal(label(1_000_000), '1M');
+	assert.equal(label(1_009_009_090), '1.01B');
+	assert.equal(label(2_500_000_000_000), '2.5T');
+	assert.equal(label('46.9K'), '46.9K', 'a ready-made label is left as it is');
+});
+
 test('Slot: epic, legendary and unique rims breathe, lower rarities do not (IDL-147)', () => {
 	for (const rarity of ['epic', 'legendary', 'unique'] as const) assert.match(html(h(Slot, { icon: '/x.png', rarity })), /data-pulse="true"/, rarity);
 	for (const rarity of ['common', 'uncommon', 'rare'] as const) assert.doesNotMatch(html(h(Slot, { icon: '/x.png', rarity })), /data-pulse/, rarity);

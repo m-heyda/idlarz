@@ -17,7 +17,7 @@ The one place to look when planning the next step. It lists only what is **still
 | Magnitude targets (gold/s, income multiplier, Embers, stocks) | pacing targets | IDL-128 |
 | Perk families, caps and the legendary roster (11, two pools, Vault, relics) | loot, [28](28-reuse-items-and-stats.md) section 2, [20](20-monster-families-and-rewards.md) | IDL-143..149, 111 |
 | Monster chests (no keys, 2 % per kill) | loot | IDL-163 |
-| Spawn tables per distance band, boss rules, rosters for hills, coast and lake | [20](20-monster-families-and-rewards.md), [12](12-rebirth-biomes.md) | IDL-53, 55, 201 |
+| Boss rules, rosters for hills, coast and lake | [20](20-monster-families-and-rewards.md), [12](12-rebirth-biomes.md) | IDL-55, 201 |
 | Five rebirth biomes (names, rosters, tile output rule) | [12](12-rebirth-biomes.md) | IDL-105, 199 |
 | Set bonuses, palettes, accessory themes, new stats, affix tier labels | [28](28-reuse-items-and-stats.md), art README (removed 2026-11-16) | IDL-39, 23, 164, 176, 45 |
 | Rebirth salvage | [17](17-crafting.md) | IDL-151 |
@@ -63,7 +63,6 @@ Cross-cutting rules for all of it: additive save fields only (no `SAVE_SCHEMA` b
 
 Triaged on 2026-10-29; the fixed ones are removed.
 
-- **R7** (`dangerBonus` is 0 or 1 because monsters stand at most 9 tiles out) is decided: per-band danger offsets and spawn tables replace it ([20](20-monster-families-and-rewards.md) section 4, IDL-53); delete this line when IDL-53 ships.
 - **Open bugs are in Linear** (filter label Bug, plus the audit cleanups IDL-172).
 
 ## Server authority (the migration backlog, ranked)

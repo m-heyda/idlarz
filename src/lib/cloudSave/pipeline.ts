@@ -53,6 +53,7 @@ import { fitParagon, paragonBonusPoints, paragonSpent, type Paragon } from '@/li
 import { ATTR_KEYS, attrsFromCore, clearedAttrs, fitAttrs, levelOfXp, stateWithAttrs, type Attrs } from '@/lib/offline/attrs';
 import { SAVE_SCHEMA, decodeSave, packBody, sealWire, type SaveBody } from '@/lib/saveFormat';
 import { clampIdolTiles, settleIdols, sameIdols } from './idolTrust';
+import { readDiscovered, settleDiscovered, unlockedBy } from '@/lib/discovery';
 import { BUILDINGS_FLAG } from '@/config/buildings';
 import { checkNetWorth } from './netWorth';
 import { summarize, type SaveSummary } from './summary';
@@ -309,6 +310,18 @@ export const acceptSave = async (
 	} else if (BUILDINGS_FLAG.enabled) {
 		state = { ...state, idolLevels: {} };
 	}
+	/**
+	 * The biomes the account has met (IDL-87): the stored save's list is the trusted record (a New Game starts it again), added to by the map and kept through a rebirth that wiped the land. A claimed biome nothing explains is left out of
+	 * the stored list and flagged `discovered_illegal` ({@link settleDiscovered}).
+	 */
+	const discoveryVerdict = settleDiscovered(
+		newGame ? [] : readDiscovered(current?.core.discovered),
+		readDiscovered(state.discovered),
+		state.tiles,
+		newGame ? [] : (previous?.summary.derived.deedWorld?.biomes ?? []),
+		current ? [] : unlockedBy(state.prestige.rebirths), // a first upload has no map history: what its rebirth count unlocks is as much as it can have met
+	);
+	state = { ...state, discovered: discoveryVerdict.discovered };
 	let summary = summarize(state);
 	/**
 	 * XP is the server's to bound: a save that holds more than the tiles bought, the time played and what the server paid can explain is
@@ -357,6 +370,7 @@ export const acceptSave = async (
 	// a save may still hold the balance from before a gem purchase (it was on its way when the shop sold something): `spentSinceSave` is what the ledger allows above its own balance
 	if (ledger && gemsClaimed > ledger.gems + ledger.gemShop.spentSinceSave) flags.push('gems_increase');
 	if (emberVerdict.clamped) flags.push('ember_jump');
+	if (discoveryVerdict.illegal.length > 0) flags.push('discovered_illegal');
 	const worth = checkNetWorth(state, summary, ledger?.granted);
 	if (worth.exceeds) flags.push('networth_exceeds');
 

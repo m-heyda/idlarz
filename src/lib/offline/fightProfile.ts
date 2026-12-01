@@ -5,7 +5,7 @@ import { autoUseUnlocked } from '@/lib/combat';
 import { growthLimits, prestigeOfCore } from '@/lib/offline/prestigeOfCore';
 import { levelAtAge, monsterStats } from '@/lib/monsters';
 import { pushEvent, type FightCtx } from '@/lib/offline/fightContext';
-import type { CombatState, PlayerProfile } from '@/lib/offline/fightTypes';
+import type { CombatState, FightPlan, PlayerProfile } from '@/lib/offline/fightTypes';
 import { bagCountOf } from '@/lib/offline/inventory';
 import { recordEncounter } from '@/lib/offline/stats';
 import type { MonsterTicket } from '@/lib/offline/tickets';
@@ -99,4 +99,10 @@ export const startFight = (ctx: FightCtx, t: number, target: { ticket: MonsterTi
 	};
 	pushEvent(ctx, t, 'engage', { n: target.ticket.n, type: target.type, level });
 	return true;
+};
+
+/** The hero's HP once a projected fight is won: the last sample of the plan plus Heal on Kill (a share of max HP, never above max). The Next strip judges the queue from it while a fight is open. */
+export const endHpAfterKill = (profile: PlayerProfile, plan: Pick<FightPlan, 'samples'>): number => {
+	const last = plan.samples[plan.samples.length - 1];
+	return Math.min(profile.maxHp, (last?.[1] ?? profile.maxHp) + (profile.maxHp * (profile.healOnKillPct ?? 0)) / 100);
 };

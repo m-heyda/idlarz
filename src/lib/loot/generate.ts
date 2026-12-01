@@ -26,8 +26,10 @@ export interface LootRequest {
 	maxItemLevel?: number;
 	/** No gear rolled for this request is of a higher ladder grade (the merchant never sells above the best grade the player wears) */
 	maxGrade?: Grade;
-	/** Base item ids the player already has (bag + worn), for tables that prefer missing pieces */
+	/** Base item ids the player already has (bag + worn), for tables that prefer missing pieces or never hand out a duplicate (`noDuplicates`) */
 	owned?: readonly string[];
+	/** The account has never been given a legendary and the hero is high enough (`LEGENDARY_FIRST`): tables with `firstGuaranteed` always trigger */
+	firstLegendary?: boolean;
 	/** Bad-luck counters from the save, by `profile:table` */
 	pity?: Readonly<Record<string, number>>;
 	/** The player's Luck: raises the chance of the general gear roll and moves the rarity odds toward rare and better (src/lib/luck.ts) */
@@ -188,6 +190,8 @@ interface Ctx {
 	/** The pity counters of this kill: starts as the request's and is what the result returns */
 	pity: Record<string, number>;
 	taken: Set<string>;
+	/** Tables whose `noDuplicates` roll found every item of the pool already held (the pity of such a table stays where it is) */
+	held: Set<string>;
 	trace: RollTrace[];
 	warnings: string[];
 }
@@ -287,6 +291,15 @@ const rollFixed = (ctx: Ctx, table: BonusTable, itemLevel: number): LootDrop | n
 		const missing = candidates.filter((c) => !ctx.taken.has(c.def.id));
 		if (missing.length) candidates = missing;
 	}
+	// a unique item has no duplicate: what the player holds (and what this request already gave) is out, and a pool that is all held gives nothing (not a data problem, so no warning)
+	if (table.noDuplicates && candidates.length > 0) {
+		candidates = candidates.filter((c) => !ctx.taken.has(c.def.id));
+		if (candidates.length === 0) {
+			trace.note = 'every item of the pool is already held';
+			ctx.held.add(table.id);
+			return null;
+		}
+	}
 	const pick = weightedPick(candidates, (c) => c.weight, ctx.rng);
 	if (!pick) {
 		trace.note = 'pool empty at this item level';
@@ -319,7 +332,7 @@ const runTable = (ctx: Ctx, table: BonusTable): { drops: LootDrop[]; triggered: 
 	const key = `${ctx.profile.id}:${table.id}`;
 	const misses = ctx.req.pity?.[key] ?? 0;
 	const pityBonus = table.pity ? Math.min(table.pity.maxBonus, table.pity.perMiss * misses) : 0;
-	const chance = clamp01((table.chance ?? 1) + (table.chancePerLevel ?? 0) * (ctx.level - 1) + pityBonus);
+	const chance = table.firstGuaranteed && ctx.req.firstLegendary ? 1 : clamp01((table.chance ?? 1) + (table.chancePerLevel ?? 0) * (ctx.level - 1) + pityBonus);
 	const triggered = chance >= 1 || ctx.rng() < chance;
 	if (!triggered) return { drops: [], triggered: false };
 
@@ -364,6 +377,7 @@ const runTable = (ctx: Ctx, table: BonusTable): { drops: LootDrop[]; triggered: 
  * 6. The **item** is a weighted pick among the candidates of that rarity; an **instance** gets a quality roll (0-100) and, from the rarity's affix count, affixes picked without replacement, one per group.
  * 7. **Bonus tables** add reward channels on top: a targeted pool (named items), potions, a boss's own pool. `placement` says how a table combines with the general rolls: `extra` adds (default),
  *    `fallback` only runs when no equipment has dropped, `replace` cancels the gear when it triggers (a chest's legendary weapon). A table may carry pity: each miss adds `perMiss` to its chance (up to `maxBonus`), a drop resets it.
+ *    A table with `noDuplicates` never gives an item the request's `owned` list holds (a unique legendary has no copy; a roll that finds everything held gives nothing and leaves the pity alone), and one with `firstGuaranteed` always triggers when the request says `firstLegendary` (the account's first legendary, `LEGENDARY_FIRST`).
  *
  * Drops reach the bag through {@link receiveDrops}: the auto-sell filter ({@link isAutoSold}) sells what it matches, the rest goes into the bag, and what does not fit turns into gold.
  *
@@ -384,7 +398,7 @@ export const generateLoot = (req: LootRequest, rng: Rng, data: LootData = LOOT_D
 	if (req.level === undefined && !source.level) warnings.push(`${req.sourceId}: the source has no level of its own and the caller gave none`);
 	const sourceLevel = req.level !== undefined ? clampItemLevel(req.level) : source.level ? resolveSourceLevel(source.level, req.castleLevel ?? 1) : 1;
 	const pity: Record<string, number> = { ...req.pity };
-	const ctx: Ctx = { data, req, profile, sourceLevel, level, rng, pity, taken: new Set(req.owned ?? []), trace: [], warnings };
+	const ctx: Ctx = { data, req, profile, sourceLevel, level, rng, pity, taken: new Set(req.owned ?? []), held: new Set(), trace: [], warnings };
 
 	let drops: LootDrop[] = [];
 	if (profile.generalPoolId) {
@@ -404,7 +418,8 @@ export const generateLoot = (req: LootRequest, rng: Rng, data: LootData = LOOT_D
 		const { drops: extra, triggered } = runTable(ctx, table);
 		if (table.pity) {
 			const key = `${profile.id}:${table.id}`;
-			pity[key] = triggered ? 0 : (pity[key] ?? 0) + 1;
+			// a roll that triggered but found every item already held (`noDuplicates`) gave nothing: the counter neither resets nor counts a miss
+			if (!(triggered && extra.length === 0 && ctx.held.has(table.id))) pity[key] = triggered ? 0 : (pity[key] ?? 0) + 1;
 		}
 		if (placement === 'replace' && triggered && extra.length) drops = drops.filter((d) => d.kind !== 'gear');
 		drops.push(...extra);

@@ -36,8 +36,15 @@ export const maxLevelOf = (def: BuildingDef | undefined, idolMax: number = limit
 	def?.kind === 'idol' ? Math.min(idolMax, HARD_LIMITS.idolMaxLevel) : Math.min(buildingMax, HARD_LIMITS.buildingMaxLevel);
 
 /**
- * The highest level a building can be taken to now: Producers and Extractors `min(5, castle level)`; an Idol the same up to level 5 and, above it, only the purchased cap (`idolMaxLevel`, base 5, raised by the Ember shop's Idol Mastery,
- * never past its hard limit): the castle gates the first five levels, the shop the rest.
+ * The highest level a building can be taken to now: Producers and Extractors `min(cap, castle level)` (`cap` is `buildingMax`, base 5); an Idol `min(idolMax, castle level)`: **the castle gates every level of an Idol**, so level 6 needs castle level 6
+ * and the purchased cap (`idolMaxLevel`, base 5, raised by the Ember shop's Idol Mastery up to 15, never past its hard limit) only sets how far the castle may carry it. The castle's own cap (Castle Expansion, 10 up to 15) reaches the
+ * highest Idol cap (5 + 10 Idol Mastery levels = 15), so a fully bought Idol Mastery is always usable. A level the account already remembers is placed again free, whatever the castle.
+ *
+ * @category Economy/Buildings
+ * @order 8
+ * @formula
+ * Producer, Extractor: cap = min(buildingMax, castle level)
+ * Idol:                cap = min(idolMax, castle level)
  */
 export const upgradeCapOf = (
 	def: BuildingDef | undefined,
@@ -47,8 +54,22 @@ export const upgradeCapOf = (
 ): number => {
 	const gate = buildingLevelCap(castleLevel, buildingMax);
 	if (def?.kind !== 'idol') return gate;
+	return Math.min(Math.min(idolMax, HARD_LIMITS.idolMaxLevel), Math.max(1, Math.floor(castleLevel)));
+};
+
+/**
+ * The highest level a running upgrade in a saved game may reach. A save is never refused for the stricter castle rule of {@link upgradeCapOf}: an Idol upgrade bought before it (above level 5 with a lower castle) was legal when it started and must keep running,
+ * so an Idol is gated by the castle only below level 5 here, as it used to be.
+ */
+export const savedUpgradeCapOf = (
+	def: BuildingDef | undefined,
+	castleLevel: number,
+	idolMax: number = limitOf('idolMaxLevel'),
+	buildingMax: number = BUILDING_RULES.maxLevel,
+): number => {
+	if (def?.kind !== 'idol') return upgradeCapOf(def, castleLevel, idolMax, buildingMax);
 	const cap = Math.min(idolMax, HARD_LIMITS.idolMaxLevel);
-	return castleLevel < BUILDING_RULES.maxLevel ? Math.min(cap, gate) : cap;
+	return castleLevel < BUILDING_RULES.maxLevel ? Math.min(cap, buildingLevelCap(castleLevel, buildingMax)) : cap;
 };
 
 /**

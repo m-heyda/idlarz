@@ -30,7 +30,13 @@ test('flag off: the save body has exactly the keys it had before the building sy
 	freshGame();
 	growTo(8);
 	const body = packBody(pickPersisted(api()));
-	const expected = new Set<string>([...PERSISTED_KEYS.filter((k) => !['tiles', 'level', 'previousLevel', 'activeChests'].includes(k)), 'land', 'extra']);
+	// `discovered` (IDL-87) is an optional key written once a tile was bought
+	const expected = new Set<string>([
+		...PERSISTED_KEYS.filter((k) => !['tiles', 'level', 'previousLevel', 'activeChests'].includes(k)),
+		'land',
+		'extra',
+		'discovered',
+	]);
 	assert.deepEqual(new Set(Object.keys(body)), expected);
 	assert.equal('buildingUpgrades' in body, false);
 	assert.equal('buildingUpgrades' in pickPersisted(api()), false);

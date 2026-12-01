@@ -68,6 +68,10 @@ export interface BonusTable {
 	takeAll?: boolean;
 	/** Prefer pool items the player does not own yet while any remain (a boss's set pieces); works in both modes (`rolled` per rarity) */
 	preferMissing?: boolean;
+	/** Never hand out an item the player already holds (bag or worn): a unique item has no duplicate (IDL-402). When every item of the pool is held the roll gives nothing and the table's pity stays where it is. `fixed` mode only. */
+	noDuplicates?: boolean;
+	/** The first legendary (IDL-402): while the account has never been given one and the hero is `LEGENDARY_FIRST.minHeroLevel` or higher, the table always triggers (chance 1). A kill or a chest passes `firstLegendary` for it. */
+	firstGuaranteed?: boolean;
 	/** Own item level window; default: the profile's */
 	itemLevel?: Pick<ItemLevelDef, 'offset' | 'variance'>;
 	/** Bad-luck protection: each miss adds `perMiss` to the chance (up to `maxBonus`); a drop resets it */
@@ -259,6 +263,13 @@ export const MONSTER_LEGENDARY_MIN_LEVEL = 15;
 
 /** A boss's chance per kill of its unique, and the bad-luck protection on it (the numbers of the old single boss table: 5 %, +1 % per miss up to +10 %) */
 export const BOSS_UNIQUE_CHANCE = 0.05;
+/**
+ * The first legendary is guaranteed (owner 2026-11-07): the first boss kill with a unique table that a hero of at least this level makes, while the account has never been given a legendary (the ledger's `stats.legendaries`, which a New Game starts again), drops one.
+ *
+ * @category Loot/Config
+ * @order 6
+ */
+export const LEGENDARY_FIRST = { minHeroLevel: 15 } as const;
 export const BOSS_UNIQUE_PITY = { perMiss: 0.01, maxBonus: 0.1 };
 /** A boss's chance per kill that a piece of its set drops, and its pity: +15 % per miss up to +50 %, so a piece is certain after at most 4 kills in a row without one. TODO tune with `loot-sim` once a set is wired. */
 export const BOSS_SET_CHANCE = 0.5;
@@ -294,6 +305,8 @@ export const buildBossLoot = (
 				mode: 'fixed',
 				chance: BOSS_UNIQUE_CHANCE,
 				pity: BOSS_UNIQUE_PITY,
+				noDuplicates: true,
+				firstGuaranteed: true,
 				itemLevel: { offset: 0, variance: 0 },
 			});
 		}
@@ -376,7 +389,7 @@ const NORMAL_MONSTER: LootProfile = {
 	bonusTables: [
 		{ id: 'rat_potion', poolId: 'potions_rat', chance: 0.25, chancePerLevel: 0.015, mode: 'fixed', itemLevel: { offset: 0, variance: 0 } },
 		// IDL-146: a rare named legendary on top of the gear roll (the mid tier and the classics; never the top tier, which only bosses give)
-		{ id: 'monster_legendary', poolId: 'monster_legendary', chance: MONSTER_LEGENDARY_CHANCE, mode: 'fixed' },
+		{ id: 'monster_legendary', poolId: 'monster_legendary', chance: MONSTER_LEGENDARY_CHANCE, mode: 'fixed', noDuplicates: true },
 	],
 	// bad-luck protection for the first epic: +5 % epic weight per eligible roll without one, up to x3 (about 40 rolls, a bit over 100 kills); a hit starts over
 	rarityPity: { rarity: 'epic', group: 'monster', perMiss: 0.05, maxMultiplier: 3 },
@@ -408,7 +421,7 @@ export const LOOT_PROFILES: Record<string, LootProfile> = {
 		rarityLevelGate: { rare: 3, epic: 6, legendary: 12 },
 		generalPoolId: 'general_equipment',
 		bonusTables: [
-			{ id: 'chest_legendary', poolId: 'legendary_weapons', mode: 'fixed', chance: 0.019, placement: 'replace' },
+			{ id: 'chest_legendary', poolId: 'legendary_weapons', mode: 'fixed', chance: 0.019, placement: 'replace', noDuplicates: true },
 			{ id: 'chest_potion', poolId: 'potions_chest', mode: 'fixed', placement: 'fallback' },
 		],
 		enabled: true,

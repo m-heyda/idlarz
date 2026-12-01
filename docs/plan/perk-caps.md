@@ -168,7 +168,7 @@ Live fact: no boss can stand farther than 9 tiles from the castle, the outskirts
 
 Owner decision: wait and decide later; a note is on the Linear issue. The evidence for when it is picked up:
 
-- Every monster, bosses included, stands only 2 to 9 tiles from the castle (`maxCastleDistance` 9 in `src/config/combatConfig.ts`), while the frontier band starts at 13 (`DISTANCE_BANDS`). A "13+" band therefore needs the spawn range widened in the same change (IDL-53) or no boss ever spawns.
+- Normal monsters stand 2 to 40 tiles from the castle and bosses from 8 (`NORMAL_MAX_DISTANCE`, `BOSS_MIN_DISTANCE` in `src/config/combatConfig.ts`), so a "13+" (frontier) band does get spawns (IDL-404).
 - With today's range an 8+ band is not empty (distances 8 and 9) and sits past the outskirts start (7).
 - A distance band does not make bosses fair: at castle 8 gear levels an Obsidian 12 hero (level 30) beats the plains boss most of the time and none of the other three; only the weighting and level cap of IDL-222 option (b) would.
 

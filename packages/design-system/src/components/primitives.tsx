@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TIP_TOP_INSET, dockMagnification, gemStates, placeHoverTip, type Point, type Rarity, type Size } from '../logic';
+import { TIP_TOP_INSET, compact, dockMagnification, gemStates, placeHoverTip, type Point, type Rarity, type Size } from '../logic';
 
 const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -176,7 +176,7 @@ export const Stat: React.FC<{ label: string; value: React.ReactNode; tone?: 'dam
 export interface SlotProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> {
 	icon?: string;
 	rarity?: Rarity;
-	/** Stack count in the corner: a number (shown above 1) or a ready-made label such as "46.9K" */
+	/** Stack count in the corner: a number (shown above 1, short from 1,000: 126K, 1.01B, so a huge stack never spills out of the slot) or a ready-made label such as "46.9K" */
 	count?: number | string;
 	/** Show a faded placeholder icon for an empty equipment slot */
 	empty?: boolean;
@@ -242,7 +242,7 @@ export const Slot: React.FC<SlotProps> = ({
 					{sub ? <small>{sub}</small> : null}
 				</span>
 			) : null}
-			{count && (typeof count === 'string' || count > 1) ? <span className='ds-slot-count'>{count}</span> : null}
+			{count && (typeof count === 'string' || count > 1) ? <span className='ds-slot-count'>{typeof count === 'number' ? compact(count) : count}</span> : null}
 			{levelBadge !== undefined ? <span className='ds-slot-lvl'>{levelBadge}</span> : null}
 			{junk ? <i className='ds-slot-junk' aria-hidden /> : null}
 		</button>

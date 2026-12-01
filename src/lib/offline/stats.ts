@@ -4,7 +4,7 @@
 
 import { emptyProgress, isEmptyProgress, type TutorialProgress } from '@/lib/tutorial/engine';
 import { readProgress } from '@/lib/tutorial/progress';
-import type { ItemInstance } from '@/types/game';
+import type { Drop, ItemInstance } from '@/types/game';
 
 /** Lifetime counters. Stored as one jsonb value; a player who has counted nothing yet has `null` in the column and reads as {@link emptyStats}. */
 export interface LifetimeStats {
@@ -76,6 +76,8 @@ export interface LifetimeStats {
 	curiosity: string[];
 	/** The merchant's shelf the server holds (IDL-121): its offers, rolled here and priced here. Additive: absent reads as no shelf yet. */
 	shelf: ShelfRecord | null;
+	/** Legendary pieces a kill or a chest has given this account (IDL-402): 0 means the first one is still guaranteed (`LEGENDARY_FIRST`). A New Game starts it again. Additive: absent reads as 0. */
+	legendaries: number;
 }
 
 /**
@@ -149,6 +151,7 @@ export const emptyStats = (): LifetimeStats => ({
 	emberCoal: 0,
 	curiosity: [],
 	shelf: null,
+	legendaries: 0,
 });
 
 const num = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
@@ -224,6 +227,7 @@ export const readStats = (raw: unknown): LifetimeStats => {
 		emberCoal: Math.floor(num(r.emberCoal)),
 		curiosity: ids(r.curiosity),
 		shelf: shelfOf(r.shelf),
+		legendaries: Math.floor(num(r.legendaries)),
 	};
 };
 
@@ -253,6 +257,7 @@ export const statsToJson = (s: LifetimeStats): Record<string, unknown> => {
 		emberCoal,
 		curiosity,
 		shelf,
+		legendaries,
 		...rest
 	} = s;
 	return {
@@ -281,6 +286,7 @@ export const statsToJson = (s: LifetimeStats): Record<string, unknown> => {
 		...(emberCoal > 0 ? { emberCoal } : {}),
 		...(curiosity.length > 0 ? { curiosity } : {}),
 		...(shelf ? { shelf } : {}),
+		...(legendaries > 0 ? { legendaries } : {}),
 	};
 };
 
@@ -317,7 +323,8 @@ export const isEmptyStats = (s: LifetimeStats): boolean =>
 	Object.keys(s.rocksByTier).length === 0 &&
 	s.emberCoal === 0 &&
 	s.curiosity.length === 0 &&
-	s.shelf === null;
+	s.shelf === null &&
+	s.legendaries === 0;
 
 /**
  * A kill of monster `type`: counted once, when the server pays it. `ms` (how long the fight lasted) keeps the fastest win per type for the Bestiary, and `flawless` (the hero took no hit) counts
@@ -335,6 +342,13 @@ export const recordKill = (stats: LifetimeStats, kill: { type: string; lucky: bo
 		bestMs: ms > 0 && (best === undefined || ms < best) ? { ...stats.bestMs, [kill.type]: ms } : stats.bestMs,
 	};
 };
+
+/** How many of these drops are legendary gear: the pieces a kill or a chest gave count towards the first-legendary guarantee (`LEGENDARY_FIRST`). */
+export const legendaryCount = (drops: readonly Drop[]): number => drops.filter((drop) => drop.kind === 'gear' && drop.item.rarity === 'legendary').length;
+
+/** `count` legendary pieces were given to the account by a kill or a chest. */
+export const recordLegendaries = (stats: LifetimeStats, count: number): LifetimeStats =>
+	count > 0 ? { ...stats, legendaries: stats.legendaries + count } : stats;
 
 /** The monster `type` beat the player (a defeat; a timeout or a retreat does not count). */
 export const recordDeath = (stats: LifetimeStats, type: string): LifetimeStats => ({

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { endHpAfterKill } from '../../src/lib/offline/fightProfile';
 import { COMBAT } from '../../src/config/combatConfig';
 import { STARTER_EQUIPMENT } from '../../src/config/itemCatalog';
 import { winBucketOf } from '../../src/lib/combat';
@@ -103,4 +104,18 @@ test('the queue in the view carries the server-side win estimate per monster, as
 	assert.equal(view.queue!.length, 2);
 	for (const q of view.queue!) assert.ok(Number.isInteger(q.winPct) && q.winPct! >= 0 && q.winPct! <= 100, `winPct ${q.winPct}`);
 	assert.equal(view.queue![0].winPct, 100, 'a strong kit against a level 1 boar');
+});
+
+// IDL-387: while a fight is open, the Next strip judges the queue from the hero's HP at the end of it, Heal on Kill included.
+test('the HP the queue is judged from after a projected win: the last sample plus Heal on Kill, never above max', () => {
+	const profile = { maxHp: 1000, healOnKillPct: 5 } as never;
+	const plan = {
+		samples: [
+			[0, 900],
+			[12, 400],
+		],
+	} as never;
+	assert.equal(endHpAfterKill(profile, plan), 450, '400 + 5 % of 1000');
+	assert.equal(endHpAfterKill({ maxHp: 1000 } as never, plan), 400, 'no Heal on Kill: the end HP of the fight');
+	assert.equal(endHpAfterKill({ maxHp: 1000, healOnKillPct: 8 } as never, { samples: [[0, 990]] } as never), 1000, 'capped at max HP');
 });
