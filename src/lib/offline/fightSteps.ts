@@ -1,7 +1,7 @@
 import { SKILLS } from '@/catalog/skills';
 import { SKILL_ROSTER, SKILL_XP, skillAtLevel, type RosterSkillId } from '@/catalog/skillRoster';
 import { SKILL_EFFECT_SEC } from '@/catalog/skillEffects';
-import { addSkillXp, isUsable, skillLevel } from '@/lib/offline/skillbook';
+import { addSkillXp, autoOf, isUsable, loadoutOf, skillLevel } from '@/lib/offline/skillbook';
 import { COMBAT } from '@/config/combatConfig';
 import { ITEM_CATALOG } from '@/catalog';
 import { quickHealOf } from '@/catalog/buffs';
@@ -196,8 +196,38 @@ export const cast = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
 	return true;
 };
 
+/** The `SkillFx` key a skill's effect leaves on the fight while it works (an effect that is already working is not cast again) */
+const FX_KEY: Partial<Record<(typeof SKILL_ROSTER)[RosterSkillId]['effect'], keyof SkillFx>> = {
+	burn: 'burn',
+	poison: 'poison',
+	curse: 'curse',
+	ward: 'ward',
+	delayedHit: 'meteor',
+	attackSpeed: 'haste',
+	critBoost: 'focus',
+};
+
 /**
- * Auto-use's rules for one tick: a potion below the HP line, Heal below its line, Stun whenever it is ready. It drinks the best-fitting potion by what the potion restores for this hero (the belt's Potion Power included) and waits out the shared cooldown the belt shortens (`profile.potionCooldownSec`); it picks among every healing potion in the bag, not only the ones on the hotkey bar.
+ * Whether a skill's own Auto trigger says to cast it now (the cooldown, the mana and the level are judged by {@link cast}). Each skill has one built-in rule and the player sets none:
+ * Heal below `COMBAT.auto.healBelowHpPct` % HP, Stun whenever it is ready and the monster is not already stunned, Jade Spire's ward below `wardBelowHpPct` % HP with none up, and every other skill whenever it is ready and its effect
+ * is not still working (a burn, a poison, a curse, a meteor on its way, a haste or a crit boost); Comet and Chain Orbs, which leave nothing behind, whenever they are ready. Only in a live fight.
+ */
+const autoWants = (ctx: FightCtx, id: RosterSkillId): boolean => {
+	const f = ctx.c.fight;
+	if (!f || f.monsterHp <= 0) return false;
+	const hpPct = (ctx.c.hp / maxHpNow(ctx)) * 100;
+	const effect = SKILL_ROSTER[id].effect;
+	if (effect === 'heal') return hpPct < COMBAT.auto.healBelowHpPct;
+	if (effect === 'stun') return COMBAT.auto.stunWhenReady && f.stunLeft <= 0;
+	const key = FX_KEY[effect];
+	if (key && f.skillFx?.[key]) return false;
+	return effect === 'ward' ? hpPct < COMBAT.auto.wardBelowHpPct : true;
+};
+
+/**
+ * Auto-use's rules for one tick: a potion below the HP line, then the skills of the loadout. It drinks the best-fitting potion by what the potion restores for this hero (the belt's Potion Power included) and waits out the shared cooldown the belt shortens (`profile.potionCooldownSec`); it picks among every healing potion in the bag, not only the ones on the hotkey bar.
+ * The skills (IDL-419) follow the loadout in **slot order**, so when mana is short the earlier slot gets it: each slot whose Auto is on (`autoOf`, per slot, on unless the player turned it off) and whose skill's own trigger holds ({@link autoWants}) is cast.
+ * A character that never chose a loadout has Heal in slot 1 and Stun in slot 2, so it plays as it always did. The one Auto-use switch of the Hero window (`CombatState.autoUse`) stays the master: off, nothing here runs.
  *
  * @category Combat/Potions and skills
  * @order 3
@@ -211,8 +241,11 @@ export const autoUse = (ctx: FightCtx, t: number): void => {
 		const fit = options.find((id) => potionHeal(ctx, id) >= missing) ?? options[options.length - 1];
 		if (fit) drink(ctx, t, fit);
 	}
-	if (hpPct < COMBAT.auto.healBelowHpPct) cast(ctx, t, 'heal');
-	if (COMBAT.auto.stunWhenReady && c.fight && c.fight.stunLeft <= 0) cast(ctx, t, 'stun');
+	const book = ctx.ledger.stats.skillbook;
+	const auto = autoOf(book);
+	loadoutOf(book, levelNow(ctx), ctx.env.stored.core.playerClass).forEach((id, slot) => {
+		if (id && auto[slot] && autoWants(ctx, id)) cast(ctx, t, id);
+	});
 };
 
 /**
