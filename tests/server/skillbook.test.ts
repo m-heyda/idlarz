@@ -7,9 +7,11 @@ import {
 	SKILL_LEVEL_XP,
 	SKILL_MAX_LEVEL,
 	SKILL_ROSTER,
+	SKILL_XP,
 	SKILL_XP_CAP,
 	skillAtLevel,
 	skillLevelOfXp,
+	skillXpCeiling,
 	skillSlotsAt,
 } from '../../src/catalog/skillRoster';
 import { PLAYER_CLASSES } from '../../src/config/playerClasses';
@@ -54,7 +56,7 @@ test('a skill gets stronger, quicker and dearer with its level, the cooldown nev
 });
 
 test('the level follows the XP: 1 at nothing, 10 at the cap and never above it, a bad number reads as level 1', () => {
-	assert.deepEqual([0, 99, 100, 259, 260, SKILL_XP_CAP, SKILL_XP_CAP * 50].map(skillLevelOfXp), [1, 1, 2, 2, 3, SKILL_MAX_LEVEL, SKILL_MAX_LEVEL]);
+	assert.deepEqual([0, 1999, 2000, 4999, 5000, SKILL_XP_CAP, SKILL_XP_CAP * 50].map(skillLevelOfXp), [1, 1, 2, 2, 3, SKILL_MAX_LEVEL, SKILL_MAX_LEVEL]);
 	assert.deepEqual([NaN, -5, Infinity].map(skillLevelOfXp), [1, 1, 1]);
 	assert.equal(SKILL_LEVEL_XP.length, SKILL_MAX_LEVEL);
 	assert.ok(
@@ -97,7 +99,14 @@ test('the reader is tolerant: unknown skills and bad numbers are dropped, XP is 
 
 test('the stored form leaves out what is empty and reads back the same', () => {
 	assert.deepEqual(skillbookToJson(emptySkillbook()), {});
-	const book = { ...emptySkillbook(), xp: { stun: 600 }, stage: { stun: 1 }, unlocked: ['comet'], loadout: ['stun', null, null], auto: [true, false, true] };
+	const book = {
+		...emptySkillbook(),
+		xp: { stun: SKILL_LEVEL_XP[3] },
+		stage: { stun: 1 },
+		unlocked: ['comet'],
+		loadout: ['stun', null, null],
+		auto: [true, false, true],
+	};
 	assert.deepEqual(readSkillbook(skillbookToJson(book)), book);
 });
 
@@ -116,18 +125,20 @@ test('skill XP is only added to a known skill, only when positive, and never abo
 	assert.equal(addSkillXp(book, 'nonsense', 10), book);
 	assert.equal(addSkillXp(book, 'heal', 0), book);
 	assert.equal(addSkillXp(book, 'heal', NaN), book);
-	book = addSkillXp(book, 'heal', 5000);
-	book = addSkillXp(book, 'heal', 5000);
+	assert.equal(addSkillXp(book, 'heal', 12.9).xp.heal, 12, 'whole XP only');
+	// after the last breakthrough a skill fills up to level 10 and no further
+	book = { ...emptySkillbook(), stage: { heal: 2 } };
+	book = addSkillXp(addSkillXp(book, 'heal', SKILL_XP_CAP), 'heal', SKILL_XP_CAP);
 	assert.equal(book.xp.heal, SKILL_XP_CAP);
 	assert.equal(skillLevel(book, 'heal'), SKILL_MAX_LEVEL);
 	assert.equal(addSkillXp(book, 'heal', 1), book, 'at the cap nothing changes');
-	assert.equal(skillStage({ ...book, stage: { heal: 2 } }, 'heal'), 2);
+	assert.equal(skillStage(book, 'heal'), 2);
 	assert.equal(skillStage({ ...emptySkillbook(), stage: { heal: 2 } }, 'heal'), 0, 'a stage above what the level allows reads as 0');
 });
 
 test('the loadout: only outside a fight, only usable skills, no duplicates, only open slots; free, and XP is never touched', () => {
 	const ctx = { heroLevel: 30, playerClass: 'mage', inFight: false };
-	const book = { ...emptySkillbook(), xp: { heal: 400 }, unlocked: ['comet'] };
+	const book = { ...emptySkillbook(), xp: { heal: SKILL_LEVEL_XP[1] }, unlocked: ['comet'] };
 	const ok = setLoadout(book, ['void_meteor', 'heal', null], [true, false, true], ctx);
 	assert.ok(ok.ok);
 	if (!ok.ok) return;
@@ -146,7 +157,7 @@ test('the loadout: only outside a fight, only usable skills, no duplicates, only
 });
 
 test('changing class keeps every level: the old class skill reads as empty and returns with the class', () => {
-	const book = { ...emptySkillbook(), xp: { whirlwind: 900 }, loadout: ['whirlwind', 'heal', null] as (string | null)[] };
+	const book = { ...emptySkillbook(), xp: { whirlwind: SKILL_LEVEL_XP[4] }, loadout: ['whirlwind', 'heal', null] as (string | null)[] };
 	assert.deepEqual(loadoutOf(book, 30, 'warrior'), ['whirlwind', 'heal', null]);
 	assert.deepEqual(loadoutOf(book, 30, 'mage'), [null, 'heal', null]);
 	assert.equal(skillLevel(book, 'whirlwind'), 5);
@@ -179,8 +190,29 @@ test('unlocking a shared skill takes the character level and one tier 2 core of 
 });
 
 test('the skillbook survives a rebirth: the lifetime stats carry over into the new run untouched', () => {
-	const stats = { ...emptyStats(), at: 1, skillbook: addSkillXp({ ...emptySkillbook(), unlocked: ['comet'], loadout: ['stun', null, null] }, 'stun', 700) };
+	const stats = {
+		...emptyStats(),
+		at: 1,
+		skillbook: addSkillXp({ ...emptySkillbook(), unlocked: ['comet'], loadout: ['stun', null, null] }, 'stun', SKILL_LEVEL_XP[3]),
+	};
 	const next = countSave(stats, { nowMs: 5_000, playSeconds: 10, tilesOwned: 4, gold: 0, rates: null, newRun: true });
 	assert.deepEqual(next.skillbook, stats.skillbook);
 	assert.equal(skillLevel(next.skillbook, 'stun'), 4);
+});
+
+test('XP stops filling at a breakthrough level until the breakthrough is paid (levels 4 and 8), and the bar is then full', () => {
+	let book = addSkillXp(emptySkillbook(), 'comet', SKILL_XP_CAP);
+	assert.equal(skillLevel(book, 'comet'), 4, 'stage 0 holds a skill at level 4');
+	assert.equal(book.xp.comet, skillXpCeiling(0));
+	assert.equal(addSkillXp(book, 'comet', 500), book, 'a full bar takes nothing more');
+	book = addSkillXp({ ...book, stage: { comet: 1 } }, 'comet', SKILL_XP_CAP);
+	assert.equal(skillLevel(book, 'comet'), 8, 'stage 1 holds it at level 8');
+	book = addSkillXp({ ...book, stage: { comet: 2 } }, 'comet', SKILL_XP_CAP);
+	assert.equal(skillLevel(book, 'comet'), SKILL_MAX_LEVEL);
+});
+
+test('the XP curve is geometric: each step is 1.5 times the one before and the thresholds climb', () => {
+	const steps = SKILL_LEVEL_XP.slice(1).map((xp, i) => xp - SKILL_LEVEL_XP[i]);
+	for (let i = 1; i < steps.length; i++) assert.ok(Math.abs(steps[i] / steps[i - 1] - SKILL_XP.growth) < 0.01, `step ${i}`);
+	assert.equal(SKILL_LEVEL_XP[1], SKILL_XP.firstStep);
 });

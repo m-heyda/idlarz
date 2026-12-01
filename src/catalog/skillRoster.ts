@@ -207,12 +207,25 @@ export const SKILL_SLOTS = SKILL_SLOT_LEVELS.length;
 export const SKILL_BREAKTHROUGH_LEVELS: readonly number[] = [4, 8];
 
 /**
- * Skill XP a skill needs in total to reach level n (index n - 1; level 1 is 0). Placeholder curve, tuned in the skill XP sim (IDL-421): about 2 to 3 levels by character level 40 of play.
+ * Skill XP (IDL-416). A cast that does something in a fight gives `perCooldownSec` XP for every second of the skill's cooldown, so casting every skill on cooldown gives the same XP per minute whichever skills are slotted.
+ * The XP to the next level is `firstStep` for level 2 and rises geometrically (x1.5 per level), so {@link SKILL_LEVEL_XP} (the total XP a level needs) is a table derived from two numbers. Placeholders until the skill XP sim
+ * (IDL-421) checks the target: skills at level 2 to 3 by character level 40.
  *
  * @category Combat/Potions and skills
  * @order 5
+ * @formula
+ * XP per cast        = perCooldownSec x cooldown of the skill (seconds)      only when the cast did something in a fight
+ * XP to level n + 1  = firstStep x growth^(n - 1)                            (n = 1 .. 9)
+ * XP of level n      = sum of the steps below it
  */
-export const SKILL_LEVEL_XP: readonly number[] = [0, 100, 260, 520, 900, 1_400, 2_100, 3_000, 4_200, 5_800];
+export const SKILL_XP = { perCooldownSec: 1, firstStep: 2000, growth: 1.5 } as const;
+
+/** The total skill XP each level needs (index n - 1 is level n; level 1 is 0) */
+export const SKILL_LEVEL_XP: readonly number[] = (() => {
+	const table = [0];
+	for (let n = 2; n <= SKILL_MAX_LEVEL; n++) table.push(table[n - 2] + Math.round(SKILL_XP.firstStep * Math.pow(SKILL_XP.growth, n - 2)));
+	return table;
+})();
 
 /** The level a skill with this much XP has (1 to {@link SKILL_MAX_LEVEL}; a bad number reads as level 1). */
 export const skillLevelOfXp = (xp: number): number => {
@@ -221,6 +234,13 @@ export const skillLevelOfXp = (xp: number): number => {
 	for (let n = 2; n <= SKILL_MAX_LEVEL; n++) if (xp >= SKILL_LEVEL_XP[n - 1]) level = n;
 	return level;
 };
+
+/**
+ * The most XP a skill can hold while it is at breakthrough `stage`: it stops filling just under the next level at the breakthrough levels (4 and 8) until the breakthrough is paid (IDL-418), and at the XP of level 10 after the last.
+ * Stage 0 holds a skill at level 4 with a full bar, stage 1 at level 8, stage 2 lets it reach level 10.
+ */
+export const skillXpCeiling = (stage: number): number =>
+	stage >= SKILL_BREAKTHROUGH_LEVELS.length ? SKILL_XP_CAP : SKILL_LEVEL_XP[SKILL_BREAKTHROUGH_LEVELS[Math.max(0, Math.floor(stage))]] - 1;
 
 /** The XP at which a skill is at its highest level: more is not counted. */
 export const SKILL_XP_CAP: number = SKILL_LEVEL_XP[SKILL_MAX_LEVEL - 1];
