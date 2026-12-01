@@ -193,9 +193,9 @@ Gate 1:
 | G3 Iron | 15 | 600 | 19-20 / 29-30 | 317,000 | 2,519 | 7,810 | 8,875 | 35.72 | 3250 | 27 | ok |
 | G4 Steel | 25 | 900 | 31-32 / 41-42 | 175,227 | 17,164 | 50,433 | 67,449 | 2.60 | 7800 | 27 | ok |
 | G5 Knight | 35 | 1200 | 43-44 / 53-54 | 1,462,412 | 157,542 | 488,754 | 574,283 | 2.55 | 18200 | 73 | ok |
-| G6 Obsidian | 50 | 1500 | 55-56 / 65-66 | 6,364,123 | 856,766 | 2,657,374 | 3,176,442 | 2.00 | 41600 | 159 | ok |
-| G7 Runed | 65 | 1800 | 67-68 / 77-78 | 58,327,046 | 9,391,579 | 29,268,665 | 34,496,574 | 1.69 | 91000 | 239 | ok |
-| G8 Ancient | 80 | 1800 | 79-80 / 79-80 | 84,335,497 | 36,473,766 | 36,702,119 | 43,384,369 | 1.94 | 195000 | 0 | ok |
+| G6 Obsidian | 50 | 1500 | 55-56 / 65-66 | 6,364,123 | 856,766 | 2,657,374 | 3,176,442 | 2.00 | 208000 | 32 | ok |
+| G7 Runed | 65 | 1800 | 67-68 / 77-78 | 58,327,046 | 9,391,579 | 29,268,665 | 34,496,574 | 1.69 | 780000 | 28 | ok |
+| G8 Ancient | 80 | 1800 | 79-80 / 79-80 | 84,335,497 | 36,473,766 | 36,702,119 | 43,384,369 | 1.94 | 910000 | 0 | ok |
 
 Gate 2: mean sell value of one piece near the top item level of each grade (Luck 0, Intelligence 5), crafted against drops at the same item level.
 
@@ -245,10 +245,10 @@ Crafting nonstop, always the recipe with the most XP per hour among those unlock
 | 20 | 1.8 | 21.3 | 27,711,308 | Iron Maul |
 | 30 | 2.6 | 44.4 | 74,402,592 | Steel Maul |
 | 45 | 7.9 | 113.6 | 3,614,268,062 | Knight Maul |
-| 60 | 22.7 | 314.4 | 7,276,391,403 | Obsidian Maul |
-| 80 | 55.4 | 976 | 101,063,595,830 | Runed Maul |
+| 60 | 4.5 | 198.4 | 4,640,009,861 | Obsidian Maul |
+| 80 | 6.5 | 287.4 | 15,852,034,016 | Runed Maul |
 
-Crafting nonstop, level 80 would take about 976 hours of batches; the materials, not the clock, are the limit long before that.
+Crafting nonstop, level 80 would take about 287 hours of batches; the materials, not the clock, are the limit long before that.
 
 ## Days per level
 
@@ -256,10 +256,10 @@ A player who visits a few times a day, refilling every queue slot with a full ba
 
 | Player | Level 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 3 visits a day, 100 M gold a day | 2 d | 3 d | 4 d | 5 d | 10 d | 44 d | 273 d | over 2 years |
-| 1 visit a day, 100 M gold a day | 3 d | 6 d | 8 d | 11 d | 16 d | 49 d | 280 d | over 2 years |
-| 3 visits a day, 30 M gold a day | 2 d | 3 d | 5 d | 7 d | 26 d | 137 d | over 2 years | over 2 years |
-| 1 visit a day, 30 M gold a day | 3 d | 6 d | 8 d | 13 d | 31 d | 143 d | over 2 years | over 2 years |
+| 3 visits a day, 100 M gold a day | 2 d | 3 d | 4 d | 5 d | 10 d | 17 d | 46 d | 128 d |
+| 1 visit a day, 100 M gold a day | 3 d | 6 d | 8 d | 11 d | 16 d | 23 d | 52 d | 134 d |
+| 3 visits a day, 30 M gold a day | 2 d | 3 d | 5 d | 7 d | 26 d | 49 d | 146 d | 422 d |
+| 1 visit a day, 30 M gold a day | 3 d | 6 d | 8 d | 13 d | 31 d | 54 d | 152 d | 428 d |
 
 ## Early days per level
 
