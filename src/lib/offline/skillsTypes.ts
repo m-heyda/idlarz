@@ -1,5 +1,5 @@
 import { isRosterSkillId } from '@/catalog/skillRoster';
-import type { SkillbookRefusal, UnlockRefusal } from '@/lib/offline/skillbook';
+import type { BreakRefusal, SkillbookRefusal, UnlockRefusal } from '@/lib/offline/skillbook';
 
 // What goes over the wire for /api/skills (IDL-420). Kept apart from the server logic so the browser can import it (no node:crypto, no database).
 
@@ -21,9 +21,11 @@ export type SkillsRequest =
 	| { action: 'loadout'; slots: (string | null)[]; auto?: boolean[] }
 	/** Auto per slot only: allowed in a fight too (the hotbar's switches) */
 	| { action: 'auto'; auto: boolean[] }
-	| { action: 'unlock'; id: string };
+	| { action: 'unlock'; id: string }
+	/** Spends a core on the next breakthrough of a skill whose XP bar is full at its wall */
+	| { action: 'break'; id: string };
 
-export type SkillsRefusal = SkillbookRefusal | UnlockRefusal;
+export type SkillsRefusal = SkillbookRefusal | UnlockRefusal | BreakRefusal;
 
 /** What /api/skills answers. The report rides along on every online answer; `message` is the line to show a refusal with. */
 export interface SkillsReply {
@@ -37,6 +39,7 @@ export interface SkillsReply {
 /** The body of a /api/skills request, checked: three slots at most, each a skill id or null; `auto` a list of booleans. Null = refuse. Shared by the route and the guest dispatcher. */
 export const parseSkillsBody = (body: Record<string, unknown>): SkillsRequest | null => {
 	if (body.action === 'sync') return { action: 'sync' };
+	if (body.action === 'break') return typeof body.id === 'string' && isRosterSkillId(body.id) ? { action: 'break', id: body.id } : null;
 	if (body.action === 'unlock') return typeof body.id === 'string' && isRosterSkillId(body.id) ? { action: 'unlock', id: body.id } : null;
 	if (body.action === 'auto')
 		return Array.isArray(body.auto) && body.auto.length <= 3 && body.auto.every((on) => typeof on === 'boolean')
@@ -59,4 +62,6 @@ export const SKILLS_REFUSAL_MESSAGE: Readonly<Record<SkillsRefusal, string>> = {
 	already: 'You already unlocked that skill.',
 	level: 'Your character is not high enough for that skill yet.',
 	no_core: 'You need a core of the skill’s school.',
+	complete: 'That skill has both its breakthroughs.',
+	not_ready: 'Its XP bar is not full yet.',
 };
