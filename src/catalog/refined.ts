@@ -161,7 +161,7 @@ const PART_RECIPES = [
 ];
 
 /** The refined components (ingots, cut gems, tools, extracts), merged into `COMPONENTS` */
-/** Skill cores (IDL-359): `SKILL_CRAFT_RATIO` pieces of one tier make one of the next, per school (a tier 4 core is 27 fragments). The pieces are ingredients of the crafting bag (`ing_skill_<school>_<tier>`); a core never stands in for a lower one. */
+/** Skill cores (IDL-359): `SKILL_CRAFT_RATIO` pieces of one tier make one of the next, per school (a tier 4 core is 8 fragments). The pieces are ingredients of the crafting bag (`ing_skill_<school>_<tier>`); a core never stands in for a lower one. */
 const SKILL_CORE_UNLOCK: Readonly<Record<number, { unlock: number; xp: number; timeSec: number }>> = {
 	2: { unlock: 10, xp: 12, timeSec: 20 },
 	3: { unlock: 30, xp: 40, timeSec: 45 },

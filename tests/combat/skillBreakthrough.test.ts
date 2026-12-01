@@ -130,7 +130,8 @@ test('Flame Hand: a longer burn, then a burning monster takes more from your hit
 		return lost(r, advance(r, r.ledger, 16));
 	})();
 	const dot = (stage: number) => burned(stage) - control;
-	const perSec = fightOf(opened(0).ledger).profile.hit * skillAtLevel('flame_hand', 8).power;
+	const profile = fightOf(opened(0).ledger).profile;
+	const perSec = profile.hit * profile.attacksPerSec * skillAtLevel('flame_hand', 8).power;
 	near(dot(0), perSec * SKILL_EFFECT_SEC.burnSec, 2, 'stage 0');
 	near(dot(1), perSec * (SKILL_EFFECT_SEC.burnSec + 4), 2, 'stage 1');
 	assert.ok(burned(2) > burned(1), 'the exposure adds to what the hits do');
@@ -255,7 +256,12 @@ test('Void Meteor: a shorter delay, then a burn is left behind', () => {
 	const landed = advance(second, cast(second, second.ledger, 'void_meteor'), 4);
 	assert.ok(landed.combat!.log.some((e) => e.kind === 'skill' && e.id === 'void_meteor'));
 	assert.ok(fxOf(landed).burn, 'the burn it left');
-	near(fxOf(landed).burn!.perSec, fightOf(second.ledger).profile.hit * 0.2, 0.01, 'a fifth of a hit a second');
+	near(
+		fxOf(landed).burn!.perSec,
+		fightOf(second.ledger).profile.hit * fightOf(second.ledger).profile.attacksPerSec * 0.2,
+		0.01,
+		'a fifth of the hero damage a second',
+	);
 	const plain = opened(0, mage);
 	assert.equal(fxOf(advance(plain, cast(plain, plain.ledger, 'void_meteor'), 6)).burn, undefined);
 });

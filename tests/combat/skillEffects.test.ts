@@ -59,7 +59,7 @@ test('Flame Hand and Poison: damage over time worth power x hit a second, for th
 		const { s, ledger } = opened({ playerClass: 'warrior' });
 		const control = advance(s, ledger, sec + 3);
 		const lit = advance(s, cast(s, ledger, id), sec + 3);
-		const perSec = fightOf(ledger).profile.hit * skillAtLevel(id, 1).power;
+		const perSec = fightOf(ledger).profile.hit * fightOf(ledger).profile.attacksPerSec * skillAtLevel(id, 1).power;
 		near(fightOf(control).monsterHp - fightOf(lit).monsterHp, perSec * sec, 1.5, `${id} total`);
 		assert.equal(fightOf(lit).skillFx, undefined, 'the effect is gone when it has run out');
 		// still burning in the middle of it

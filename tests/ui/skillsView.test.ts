@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SKILL_LEVEL_XP, SKILL_ROSTER, ROSTER_IDS } from '../../src/catalog/skillRoster';
+import { SKILL_LEVEL_XP, SKILL_ROSTER, ROSTER_IDS, skillAtLevel } from '../../src/catalog/skillRoster';
 import { skillMaterialName } from '../../src/catalog/skillMaterials';
 import type { SkillsReport } from '../../src/lib/offline/skillsTypes';
 import { classSkillOf, clearSlot, hotbarOf, placeInSlot, skillCost, skillRows, skillText, slotViews, toggleAuto } from '../../src/lib/skillsView';
@@ -100,11 +100,11 @@ test('the texts come from the numbers: no skill is left without one, and a highe
 		assert.ok(skillText(id, 1).length > 10, id);
 		assert.match(skillCost(id, 1), /mana, \d+ s cooldown/);
 	}
-	assert.match(skillText('flame_hand', 1), /35% of your hit every second for 8 s/);
-	assert.match(skillText('flame_hand', 10), /66% of your hit/);
+	assert.match(skillText('flame_hand', 1), /7% of your damage every second for 8 s/);
+	assert.match(skillText('flame_hand', 10), /13% of your damage/);
 	assert.match(skillText('heal', 5), /does not change it yet/, 'the levels of Heal and Stun change nothing yet, and the text says so');
 	assert.match(skillCost('heal', 1), /20 mana, 12 s cooldown/);
-	assert.ok(SKILL_ROSTER.flame_hand.base.power === 0.35);
+	assert.ok(skillAtLevel('flame_hand', 10).power > SKILL_ROSTER.flame_hand.base.power, 'a higher level burns harder');
 });
 
 test('the hotbar holds the skill of each open slot with its numbers at its level, and the level a closed slot opens at', () => {

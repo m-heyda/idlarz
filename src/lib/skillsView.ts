@@ -76,9 +76,9 @@ export const skillText = (id: RosterSkillId, level: number): string => {
 	const n = skillAtLevel(id, level);
 	switch (SKILL_ROSTER[id].effect) {
 		case 'burn':
-			return `Sets the monster alight: ${pct(n.power)} of your hit every second for ${SKILL_EFFECT_SEC.burnSec} s. Ignores armor.`;
+			return `Sets the monster alight: ${pct(n.power)} of your damage every second for ${SKILL_EFFECT_SEC.burnSec} s. Ignores armor.`;
 		case 'poison':
-			return `Poisons the monster: ${pct(n.power)} of your hit every second for ${SKILL_EFFECT_SEC.poisonSec} s. Ignores armor.`;
+			return `Poisons the monster: ${pct(n.power)} of your damage every second for ${SKILL_EFFECT_SEC.poisonSec} s. Ignores armor.`;
 		case 'curse':
 			return `The monster's hits do ${pct(n.power)} less for ${SKILL_EFFECT_SEC.curseSec} s. Bosses can resist it.`;
 		case 'hit':

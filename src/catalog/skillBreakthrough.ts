@@ -40,7 +40,7 @@ export interface BreakNumbers {
 	wardRenewPct: number;
 	/** Chain Orbs: a third strike of this share of a hit */
 	thirdStrike: number;
-	/** Void Meteor: the meteor lands after this many seconds, and leaves a burn of this share of a hit per second for `meteorBurnSec` seconds */
+	/** Void Meteor: the meteor lands after this many seconds, and leaves a burn of this share of the hero's damage per second for `meteorBurnSec` seconds */
 	meteorDelaySec: number;
 	meteorBurnShare: number;
 	meteorBurnSec: number;
@@ -68,7 +68,7 @@ const T = {
 	burnExposePct: 10,
 	poisonStacks: 3,
 	poisonSec: 24,
-	poisonArmorCutPct: 30,
+	poisonArmorCutPct: 10,
 	curseDeeper: 1.5,
 	cometBelowPct: 30,
 	cometFinishPct: 50,
@@ -133,7 +133,7 @@ export const SKILL_BREAKTHROUGHS: Readonly<Record<RosterSkillId, readonly [Break
 		{
 			meteorBurnShare: T.meteorBurnShare,
 			meteorBurnSec: T.meteorBurnSec,
-			text: `The meteor leaves a burn: ${Math.round(T.meteorBurnShare * 100)}% of a hit a second for ${T.meteorBurnSec} s.`,
+			text: `The meteor leaves a burn: ${Math.round(T.meteorBurnShare * 100)}% of your damage a second for ${T.meteorBurnSec} s.`,
 		},
 	],
 };

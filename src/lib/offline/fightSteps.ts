@@ -79,6 +79,9 @@ const earnSkillXp = (ctx: FightCtx, id: RosterSkillId, cooldownSec: number): voi
 /** The hero's frozen hit, times the multiple, with the Bestiary mastery bonus against this monster (the damage caps are already in `profile.hit`). */
 const skillHitOf = (ctx: FightCtx, f: FightRecord, mult: number): number => f.profile.hit * mult * (1 + masteryOf(ctx, f).damage / 100);
 
+/** A damage over time in damage per second: `share` of the hero's own damage per second (a hit times the swings a second), so a slow weapon does not make a burn strong or a fast one weak (IDL-421). */
+const dotPerSec = (ctx: FightCtx, f: FightRecord, share: number): number => skillHitOf(ctx, f, share) * f.profile.attacksPerSec;
+
 /** The factor a monster's skill debuffs put on the hero's damage: Stun's exposure and Flame Hand's burn, added and cut at `SKILL_EXPOSE_CAP_PCT` (a bracket of its own, outside the damage caps of the gear). Without a breakthrough it is 1. */
 const exposureOf = (f: FightRecord): number => 1 + Math.min(SKILL_EXPOSE_CAP_PCT, (f.skillFx?.exposed?.pct ?? 0) + (f.skillFx?.burn?.exposePct ?? 0)) / 100;
 
@@ -142,7 +145,7 @@ const castRoster = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
 		case 'burn':
 			fx.burn = {
 				leftSec: SKILL_EFFECT_SEC.burnSec + (b.burnExtraSec ?? 0),
-				perSec: skillHitOf(ctx, f, s.power),
+				perSec: dotPerSec(ctx, f, s.power),
 				...(b.burnExposePct ? { exposePct: b.burnExposePct } : {}),
 			};
 			break;
@@ -151,7 +154,7 @@ const castRoster = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
 			const stacks = Math.min(b.poisonStacks ?? 1, (fx.poison?.stacks ?? 0) + 1);
 			fx.poison = {
 				leftSec: b.poisonSec ?? SKILL_EFFECT_SEC.poisonSec,
-				perSec: skillHitOf(ctx, f, s.power),
+				perSec: dotPerSec(ctx, f, s.power),
 				...(b.poisonStacks ? { stacks } : {}),
 				...(b.poisonArmorCutPct ? { armorCutPct: b.poisonArmorCutPct } : {}),
 			};
@@ -289,7 +292,7 @@ const FX_KEY: Partial<Record<(typeof SKILL_ROSTER)[RosterSkillId]['effect'], key
 
 /**
  * Whether a skill's own Auto trigger says to cast it now (the cooldown, the mana and the level are judged by {@link cast}). Each skill has one built-in rule and the player sets none:
- * Heal below `COMBAT.auto.healBelowHpPct` % HP, Stun whenever it is ready and the monster is not already stunned, Jade Spire's ward below `wardBelowHpPct` % HP with none up, and every other skill whenever it is ready and its effect
+ * Heal below `COMBAT.auto.healBelowHpPct` % HP, Stun whenever it is ready and the monster is not already stunned, Jade Spire's ward below `wardBelowHpPct` % HP (almost always: it is cast in the first seconds of a fight) with none up, and every other skill whenever it is ready and its effect
  * is not still working (a burn, a poison, a curse, a meteor on its way, a haste or a crit boost); Comet and Chain Orbs, which leave nothing behind, whenever they are ready. Only in a live fight.
  */
 const autoWants = (ctx: FightCtx, id: RosterSkillId): boolean => {
@@ -413,7 +416,7 @@ const tickSkillFx = (ctx: FightCtx, t: number, dt: number, f: FightRecord): void
 			pushEvent(ctx, t, 'skill', { id: 'void_meteor', amount: damage });
 			// the meteor's second breakthrough: a burn is left behind (a stronger burn already on the monster stays)
 			if (fx.meteor.burnShare && f.monsterHp > 0) {
-				const lit = { leftSec: fx.meteor.burnSec ?? 0, perSec: skillHitOf(ctx, f, fx.meteor.burnShare) };
+				const lit = { leftSec: fx.meteor.burnSec ?? 0, perSec: dotPerSec(ctx, f, fx.meteor.burnShare) };
 				if (!next.burn || next.burn.perSec < lit.perSec) next.burn = lit;
 			}
 		}
