@@ -33,10 +33,10 @@ Config validation: 0 errors, 25 warnings.
 
 | Source | Source level | Gear / kill | Common | Uncommon | Rare | Epic | Legendary | Unique | Item level p50 / p90 / max | P(epic+ per kill) | Named / kill | Empty-pool warnings |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| Monster level 1 | 1 | 0.119 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 1 / 2 / 2 | 0.0% | 0.0000 | 192 |
-| Monster level 5 | 5 | 0.160 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 5 / 6 / 6 | 0.0% | 0.0000 | 215 |
-| Monster level 9 | 9 | 0.200 | 76.8% | 16.9% | 6.3% | 0.0% | 0.0% | 0.0% | 9 / 10 / 10 | 0.0% | 0.0000 | 196 |
-| Monster level 15 | 15 | 0.259 | 64.7% | 25.4% | 9.3% | 0.0% | 0.5% | 0.0% | 15 / 16 / 16 | 0.1% | 0.0014 | 58 |
+| Monster level 1 | 1 | 0.119 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 1 / 2 / 2 | 0.0% | 0.0000 | 0 |
+| Monster level 5 | 5 | 0.160 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 5 / 6 / 6 | 0.0% | 0.0000 | 0 |
+| Monster level 9 | 9 | 0.200 | 76.8% | 16.9% | 6.3% | 0.0% | 0.0% | 0.0% | 9 / 10 / 10 | 0.0% | 0.0000 | 0 |
+| Monster level 15 | 15 | 0.259 | 64.7% | 25.4% | 9.3% | 0.0% | 0.5% | 0.0% | 15 / 16 / 16 | 0.1% | 0.0014 | 0 |
 | Monster level 20 | 20 | 0.312 | 0.0% | 70.1% | 26.1% | 3.3% | 0.6% | 0.0% | 20 / 21 / 21 | 1.2% | 0.0019 | 0 |
 | Boss (plains) level 15 | 15 | 1.000 | 25.1% | 37.4% | 37.5% | 0.0% | 0.0% | 0.0% | 15 / 15 / 15 | 0.0% | 0.0000 | 0 |
 | Boss (forest) level 25 | 25 | 1.050 | 0.0% | 38.1% | 38.3% | 18.9% | 4.7% | 0.0% | 25 / 25 / 25 | 23.8% | 0.0496 | 0 |
@@ -48,7 +48,7 @@ Config validation: 0 errors, 25 warnings.
 
 ## Bosses
 
-Each biome's boss drops from a source of its own (`boss_<biome>`, IDL-44): a guaranteed general roll, its potions, its unique (a named legendary weapon: 5 % per kill, +1 % per miss up to +10 %, a drop resets the counter) and, once one is wired, a piece of the set it owns. The kills below are bosses killed in a row, counted until the drop (100,000 runs per row, pity included); hours assume one boss kill per boss timer (`COMBAT.spawn.bossIntervalSec`, 1.5 h; only one boss stands at a time, so this is the best case of a player who kills every boss).
+Each biome's boss drops from a source of its own (`boss_<biome>`, IDL-44): a guaranteed general roll, its potions, its unique (a named legendary weapon: 5 % per kill, +1 % per miss up to +10 %, a drop resets the counter; never one the player already holds) and, once one is wired, a piece of the set it owns. The very first legendary of an account is guaranteed (`LEGENDARY_FIRST`: the first boss kill by a hero of level 15 or more, while the account has been given none), so the rows are every later one. The kills below are bosses killed in a row, counted until the drop (100,000 runs per row, pity included); hours assume one boss kill per boss timer (`COMBAT.spawn.bossIntervalSec`, 1.5 h; only one boss stands at a time, so this is the best case of a player who kills every boss).
 
 | Boss | Level | Owns | Gear / kill | Kills to the drop: mean | p10 | p50 | p90 | Hours at 1 boss / timer (mean) |
 |---|---:|---|---:|---:|---:|---:|---:|---:|

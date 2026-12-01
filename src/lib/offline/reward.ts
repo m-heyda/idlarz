@@ -1,6 +1,7 @@
 import type { StoredSave } from '@/lib/cloudSave/pipeline';
 import { growthLimits } from '@/lib/offline/prestigeOfCore';
 import { CRAFTING } from '@/config/crafting';
+import { LEGENDARY_FIRST } from '@/catalog/lootConfig';
 import { rollKillLoot } from '@/lib/loot';
 import { deedBonuses } from '@/lib/deeds';
 import { masteryBonusesFor } from '@/lib/mastery';
@@ -8,7 +9,7 @@ import { levelAtAge } from '@/lib/monsters';
 import { addTotals, type Ledger } from '@/lib/offline/ledger';
 import { ownedBases, receiveInto, sellContextOf } from '@/lib/offline/inventory';
 import { sealedRng } from '@/lib/offline/seal';
-import { recordKill } from '@/lib/offline/stats';
+import { legendaryCount, recordKill, recordLegendaries } from '@/lib/offline/stats';
 import { monsterTypeOf, takeMonster, type MonsterTicket } from '@/lib/offline/tickets';
 import type { Drop } from '@/types/game';
 
@@ -89,6 +90,8 @@ export const payKill = (
 			killRewardPct,
 			owned: ownedBases(inv),
 			pity: inv.lootPity,
+			// the first legendary is guaranteed: a boss kill by a hero of level 15 or more, while the account has never been given one (IDL-402)
+			firstLegendary: ticket.kind === 'boss' && ledger.stats.legendaries === 0 && stored.summary.level >= LEGENDARY_FIRST.minHeroLevel,
 			lucky: ticket.lucky,
 			masteryGoldPct: mastery.gold,
 			masteryXpPct: mastery.xp,
@@ -109,13 +112,16 @@ export const payKill = (
 			craft: Object.keys(stashed.stored).length > 0 ? { ...ledger.craft, stock: stashed.stock } : ledger.craft,
 			bank: taken.bank,
 			ordKill,
-			stats: recordKill(ledger.stats, {
-				type,
-				lucky: ticket.lucky,
-				boss: ticket.kind === 'boss',
-				ms: fight ? fight.elapsedSec * 1000 : undefined,
-				flawless: fight?.flawless,
-			}),
+			stats: recordLegendaries(
+				recordKill(ledger.stats, {
+					type,
+					lucky: ticket.lucky,
+					boss: ticket.kind === 'boss',
+					ms: fight ? fight.elapsedSec * 1000 : undefined,
+					flawless: fight?.flawless,
+				}),
+				legendaryCount(loot.items),
+			),
 			inv: received.inv,
 			granted: addTotals(ledger.granted, { gold: loot.gold + received.received.convertedGold + received.received.autoSold.gold, xp: loot.xp, hide: loot.hide }),
 		},
