@@ -1,4 +1,5 @@
 import { INGREDIENTS, type IngredientDef } from '@/catalog/ingredients';
+import { BOSS_KILLS_PER_FRAGMENT, SKILL_SCHOOLS } from '@/catalog/skillMaterials';
 import { BOSS_DROPS, FAMILY_DROPS, MONSTER_DROPS, type IngredientDrop } from '@/catalog/monsterDrops';
 import { RECIPES, type Recipe } from '@/catalog/recipes';
 import { ROCK, ROCK_DROPS, ROCK_TIER_ORDER, ROCK_TIERS } from '@/config/rocks';
@@ -49,10 +50,14 @@ export interface Sources {
 	chest: boolean;
 }
 
+/** A tier 1 skill fragment comes from any boss (IDL-359): one fragment per `BOSS_KILLS_PER_FRAGMENT` kills, spread over the four schools. Higher tiers are crafted. */
+const skillFragmentSource = (ingredientId: string): KillSource | null =>
+	/^ing_skill_[a-z]+_1$/.test(ingredientId) ? { from: 'any boss (random school)', perKill: 1 / BOSS_KILLS_PER_FRAGMENT / SKILL_SCHOOLS.length } : null;
+
 export const sourcesOf = (ingredient: IngredientDef): Sources => ({
 	rock: rockYield(ingredient.id),
 	monster: best([...rowsOf(FAMILY_DROPS, ingredient.junkId), ...rowsOf(MONSTER_DROPS, ingredient.junkId)]),
-	boss: best(rowsOf(BOSS_DROPS, ingredient.junkId)),
+	boss: best(rowsOf(BOSS_DROPS, ingredient.junkId)) ?? skillFragmentSource(ingredient.id),
 	chest: JUNK_ROLL_IDS.has(ingredient.junkId),
 });
 

@@ -66,8 +66,9 @@ test('a rock yields each tier chance times its average amount, weighted by how o
 });
 
 test('no ingredient is slow: the heaviest craft that needs it can be collected from rocks, monsters or bosses in reasonable time (IDL-410)', () => {
+	// the skill materials (IDL-359) are the boss-kill pace, tuned in the boss-kill sim (IDL-421): a tier 4 core is 27 fragments at about 2.5 boss kills each (spread over four schools), slow on purpose
 	const slow = reachRows()
-		.filter((row) => row.slow)
+		.filter((row) => row.slow && !row.ingredient.id.startsWith('ing_skill_'))
 		.map(
 			(row) =>
 				`${row.ingredient.id} for ${row.heaviest.recipe.name}: ${Math.ceil(row.heaviest.qty)} units, rocks ${Math.round(row.rockHours)} h, monsters ${row.kills === null ? 'none' : Math.round(row.kills)} kills, bosses ${row.bossKills === null ? 'none' : Math.round(row.bossKills)} kills`,

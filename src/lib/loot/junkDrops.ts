@@ -1,4 +1,5 @@
 import { stashKeyOfJunk } from '@/catalog/ingredients';
+import { SKILL_MATERIALS } from '@/catalog/skillMaterials';
 import { JUNK_ITEMS } from '@/catalog/items/junk';
 import { ingredientQty, ingredientsOf } from '@/catalog/monsterDrops';
 import type { Rng } from '@/lib/rng';
@@ -54,6 +55,9 @@ const BOSS: readonly { id: string; base: number; perLevel: number }[] = [
 
 /** The junk ids a chest or the junk roll of a kill can give (chest finds, rare junk and the boss stack): read by tests/crafting/sources.test.ts to prove every crafting ingredient has a source. */
 export const JUNK_ROLL_IDS: ReadonlySet<string> = new Set([...CHEST_FINDS, ...RARE, ...BOSS].map((row) => row.id));
+
+/** The skill fragments a boss kill can give (`rollSkillFragment`, IDL-359) count as a source too: the tier 1 to 3 pieces of every school. Tier 4 is only crafted. */
+for (const m of SKILL_MATERIALS) if (m.tier < 4) (JUNK_ROLL_IDS as Set<string>).add(`junk_${m.name}`);
 
 /** What a kill's junk roll gives: stacks for the bag, and ingredients for the crafting bag (crafting bag key -> amount). */
 export interface JunkLoot {

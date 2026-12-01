@@ -1,6 +1,7 @@
 import { JUNK_ITEMS } from '@/catalog/items/junk';
 import { FAMILY_DROPS, MONSTER_DROPS } from '@/catalog/monsterDrops';
 import { ROCK_DROPS } from '@/config/rocks';
+import { SKILL_MATERIALS, skillMaterialLabel, type SkillMaterialTier, type SkillSchool } from '@/catalog/skillMaterials';
 
 // Crafting ingredients (owner request 2026-11-18, IDL-358): the rarer monster ingredients are no longer junk. They drop straight into the **crafting bag** (`craft.stock`, under the key `ing_<name>`), cannot be sold and
 // have **no recipe yet**: they are the base for the chains the crafting brainstorm plans (potions, ingots, planks, jewelry). The cheap, plentiful drops stay junk for the merchant. Pure data.
@@ -36,6 +37,18 @@ const ing = (name: string, tier: IngredientTier, planned: string, usedBy?: strin
  * @category Economy/Crafting
  * @order 3
  */
+/** The skill materials (IDL-359): fragments dropped by bosses and cores crafted from them, for the skills of Skills v2. Pieces below tier 4 are eaten by the next core's recipe; tier 4 and the cores wait for the skills. */
+const skillIngredient = (school: SkillSchool, tier: SkillMaterialTier, name: string): IngredientDef => ({
+	junkId: `junk_${name}`,
+	id: `ing_${name}`,
+	tier,
+	planned: tier === 1 ? 'cores, which unlock skills and pay for their breakthroughs' : 'unlocking skills and their breakthroughs (coming with the new skills)',
+	// the recipes that make it (tier 2 up) and the one that eats it (below tier 4), by name
+	usedBy: [tier > 1 ? skillMaterialLabel(school, tier) : null, tier < 4 ? skillMaterialLabel(school, (tier + 1) as SkillMaterialTier) : null]
+		.filter(Boolean)
+		.join(', '),
+});
+
 export const INGREDIENTS: readonly IngredientDef[] = [
 	ing('blood', 1, 'healing and vitality potions (the base)', 'Vital Extract'),
 	ing('clay', 1, 'glass vials and pottery', 'Elixir of Ironskin'),
@@ -75,6 +88,7 @@ export const INGREDIENTS: readonly IngredientDef[] = [
 	ing('war_medals', 4, 'the legendary recipes', 'Dawnsplitter, Forged War Medal, Starlight Wand, Stormstring'),
 	// drops from the Banner Wraith and the Cinder Warlord (`catalog/monsterDrops.ts`, IDL-381); the time-shift potion's rare ingredient
 	ing('hourglass_sand', 4, 'the time-shift potion', 'Elixir of Time Shift'),
+	...SKILL_MATERIALS.map((m) => skillIngredient(m.school, m.tier, m.name)),
 ];
 
 export const INGREDIENT_BY_JUNK = new Map(INGREDIENTS.map((i) => [i.junkId, i]));
