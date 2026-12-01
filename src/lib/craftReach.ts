@@ -70,8 +70,11 @@ export const hoursByRocks = (ingredientId: string, qty: number): number => {
 	return yieldPerRock > 0 ? qty / (yieldPerRock * ROCKS_PER_HOUR) : Infinity;
 };
 
-/** When an ingredient counts as slow to collect for the heaviest craft that needs it: more hours of rocks than this AND more kills than this (no monster at all counts as slow too). Starting points for the balance pass (IDL-410). */
-export const REACH_SLOW = { rockHours: 168, kills: 1000 } as const;
+/**
+ * When an ingredient counts as slow to collect for the heaviest craft that needs it: more hours of rocks than this AND more kills than this AND more boss kills than this (a source that does not exist counts as too slow). A boss stands once per
+ * boss timer (1.5 h), so 40 boss kills are about 60 hours of timers. Starting points for the balance pass (IDL-410).
+ */
+export const REACH_SLOW = { rockHours: 168, kills: 1000, bossKills: 40 } as const;
 
 /** What one craft of a recipe eats once every component is traced back to what makes it: the ingredients (crafting bag ids) and the merchant resources, in units. */
 export interface RawNeeds {
@@ -115,6 +118,8 @@ export interface ReachRow {
 	rockHours: number;
 	/** Kills of the best monster table to collect it (null: no monster gives it) */
 	kills: number | null;
+	/** Boss kills of the best boss table to collect it (null: no boss gives it) */
+	bossKills: number | null;
 	slow: boolean;
 }
 
@@ -137,13 +142,15 @@ export const reachRows = (): ReachRow[] => {
 		const sources = sourcesOf(ingredient);
 		const rockHours = hoursByRocks(ingredient.id, need.qty);
 		const kills = sources.monster ? need.qty / sources.monster.perKill : null;
+		const bossKills = sources.boss ? need.qty / sources.boss.perKill : null;
 		rows.push({
 			ingredient,
 			sources,
 			heaviest: need,
 			rockHours,
 			kills,
-			slow: rockHours > REACH_SLOW.rockHours && (kills === null || kills > REACH_SLOW.kills),
+			bossKills,
+			slow: rockHours > REACH_SLOW.rockHours && (kills === null || kills > REACH_SLOW.kills) && (bossKills === null || bossKills > REACH_SLOW.bossKills),
 		});
 	}
 	const more = (a: number, b: number): number => (a === b ? 0 : a > b ? -1 : 1); // larger first, and Infinity is not a NaN difference
