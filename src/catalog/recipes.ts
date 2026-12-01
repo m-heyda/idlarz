@@ -437,7 +437,7 @@ export const CRAFT_GRADES = Object.keys(GEAR_UNLOCK) as CraftGrade[];
  * food, trinkets stone, coal and wood). **From G2 up the value is carried by components** (IDL-397): Plank Bundles for weapons and trinkets, Cured Leather for armour and cloaks, as the bundle (Hide), the crate of ten (Iron, Steel) or the pallet of twenty crates (Knight and above),
  * `GEAR_PART_SIZE`, so a piece asks for 6 to 300 of one size and never for thousands of raw wood. On top of that come the extracts of the Extractors (Gear tier Iron up, `GEAR_EXTRACTS`) and the **refined components** of the grade (`GEAR_REFINED`): ingots for weapons and armor (copper, iron,
  * steel, silver, gold, the Obsidian Edge), Cloth Bolts for cloaks, cut gems and a precious ingot for jewelry, and one fire drop in a G6+ ring or amulet. The value is **1.25 x the mean sell value of what the grade makes at the top of its item level window** (measured by `npm run craft-sim`,
- * gated there and in tests/crafting/gearRecipes.test.ts), so a craft always costs more than the piece sells for, whatever the crafting level, Luck or Intelligence: crafting is a resource sink and never a gold printer. The XP is sized so a grade takes about 35 pieces to climb to the next grade's unlock.
+ * gated there and in tests/crafting/gearRecipes.test.ts), so a craft always costs more than the piece sells for, whatever the crafting level, Luck or Intelligence: crafting is a resource sink and never a gold printer. The XP of G1 to G5 is sized so a grade takes about 35 to 75 pieces to climb to the next grade's unlock. From G6 up the cost per piece is held at the sell value of the piece (a floor), so the XP carries the pace instead (owner 2026-12-01, IDL-410): a casual player (3 visits a day, about 100 M gold a day) reaches crafting level 80 in about four months (`Days per level` in docs/generated/craft-sim.md). G8 unlocks at the last level, so its XP only keeps it above G7's.
  */
 type Family = 'weapon' | 'armour' | 'trinket';
 const FAMILY: Record<CraftSlot, Family> = {
@@ -480,9 +480,9 @@ const GEAR_GRADE_COST: Record<CraftGrade, { value: number; xp: number }> = {
 	G3: { value: 222_000, xp: 2_500 },
 	G4: { value: 85_000, xp: 6_000 },
 	G5: { value: 725_000, xp: 14_000 },
-	G6: { value: 4_250_000, xp: 32_000 },
-	G7: { value: 42_500_000, xp: 70_000 },
-	G8: { value: 60_000_000, xp: 150_000 },
+	G6: { value: 4_250_000, xp: 160_000 },
+	G7: { value: 42_500_000, xp: 600_000 },
+	G8: { value: 60_000_000, xp: 700_000 },
 };
 /**
  * The size of Plank Bundle / Cured Leather a grade's gear is built from (IDL-397): 0 the bundle (Hide), 1 the crate of ten (Iron, Steel), 2 the pallet of twenty crates (Knight and above), so a piece asks for 6 to 300 of one size and never for
