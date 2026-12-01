@@ -101,6 +101,7 @@ Defence  = armor (gear + 0.5/DEX + 0.5/VIT + 0.25/STR + class) x (1 + idol hp/ar
 | Affixes | FLAT / % per stat | `affixValue` = magnitude x power x roll [0.6-1.4] x rarity affix multiplier | `src/catalog/affixes.ts`, `src/lib/itemInstance.ts` | per-stat caps below |
 | Set bonuses, legendary perks | summed **before** the perk cap | `SET_DEFS`, `LEGENDARY_PERKS` | `src/catalog/sets.ts`, `src/catalog/items/reuse.ts` | perk caps |
 | Perk caps (gear bucket) | CAP | `PERK_CAPS`: damage <!-- cap:perk.damagePct=50 -->, xp 50, income 50, kill reward <!-- cap:perk.killRewardPct=60 -->, click 40 | `src/catalog/perkCaps.ts` | |
+| Skill debuffs on the monster | MULT (its own bracket, on the hero's hits) | `SKILL_EXPOSE_CAP_PCT` <!-- cap:skill.exposeCap=30 -->: Stun's exposure and Flame Hand's burn breakthroughs, added and cut at this % | `src/catalog/skillBreakthrough.ts`, `src/lib/offline/fightSteps.ts` | 30 % more damage taken |
 | Gear life leech | CAP (gear + merchant + Ember) | `STAT_RULES.lifeLeechCap` <!-- cap:gear.lifeLeech=15 --> | `src/config/combatConfig.ts` | Paragon and Idol leech are added **after** the cap |
 | Gear attack speed | CAP | `atkSpeedGearCap` <!-- cap:gear.atkSpeed=25 --> | same | |
 | Gear crit damage | CAP | `critDamageGearCap` <!-- cap:gear.critDamage=50 --> | same | Paragon crit damage multiplies on top |
