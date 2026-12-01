@@ -39,8 +39,12 @@ const opened = (over: Partial<SimSetup> = {}, level = 1) => {
 	return { s, ledger };
 };
 
+/** A hand cast: the skill has to be in a slot of the loadout, so it is put in slot 1 first (the engine refuses a skill that is not slotted). */
 const cast = (s: ReturnType<typeof setup>, ledger: Ledger, id: RosterSkillId, at = 1) =>
-	runCombat(ledger, s.env(s.start + at), { commands: [{ kind: 'skill', id }], autoUse: false }).ledger;
+	runCombat({ ...ledger, stats: { ...ledger.stats, skillbook: { ...ledger.stats.skillbook, loadout: [id, null, null] } } }, s.env(s.start + at), {
+		commands: [{ kind: 'skill', id }],
+		autoUse: false,
+	}).ledger;
 const advance = (s: ReturnType<typeof setup>, ledger: Ledger, to: number) => runCombat(ledger, s.env(s.start + to), { autoUse: false }).ledger;
 const fightOf = (ledger: Ledger) => ledger.combat!.fight!;
 const xpOf = (ledger: Ledger, id: string): number => ledger.stats.skillbook.xp[id] ?? 0;

@@ -478,6 +478,7 @@ export const applyCommand = (ctx: FightCtx, t: number, command: CombatCommand, b
 		}
 	} else if (command.kind === 'unqueue') {
 		if (unqueueTicket(ctx, command.n)) return 'removed';
-	} else cast(ctx, t, command.id);
+	} else if (loadoutOf(ctx.ledger.stats.skillbook, levelNow(ctx), ctx.env.stored.core.playerClass).includes(command.id)) cast(ctx, t, command.id);
+	// a skill that is not in a slot the hero has open is not cast, whoever asks (the hotbar only shows the loadout; a forged request gets nothing)
 	return undefined;
 };

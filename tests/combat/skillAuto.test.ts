@@ -98,3 +98,13 @@ test('a slot the level has not opened, or a skill the hero cannot use, is never 
 	const other = opened({ loadout: ['jade_spire', null, null] });
 	assert.ok(!cooling(run(other.s, other.ledger, 3), 'jade_spire'), 'the Paladin skill of a Warrior');
 });
+
+test('a hand cast needs the skill in an open slot: Stun out of the loadout is refused, in it is cast, and the default loadout still has both', () => {
+	const cast = (book: Partial<Skillbook>, id: RosterSkillId) => {
+		const { s, ledger } = opened(book);
+		return runCombat(ledger, s.env(s.start + 1), { commands: [{ kind: 'skill', id }], autoUse: false }).ledger;
+	};
+	assert.ok(!cooling(cast({ loadout: ['heal', null, null] }, 'stun'), 'stun'), 'Stun is not slotted');
+	assert.ok(cooling(cast({ loadout: ['stun', null, null] }, 'stun'), 'stun'), 'Stun in slot 1');
+	assert.ok(cooling(cast({}, 'stun'), 'stun'), 'nothing chosen: Heal and Stun as always');
+});

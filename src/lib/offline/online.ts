@@ -84,6 +84,9 @@ import { craftLuckBonus } from '@/utils/game/merchant';
 import { keepCandidates, keepSlots, resolveKeep, type KeepRef } from '@/lib/rebirthKeep';
 import { claimAchievement, claimAllAchievements, reportOf, settleAchievements, type AchievementUnlock } from '@/lib/offline/achievements';
 import { bestiaryOf } from '@/lib/offline/stats';
+import { setLoadout, skillsReportOf, unlockSkill } from '@/lib/offline/skillbook';
+import { SKILLS_REFUSAL_MESSAGE, type SkillsReply, type SkillsRequest } from '@/lib/offline/skillsTypes';
+import { characterLevelOf } from '@/lib/offline/profile';
 import { applyTutorial, type TutorialReply, type TutorialRequest } from '@/lib/offline/tutorial';
 import { applyPets, type PetsReply, type PetsRequest } from '@/lib/offline/pets';
 
@@ -129,6 +132,12 @@ const withAchievements = <T>(value: T, ledger: Ledger, fresh: AchievementUnlock[
 const withBestiary = <T>(value: T, ledger: Ledger): T =>
 	typeof value === 'object' && value !== null ? { ...value, bestiary: bestiaryOf(ledger.stats) } : value;
 
+/** The answer with the skillbook attached (IDL-420): a few small maps, so the Skills tab and the hotbar are always as the server has them (a kill gives skill XP, a loadout change moves the slots). */
+const withSkills = <T>(value: T, ledger: Ledger, stored: StoredSave): T =>
+	typeof value === 'object' && value !== null
+		? { ...value, skills: skillsReportOf(ledger.stats.skillbook, ledger.craft.stock, characterLevelOf(stored.core), stored.core.playerClass) }
+		: value;
+
 const onlineStep = async <T>(
 	deps: ServiceDeps,
 	userId: string,
@@ -144,7 +153,7 @@ const onlineStep = async <T>(
 		unlocked = [];
 		// a replay (a lost answer) is the same answer, but the discoveries are told as they stand now
 		if (key && ledger.lastKey === key && ledger.lastResult)
-			return { ledger, result: { claimFirst: false, value: withBestiary(ledger.lastResult as T, ledger) } };
+			return { ledger, result: { claimFirst: false, value: withSkills(withBestiary(ledger.lastResult as T, ledger), ledger, stored) } };
 		const anchorMs = Math.max(ledger.anchorAt, stored.serverSavedAt);
 		if ((nowMs - anchorMs) / 1000 > UNCLAIMED_SEC) return { ledger, result: { claimFirst: true } };
 
@@ -161,7 +170,11 @@ const onlineStep = async <T>(
 		// what this request made due is paid now, so the answer (and its stored copy, which a retry gets back) carries the toast
 		const settled = settleAchievements(out.ledger, stored.summary, nowMs);
 		unlocked = settled.unlocked;
-		const value = withBestiary(withAchievements(out.value, settled.ledger, settled.unlocked, listAchievements, stored.summary), settled.ledger);
+		const value = withSkills(
+			withBestiary(withAchievements(out.value, settled.ledger, settled.unlocked, listAchievements, stored.summary), settled.ledger),
+			settled.ledger,
+			stored,
+		);
 		// a poll (no key) keeps the record of the last keyed request: its answer may still have to be replayed for a retry
 		return {
 			ledger: { ...settled.ledger, anchorAt: nowMs, ...(key ? { lastKey: key, lastResult: value } : {}) },
@@ -860,6 +873,31 @@ export const masteryStep = (deps: ServiceDeps, userId: string, key: string, requ
 		return { ledger: done.ledger, value: view(true, done.ledger, { tiers: done.tiers, paid: done.gems }) };
 	});
 
+/**
+ * The Skills tab's requests (IDL-420): `sync` only reads (the report rides on every answer), `loadout` sets the slots and, optionally, Auto per slot, `unlock` spends a core of the skill's school on a shared skill. Judged on the ledger after the fight
+ * has been brought up to now (a swap is refused while a fight is open), under an idempotency key like every other write.
+ */
+export const skillsStep = (deps: ServiceDeps, userId: string, key: string | null, request: SkillsRequest, nowMs: number): Promise<Online<SkillsReply>> =>
+	onlineStep(deps, userId, request.action === 'sync' ? null : key, nowMs, (ctx): { ledger: Ledger; value: SkillsReply } => {
+		const { ledger } = withCombat(ctx, undefined);
+		const heroLevel = characterLevelOf(ctx.stored.core);
+		const playerClass = ctx.stored.core.playerClass;
+		const answer = (ok: boolean, over: Partial<SkillsReply> = {}): SkillsReply => ({ ok, serverNowSec: ctx.nowSec, ...over });
+		if (request.action === 'sync') return { ledger, value: answer(true) };
+		const book = ledger.stats.skillbook;
+		if (request.action === 'loadout') {
+			const done = setLoadout(book, request.slots, request.auto ?? null, { heroLevel, playerClass, inFight: !!ledger.combat?.fight });
+			if (!done.ok) return { ledger, value: answer(false, { reason: done.reason, message: SKILLS_REFUSAL_MESSAGE[done.reason] }) };
+			return { ledger: { ...ledger, stats: { ...ledger.stats, skillbook: done.book } }, value: answer(true) };
+		}
+		const done = unlockSkill(book, ledger.craft.stock, request.id, heroLevel);
+		if (!done.ok) return { ledger, value: answer(false, { reason: done.reason, message: SKILLS_REFUSAL_MESSAGE[done.reason] }) };
+		return {
+			ledger: { ...ledger, craft: { ...ledger.craft, stock: done.stock }, stats: { ...ledger.stats, skillbook: done.book } },
+			value: answer(true),
+		};
+	});
+
 export type FightRequest =
 	| { action: 'sync'; since?: number }
 	| { action: 'use'; command: CombatCommand; since?: number }
@@ -923,7 +961,7 @@ export const fightStep = (
 				event.no > before &&
 				(request.action === 'use' && request.command.kind === 'fight'
 					? event.kind === 'engage' && event.n === request.command.n
-					: event.kind === 'potion' || event.kind === 'heal' || event.kind === 'stun' || event.kind === 'resist');
+					: event.kind === 'potion' || event.kind === 'heal' || event.kind === 'stun' || event.kind === 'skill' || event.kind === 'resist');
 			// a click (or the × of the panel) that joined or left the queue is accepted too
 			const accepted = request.action !== 'use' || queued === 'queued' || queued === 'removed' || (ledger.combat?.log.some(done) ?? false);
 			return reply(ledger, view, accepted, queued);
