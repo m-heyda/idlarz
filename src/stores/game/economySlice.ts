@@ -13,6 +13,7 @@ import { rollBiome } from '@/utils/biomeRules';
 import { builderBusy, builderCount } from '@/lib/buildings';
 import { idolEconomy, xpPctAt } from '@/lib/idolEconomy';
 import { buildTimeCutPct } from '@/lib/buildTimeCut';
+import { withBiome } from '@/lib/discovery';
 import { limitOf } from '@/lib/limits';
 import { gearEconomy, gearIncome, xpGainPct } from '@/lib/gearEconomy';
 import type { BiomeType, ClickInput, Resources } from '@/types/game';
@@ -64,6 +65,7 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 			tiles: newTiles,
 			resources,
 			resourceRates: newRates,
+			discovered: withBiome(state.discovered, biome), // a first tile of a biome is a discovery (kept across rebirths)
 		});
 		return true;
 	};

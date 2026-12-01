@@ -65,6 +65,7 @@ export type SaveFlag =
 	| 'castle_jump'
 	| 'timer_jump'
 	| 'building_copies'
+	| 'discovered_illegal'
 	| 'ember_jump';
 
 /**
@@ -85,6 +86,7 @@ export type FlagDecision = 'flag' | 'clamp';
  * - `xp_jump`: XP above what bought tiles, play time and server payouts explain ({@link XP_MODEL}).
  * - `gems_increase`: gems above the server's balance. `prestige_regress`: rebirths or Embers earned went down.
  * - `timer_jump`: a building level or timer faster than real time (the building system, off unless `BUILDINGS_FLAG` is on): the same rule as `castle_jump`, with the buildings sharing the castle's builder. A new building is level 1; every later level needs a running upgrade whose timer the real time between the saves covers.
+ * - `discovered_illegal`: the save's `discovered` list names a biome that neither its map, the previous save's map nor the stored list holds. The server stores the list without it.
  * - `castle_jump`: castle level or timer faster than real time. It only records: a browser left open or asleep, an auto-clicker or a late save trips it in normal play, and a forged level's cost is what `networth_exceeds` clamps. A baseline frozen by the net-worth check keeps its timer running on the server clock ({@link trustedEconomy}) and is believed again once the real time covers the claim (`believableAfterFreeze`). `ember_jump`: Embers above what the last save's castle and land can pay ({@link EMBER_MODEL}).
  *
  * No flag refuses a save, and none takes an account out of the rankings. A structurally invalid save is refused earlier, by `sanitizeSave`.
@@ -104,6 +106,7 @@ export const FLAG_POLICY: Readonly<Record<SaveFlag, FlagDecision>> = {
 	castle_jump: 'flag', // recorded only: a castle or building level is paid as claimed, what it cost is judged by `networth_exceeds` (a browser left open or put to sleep, an auto-clicker or a save that came late are normal play)
 	timer_jump: 'flag',
 	building_copies: 'flag', // more copies of a Producer or Extractor than the account can own: recorded only
+	discovered_illegal: 'flag', // a discovered biome that neither the map, the previous save nor the stored list explains: left out of the stored list ({@link settleDiscovered}), recorded
 	ember_jump: 'clamp',
 };
 

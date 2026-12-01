@@ -118,6 +118,7 @@ export const createInitialData = (prestige: PrestigeState = EMPTY_PRESTIGE, rand
 		gemBuilders: 0,
 		gemCraft: NO_GEM_CRAFT,
 		idolLevels: {} as Record<string, number>,
+		discovered: [] as string[],
 		paragonSpent: {} as Partial<Record<ParagonId, number>>,
 		playSeconds: 0,
 		activeChests: 0,
