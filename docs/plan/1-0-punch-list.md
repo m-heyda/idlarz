@@ -27,7 +27,6 @@ Written 2026-11-26 from the Linear backlog (about 60 open tickets, all read), th
 | Item | Linear | Size |
 |---|---|---|
 | **Glossary overlay** for resources, biomes, items, buildings and **resource mastery** (the Bestiary half is built) | IDL-83, IDL-84, IDL-393 | M |
-| **Spawn tables per distance band and the relevance fade** (closes the R7 danger offset) | IDL-53 | M |
 | **Monster chest leftovers**: gear and bag tokens in the contents, a loot-sim Monte Carlo | IDL-163 | M |
 | **Stat-audit cleanups**: float noise, the `leechHeal` duplicate, affix level scale | IDL-172, IDL-387 | S |
 | **QA of the item-card move** (fight-window hover, Esc order, dock icons) and the `e2e/` specs | IDL-389 | S |
