@@ -1,4 +1,6 @@
 import { SKILLS, type SkillId } from '@/catalog/skills';
+import { SKILL_XP } from '@/catalog/skillRoster';
+import { addSkillXp } from '@/lib/offline/skillbook';
 import { COMBAT } from '@/config/combatConfig';
 import { ITEM_CATALOG } from '@/catalog';
 import { quickHealOf } from '@/catalog/buffs';
@@ -60,6 +62,16 @@ export const drink = (ctx: FightCtx, t: number, id: string): boolean => {
 	return true;
 };
 
+/**
+ * Skill XP for a cast that did something (IDL-416): `SKILL_XP.perCooldownSec` per second of the skill's cooldown, so every skill earns about the same XP per minute when cast on cooldown. Written into the skillbook of the
+ * ledger's lifetime stats, so offline fights (which cast through this same code) count and a rebirth keeps it.
+ */
+const earnSkillXp = (ctx: FightCtx, id: SkillId): void => {
+	const stats = ctx.ledger.stats;
+	const skillbook = addSkillXp(stats.skillbook, id, SKILL_XP.perCooldownSec * SKILLS[id].cooldownSec);
+	if (skillbook !== stats.skillbook) ctx.ledger = { ...ctx.ledger, stats: { ...stats, skillbook } };
+};
+
 export const cast = (ctx: FightCtx, t: number, id: SkillId): boolean => {
 	const c = ctx.c;
 	const skill = SKILLS[id];
@@ -71,12 +83,15 @@ export const cast = (ctx: FightCtx, t: number, id: SkillId): boolean => {
 		const healed = Math.min(profile.heal, maxHpNow(ctx) - c.hp);
 		c.hp += healed;
 		pushEvent(ctx, t, 'heal', { amount: Math.round(healed) });
+		// a heal only teaches in a fight: out of one it would be farmed by idling just under full HP
+		if (c.fight) earnSkillXp(ctx, id);
 	} else if (c.fight) {
 		const stats = monsterStats(c.fight.type, c.fight.level);
 		if (stats.stunResist > 0 && rngFor(ctx, c.fight)() * 100 < stats.stunResist) pushEvent(ctx, t, 'resist');
 		else {
 			c.fight.stunLeft = skill.stunSec ?? 0;
 			pushEvent(ctx, t, 'stun', { amount: skill.stunSec ?? 0 });
+			earnSkillXp(ctx, id);
 		}
 	}
 	c.mp -= skill.manaCost;

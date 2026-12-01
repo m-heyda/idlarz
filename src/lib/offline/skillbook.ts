@@ -5,6 +5,7 @@ import {
 	SKILL_ROSTER,
 	SKILL_SLOTS,
 	SKILL_XP_CAP,
+	skillXpCeiling,
 	isRosterSkillId,
 	skillLevelOfXp,
 	skillSlotsAt,
@@ -139,10 +140,13 @@ export const setLoadout = (
 	return { ok: true, book: { ...b, loadout: next, auto: auto ? Array.from({ length: SKILL_SLOTS }, (_, i) => auto[i] !== false) : b.auto } };
 };
 
-/** Adds skill XP (IDL-416 calls it): nothing for an unknown skill or a non-positive amount, and never above the XP of the maximum level. */
+/**
+ * Adds skill XP: nothing for an unknown skill or a non-positive amount. XP stops filling at a breakthrough level (4, 8) until the breakthrough is paid, and never goes above the XP of the maximum level (`skillXpCeiling`).
+ * Whole XP only, so a level is never decided on a fraction.
+ */
 export const addSkillXp = (b: Skillbook, id: string, amount: number): Skillbook => {
 	if (!isRosterSkillId(id) || !(amount > 0) || !Number.isFinite(amount)) return b;
-	const next = Math.min(SKILL_XP_CAP, (b.xp[id] ?? 0) + amount);
+	const next = Math.min(skillXpCeiling(b.stage[id] ?? 0), (b.xp[id] ?? 0) + Math.floor(amount));
 	return next === (b.xp[id] ?? 0) ? b : { ...b, xp: { ...b.xp, [id]: next } };
 };
 
