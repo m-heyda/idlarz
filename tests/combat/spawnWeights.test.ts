@@ -13,6 +13,9 @@ import { sealedRng } from '../../src/lib/offline/seal';
 import {
 	HOPELESS_WEIGHT,
 	TRIVIAL_WEIGHT,
+	expectedLevelAt,
+	spawnCells,
+	strengthOf,
 	WORTH_FIGHTING,
 	growthCap,
 	pickWeighted,
@@ -23,6 +26,9 @@ import {
 	winChanceAt,
 } from '../../src/lib/offline/spawnWeights';
 import { syntheticWorld } from '../../src/utils/worldGen';
+import { DISTANCE_BANDS } from '../../src/config/distanceBands';
+import { CASTLE_X, CASTLE_Y } from '../../src/config/castle';
+import { createWorld, type Placed } from '../../src/utils/world';
 import { mulberry32 } from '../../src/lib/rng';
 import { emptyBank } from '../../src/lib/offline/tickets';
 import type { PlayerProfile } from '../../src/lib/offline/fightTypes';
@@ -124,7 +130,7 @@ test('the caps follow the hero: a rookie is capped on the forest, a veteran is n
 	assert.equal(growthCap(veteran(), forestType, bottom), undefined);
 });
 
-test('placement: the same hero gives the same map, a weak hero meets far more beatable monsters, a hero nothing can hurt changes nothing', () => {
+test('placement: the same hero gives the same map and a weak hero meets far more beatable monsters', () => {
 	const tiles = world();
 	const hero = rookie();
 	assert.deepEqual(placeOne(tiles, 7, hero), placeOne(tiles, 7, hero));
@@ -135,8 +141,6 @@ test('placement: the same hero gives the same map, a weak hero meets far more be
 	const before = share();
 	const after = share(hero);
 	assert.ok(after > before + 0.2, `${before} -> ${after}`);
-	const strong = invincible();
-	for (let n = 1; n <= 20; n++) assert.deepEqual(placeOne(tiles, n, strong), placeOne(tiles, n), 'a strong player gets the map the old pick gave');
 });
 
 test('new gear is a different look at the land', () => {
@@ -173,4 +177,99 @@ test('IDL-222: bosses are weighted by win chance and level-capped like normal mo
 	assert.ok(capped > 0, 'a hero who cannot beat a boss does not meet one that grows without limit');
 	const free = placeBoss(1);
 	assert.equal(free.growCap, undefined, 'without a profile nothing is capped');
+});
+
+// IDL-404: spawn tables per distance band.
+
+test('the strength classes follow where the biome starts on the level ladder', () => {
+	const of = (biome: string) => strengthOf(normalTypes.find((type) => (MONSTERS[type].spawn.biomes as readonly string[]).includes(biome))!);
+	assert.deepEqual(['plains', 'forest', 'hills'].map(of), ['weak', 'weak', 'weak']);
+	assert.deepEqual(['swamp', 'tundra', 'jungle'].map(of), ['mid', 'mid', 'mid']);
+	assert.deepEqual(['fields', 'blight', 'battlefield'].map(of), ['strong', 'strong', 'strong']);
+});
+
+test('the band tables are the decided ones: weak:mid:strong 3:2:1, 2:2:1, 1:2:2, 1:2:4', () => {
+	assert.deepEqual(
+		DISTANCE_BANDS.map((band) => [band.tierWeights.weak, band.tierWeights.mid, band.tierWeights.strong]),
+		[
+			[3, 2, 1],
+			[2, 2, 1],
+			[1, 2, 2],
+			[1, 2, 4],
+		],
+	);
+});
+
+test('a type is weighted by its tiles band by band, the band weight of its class and its relevance there', () => {
+	const hero = invincible();
+	const spotsAt = (distance: number, count: number) => Array.from({ length: count }, (_, i) => ({ x: CASTLE_X + distance, y: CASTLE_Y + i - 5 }));
+	const weakType = normalTypes.find((type) => strengthOf(type) === 'weak')!;
+	const strongType = normalTypes.find((type) => strengthOf(type) === 'strong')!;
+	const spots = [...spotsAt(3, 10), ...spotsAt(25, 10)];
+	const ratio = (type: MonsterType) => {
+		const [home, wilds] = spawnCells(hero, type, spots, 1, 4);
+		assert.equal(home.band.id, 'home');
+		assert.equal(wilds.band.id, 'wilds');
+		return home.weight / wilds.weight;
+	};
+	// an invincible hero finds both cells equally relevant (trivial), so the ratio is the table: weak 3:1, strong 1:4
+	assert.ok(Math.abs(ratio(weakType) - 3) < 1e-9);
+	assert.ok(Math.abs(ratio(strongType) - 0.25) < 1e-9);
+	// a type with tiles in one band only has one cell, and nothing outside the type's own tiles is ever listed
+	assert.equal(spawnCells(hero, weakType, spotsAt(3, 5), 1).length, 1);
+	assert.equal(spawnCells(hero, weakType, [], 1).length, 0);
+	const total = spawnCells(hero, weakType, spots, 1, 4).reduce((sum, cell) => sum + cell.spots.length, 0);
+	assert.equal(total, spots.length);
+});
+
+test('the relevance fade is band by band: a rookie finds the same type less beatable farther out, never gone', () => {
+	const hero = rookie();
+	const type = normalTypes.find((t) => strengthOf(t) === 'weak')!;
+	assert.ok(expectedLevelAt(type, 1, 0, 30) > expectedLevelAt(type, 1, 0, 3), 'a level a few tiles farther out is higher');
+	const cells = spawnCells(
+		hero,
+		type,
+		[
+			{ x: CASTLE_X + 3, y: CASTLE_Y },
+			{ x: CASTLE_X + 30, y: CASTLE_Y },
+		],
+		1,
+	);
+	assert.ok(cells.every((cell) => cell.weight > 0));
+	const [home, wilds] = cells.map((cell) => cell.weight / cell.band.tierWeights.weak);
+	assert.ok(wilds <= home, 'the relevance does not rise with the distance');
+});
+
+test('placement follows the band tables: a weak type stands near the castle more often than a mid type of the same share', () => {
+	// plains (weak) and tundra (mid) in equal parts at home (distance 3) and in the wilds (distance 25)
+	const tile = (x: number, y: number, biome: 'plains' | 'tundra'): Placed => ({ x, y, tile: { biome, isOwned: true } });
+	const placed: Placed[] = [{ x: CASTLE_X, y: CASTLE_Y, tile: { biome: 'castle', isOwned: true, level: 1 } }];
+	for (const distance of [3, 25])
+		for (let y = -4; y < 4; y++) {
+			placed.push(tile(CASTLE_X + distance, CASTLE_Y + y, 'plains'));
+			placed.push(tile(CASTLE_X - distance, CASTLE_Y + y, 'tundra'));
+		}
+	const land = createWorld(placed);
+	const hero = invincible();
+	const count = { plainsHome: 0, plains: 0 };
+	for (let n = 1; n <= 400; n++) {
+		const bank = { ...emptyBank(0), monsters: [{ n, at: 0, kind: 'normal' as const, lucky: false }] };
+		const t = placeTickets(bank, land, 'k', 0, rollFor, hero).monsters[0];
+		if (!t || t.x === undefined) continue;
+		if (castleDistance({ x: t.x, y: t.y! }) < 7 && t.x > CASTLE_X) count.plainsHome++;
+		if (t.x > CASTLE_X) count.plains++;
+	}
+	assert.ok(count.plains > 50, 'some plains monsters were placed');
+	assert.ok(count.plainsHome / count.plains > 0.62, `weak monsters mostly stand at home: ${count.plainsHome}/${count.plains}`);
+});
+
+test('bosses and the uninformed pick keep the plain rules: an invincible hero gets the old boss map', () => {
+	const land = syntheticWorld(2500, 4);
+	const placeBoss = (n: number, hero?: PlayerProfile) =>
+		placeTickets({ ...emptyBank(0), monsters: [{ n, at: 0, kind: 'boss' as const, lucky: false }] }, land, 'k', 0, rollFor, hero).monsters[0];
+	for (let n = 1; n <= 20; n++) assert.deepEqual(placeBoss(n, invincible()), placeBoss(n));
+	for (let n = 1; n <= 20; n++) {
+		const t = placeOne(world(), n);
+		assert.ok(t.type, 'an uninformed pick still places');
+	}
 });

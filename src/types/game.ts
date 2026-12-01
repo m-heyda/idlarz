@@ -292,7 +292,7 @@ export interface TileProps {
 	canAfford?: boolean;
 }
 
-export type MerchantTab = 'resources' | 'goods' | 'upgrades' | 'quests' | 'gambling';
+export type MerchantTab = 'resources' | 'goods' | 'upgrades' | 'gambling';
 
 /** The merchant's shuffling shelf: gear offers rolled at `at` (play seconds); the price is derived from the item, never saved */
 export interface MerchantStock {
@@ -423,6 +423,8 @@ export interface GameState {
 	gemCraft: GemCraft;
 	/** The level of each Idol the account has reached, by biome (kept across rebirths; the server's ledger holds the trusted copy, `legacy.idols`). A standing Idol works at the lower of this and its tile's level; placing a learned Idol again is free at this level. */
 	idolLevels: Record<string, number>;
+	/** The biomes the account has met (ids, in catalog order): the account's, kept across rebirths while the map resets; the server settles it on every save (`settleDiscovered`). Optional in a save: an older one has none. */
+	discovered: string[];
 	/** The paragon points in each upgrade: the server's record (ledger `paragon`), never part of the save. Empty until the server has answered. */
 	paragonSpent: Partial<Record<import('@/config/paragon').ParagonId, number>>;
 	playSeconds: number; // accumulated game time (tick deltas); kept for save plausibility checks

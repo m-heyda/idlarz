@@ -4,7 +4,7 @@ Written 2026-11-26 from the Linear backlog (about 60 open tickets, all read), th
 
 ## 0. The cut line
 
-1.0 = the art-complete release (new assets) on top of a game that is safe to open to the public. So: everything **public-readiness** must land, the **balance** work the owner already asked for must land, a **small, finished skills slice** is worth adding, and large new systems (world boss, second realm, quests, gambling, server-run economy) are **after 1.0**.
+1.0 = the art-complete release (new assets) on top of a game that is safe to open to the public. So: everything **public-readiness** must land, the **balance** work the owner already asked for must land, a **small, finished skills slice** is worth adding, and large new systems (world boss, second realm, gambling, server-run economy) are **after 1.0**.
 
 ## 1. Must ship before 1.0
 
@@ -27,7 +27,6 @@ Written 2026-11-26 from the Linear backlog (about 60 open tickets, all read), th
 | Item | Linear | Size |
 |---|---|---|
 | **Glossary overlay** for resources, biomes, items, buildings and **resource mastery** (the Bestiary half is built) | IDL-83, IDL-84, IDL-393 | M |
-| **Spawn tables per distance band and the relevance fade** (closes the R7 danger offset) | IDL-53 | M |
 | **Monster chest leftovers**: gear and bag tokens in the contents, a loot-sim Monte Carlo | IDL-163 | M |
 | **Stat-audit cleanups**: float noise, the `leechHeal` duplicate, affix level scale | IDL-172, IDL-387 | S |
 | **QA of the item-card move** (fight-window hover, Esc order, dock icons) and the `e2e/` specs | IDL-389 | S |
@@ -51,7 +50,7 @@ The question was whether we already have what is needed to support crafting skil
 
 ## 4. After 1.0 (not in this plan)
 
-World boss (IDL-345), the Second Realm (IDL-302), quests and daily quests (IDL-203, IDL-361), gambling (IDL-205), combat depth and elites (IDL-204), the lava biome (IDL-371) and biome bosses with relics (IDL-111), **server-run economy actions** (IDL-134, IDL-121, IDL-195 autobuyers, IDL-159 buff potions, IDL-193 boosts), gem track G2-G5 (IDL-191, 192, 234, 236, 237, IDL-354 rework, Cap Breaks IDL-231/232), the Monument (IDL-185), pets with achievements (IDL-284), rebirth salvage (IDL-151), the resource cap past 2^53 (IDL-129), `migrate-saves` and retired-biome fallbacks (IDL-281, IDL-288), a fifth hero class (needs the `player_class_known` SQL first, IDL-280).
+World boss (IDL-345), the Second Realm (IDL-302), gambling (IDL-205), combat depth and elites (IDL-204), the lava biome (IDL-371) and biome bosses with relics (IDL-111), **server-run economy actions** (IDL-134, IDL-121, IDL-195 autobuyers, IDL-159 buff potions, IDL-193 boosts), gem track G2-G5 (IDL-191, 192, 234, 236, 237, IDL-354 rework, Cap Breaks IDL-231/232), the Monument (IDL-185), pets with achievements (IDL-284), rebirth salvage (IDL-151), the resource cap past 2^53 (IDL-129), `migrate-saves` and retired-biome fallbacks (IDL-281, IDL-288), a fifth hero class (needs the `player_class_known` SQL first, IDL-280).
 
 **One decision that affects 1.0: long-game scaling** ([the design](../superpowers/specs/2026-11-17-long-game-scaling-design.md) and [plan](../superpowers/plans/2026-11-17-long-game-scaling.md), IDL-277). Rebirth 5 is where the content ends today, and the curve has to carry the game after it (prices that follow your power, monsters that follow player power, endless Ember tails, numbers past `Sx`). It is unbuilt and large. If 1.0 is expected to hold players past rebirth 5 for months, the price curve and the Ember tails (the first two tasks of that plan) belong in section 1; if rebirth 5 is a long enough first act, it stays after 1.0.
 

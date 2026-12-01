@@ -42,9 +42,9 @@ import { addTotals, type GrantTotals, type Ledger } from '@/lib/offline/ledger';
 import { MERCHANT_UPGRADES } from '@/config/merchant';
 import { RECIPE_BY_ID } from '@/catalog/recipes';
 import { craftCostFactor, craftNeeds } from '@/lib/crafting';
-import { applyOp, growBag, needsNoFight, receiveInto, sellContextOf, shopCostOf, type InventoryOp } from '@/lib/offline/inventory';
+import { applyOp, growBag, needsNoFight, ownedBases, receiveInto, sellContextOf, shopCostOf, type InventoryOp } from '@/lib/offline/inventory';
 import { sealedRng } from '@/lib/offline/seal';
-import { recordChest, recordCraft, recordCraftedRare, recordRock } from '@/lib/offline/stats';
+import { legendaryCount, recordChest, recordCraft, recordCraftedRare, recordLegendaries, recordRock } from '@/lib/offline/stats';
 import { buyResource, buyUpgrade, returnResources, sellResource, spendGold, spendResources, upgradesWithServerLevels } from '@/lib/offline/trade';
 import { buyOffer, shelfAfterRebirth, shelfStep } from '@/lib/offline/shelf';
 import {
@@ -235,7 +235,15 @@ export const redeemChest = (
 			const ordChest = ledger.ordChest + 1;
 			const rng = sealedRng(deps.secret, userId, ledger.runId, 'chest', ordChest);
 			const rolled = rollChestLoot(
-				{ rates: stored.summary.rates, luck, goldFind, bag: ledger.inv!.bag, castleLevel: stored.summary.castleLevel, autoSellUpTo: ledger.inv!.autoSellUpTo },
+				{
+					rates: stored.summary.rates,
+					luck,
+					goldFind,
+					bag: ledger.inv!.bag,
+					castleLevel: stored.summary.castleLevel,
+					autoSellUpTo: ledger.inv!.autoSellUpTo,
+					owned: ownedBases(ledger.inv!),
+				},
 				rng,
 			);
 			// an XP chest pays like every other XP the player earns: with the XP bonus (kills and the passive XP already do)
@@ -279,7 +287,7 @@ export const redeemChest = (
 				...ledger,
 				bank: taken.bank,
 				ordChest,
-				stats: recordChest(ledger.stats),
+				stats: loot.kind === 'item' ? recordLegendaries(recordChest(ledger.stats), legendaryCount([loot.drop])) : recordChest(ledger.stats),
 				craft: Object.keys(finds.stored).length > 0 ? { ...ledger.craft, stock: finds.stock } : ledger.craft,
 				inv,
 				gems: Math.min(GEMS_CAP, ledger.gems + gems),

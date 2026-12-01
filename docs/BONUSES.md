@@ -166,7 +166,7 @@ Every hard clamp, one row each. Value markers are test-checked.
 | Deed | 5 per stat | `DEED_BONUS_CAP_PCT` | kill gold/xp |
 | Craft discount | 25 % | `CRAFT_DISCOUNT_MAX` | craft resources |
 | Offline | 72 h, 100 % | `HARD_LIMITS` in `src/config/limits.ts` | away grant |
-| Building / Idol / castle level | 5 / 5 / 10 (hard 15 / 100 / 15) | `BUILDING_RULES.maxLevel`, `LIMITS`, `HARD_LIMITS` | levels |
+| Building / Idol / castle level | 5 / 5 / 10 (hard 15 / 100 / 15; an Idol level also needs the same castle level) | `BUILDING_RULES.maxLevel`, `LIMITS`, `HARD_LIMITS` | levels |
 | Builders | 3 (gem) / hard 8 | `GEM_BUILDERS_MAX`, `HARD_LIMITS.builders` | builder count |
 
 ## 6. Known drift and loose ends (documented, not decided)

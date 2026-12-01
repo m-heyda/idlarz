@@ -4,15 +4,6 @@ import { pixelIconSrc } from '@/config/pixelIcons';
 import { newClaimId } from '@/lib/offlineClient';
 import { requestGems } from '@/lib/rewardsClient';
 
-/** The Quests tab: a coming-soon page. */
-export const MerchantQuestsTab: React.FC = () => (
-	<ComingSoon
-		title='Quests'
-		icon={pixelIconSrc('menu_achievements')}
-		text='The merchant will post jobs here: bring goods, hunt a beast, earn gold and rare rewards.'
-	/>
-);
-
 /** Opening the Gambling tab while it is still empty is a secret deed (IDL-305): the server is told once per page load, and it decides whether that counts. */
 let gamblingSeen = false;
 

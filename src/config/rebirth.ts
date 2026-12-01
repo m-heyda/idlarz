@@ -60,7 +60,7 @@ export const REBIRTH = {
  * - **Build time**: Master Builders (castle), Mason's Guild (buildings) and Shrine Keepers (Idols), each -5% per level; together with the Dwarf Statue the cut never passes 60%.
  * - **One-time purchases** (one level): Potion Reflex (auto-potion, was a free unlock after the first rebirth; players who already rebirthed keep it), Eternal Vigil (away income 100% and 72 h away time) and Imperial Decree (the castle bonus counts double).
  * - **Start of a run**: Starting Treasury (base gold per second at the start of every run: 1, 5, 10, 20, 35) and Provisions (a starting bundle per level).
- * - **Disabled** (`EMBER_DISABLED`): Quest Rarity and Quest Slots wait for the quest system; they show greyed and cannot be bought.
+ * - **Retired** (`EMBER_RETIRED`): Quest Rarity and Quest Slots belonged to a quest system that was dropped (2026-12-01). Their ids shipped, so they stay in this table (saves are append-only), but the shop hides them, `buyEmberUpgrade` refuses them and `emberEffect` counts them as 0.
  * Thrift shares the tile-discount cap with Charisma and Bulk Discount; buildings take Thrift only.
  *
  * @category Progression/Ember shop
@@ -277,7 +277,7 @@ export const EMBER_UPGRADES = {
 		maxLevel: 10,
 		baseCost: 100,
 		costGrowth: 2.5, // the end-game goal: 100 Embers for the first level, about 380,000 for the last
-		effectPerLevel: 1, // +1 Idol level of cap per level (5 up to 15)
+		effectPerLevel: 1, // +1 Idol level of cap per level (5 up to 15); the castle level gates each Idol level, and Castle Expansion (10 up to 15) reaches the top
 	},
 	decree: {
 		label: 'Imperial Decree',
@@ -347,24 +347,27 @@ export const EMBER_UPGRADES = {
 		maxLevel: 10,
 		baseCost: 5,
 		costGrowth: 1.4,
-		effectPerLevel: 2, // disabled until quests exist: a better chance of a higher quest rarity, per level
+		effectPerLevel: 2, // retired (no quests): kept only because the id shipped
 	},
 	questslots: {
 		label: 'Quest Slots',
 		maxLevel: 5,
 		baseCost: 25,
 		costGrowth: 2,
-		effectPerLevel: 1, // disabled until quests exist: +1 active quest per level
+		effectPerLevel: 1, // retired (no quests): kept only because the id shipped
 	},
 } as const;
 
 /**
- * Shop upgrades that cannot be bought yet: the two quest upgrades (the quest system is not built) (Extra Builder is on sale now). Shown greyed, refused by `buyEmberUpgrade`, and
- * `emberEffect` counts them as 0.
+ * Shop upgrades that no longer exist but whose ids shipped (the two quest upgrades): hidden in the shop, refused by `buyEmberUpgrade`, and `emberEffect` counts them as 0. A save that holds a level of one still loads.
+ * Never remove an id from `EMBER_UPGRADES` (`tests/fixtures/saves/released-ids.json` is append-only).
  */
-export const EMBER_DISABLED: ReadonlySet<string> = new Set(['questrarity', 'questslots']);
+export const EMBER_RETIRED: ReadonlySet<string> = new Set(['questrarity', 'questslots']);
 
 /** The generation of the Ember shop. New accounts start at it; an account from before the rework has none until the shop migration moves it (refunds its Embers and grants what it had for free). */
 export const SHOP_VERSION = 2;
 
 export type EmberUpgradeId = keyof typeof EMBER_UPGRADES;
+
+/** The upgrades the shop sells (everything but the retired ones) */
+export type LiveEmberUpgradeId = Exclude<EmberUpgradeId, 'questrarity' | 'questslots'>;

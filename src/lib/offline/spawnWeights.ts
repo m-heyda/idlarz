@@ -1,5 +1,7 @@
 import { COMBAT } from '@/config/combatConfig';
-import { spawnLevelRange } from '@/lib/monsters';
+import { STRENGTH_CLASSES, type DistanceBand, type StrengthClass } from '@/config/distanceBands';
+import { bandOf, castleDistance } from '@/lib/distance';
+import { dangerBonus, monsterDef, rebirthLevelBonus, spawnLevelRange } from '@/lib/monsters';
 import { limitOf } from '@/lib/limits';
 import { estimateWin } from '@/lib/offline/winChance';
 import type { PlayerProfile } from '@/lib/offline/fightTypes';
@@ -41,7 +43,7 @@ export const expectedSpawnLevel = (type: MonsterType, castleLevel: number, rebir
  *
  * Which type spawns. Each type is weighted by the player's win chance against it ({@link estimateWin}) at the middle of its spawn window: full weight (1) for 40-95%, falling to 0.75 for a trivial monster (chance 1)
  * and to 0.1 for a hopeless one (chance <= 5%); equal weights give the plain uniform pick. The spawn level is capped at the highest level the player still beats (never below the window's bottom) and so is its growth (`growCap`),
- * for new spawns only. Bosses follow the same rules (IDL-222): among the boss types that have a free tile the pick is weighted and the level capped ({@link placeTickets}). Measured: `docs/generated/spawn-mix.md`.
+ * for new spawns only. Bosses follow the same rules (IDL-222): among the boss types that have a free tile the pick is weighted and the level capped ({@link placeTickets}). A new **normal** monster is picked by the band tables instead ({@link spawnCells}: the same relevance, worked out per distance band, times the band's weak : mid : strong weight); this plain per-type weight stays for bosses. Measured: `docs/generated/spawn-mix.md`.
  *
  * @category Monsters/Spawning
  * @order 3
@@ -96,4 +98,67 @@ export const growthCap = (profile: PlayerProfile, type: MonsterType, spawnLevel:
 export const powerKey = (profile: PlayerProfile): string => {
 	const step = (value: number) => Math.round(Math.log(Math.max(1, value)) * 6);
 	return `${step(profile.hit * profile.attacksPerSec)}.${step(profile.maxHp)}.${step(1 + profile.armor)}`;
+};
+
+/**
+ * A monster type's strength class, from where its biome starts on the level ladder (`MonsterDef.spawnWindow.base`, thresholds `STRENGTH_CLASSES`): weak up to 6, mid up to 16, strong above. The band tables weight the classes ({@link spawnCells}).
+ *
+ * @category Monsters/Spawning
+ * @order 8
+ */
+export const strengthOf = (type: MonsterType): StrengthClass => {
+	const base = monsterDef(type).spawnWindow.base;
+	return base <= STRENGTH_CLASSES.weakMaxBase ? 'weak' : base <= STRENGTH_CLASSES.midMaxBase ? 'mid' : 'strong';
+};
+
+/** The level a monster of this type is expected to appear at `distance` tiles out: the middle of its window plus the danger bonus and the band's offset, never above its cap (the same terms as `rollSpawnLevel`). */
+export const expectedLevelAt = (type: MonsterType, castleLevel: number, rebirths: number, distance: number): number => {
+	const { min, max } = spawnLevelRange(type, castleLevel, rebirths);
+	const cap = monsterDef(type).spawnWindow.cap + rebirthLevelBonus(rebirths);
+	return Math.min(cap, Math.round((min + max) / 2) + dangerBonus(distance) + bandOf(distance).dangerOffset);
+};
+
+/** The free tiles of one type inside one distance band, and how likely a new monster of that type is to take one of them. */
+export interface SpawnCell {
+	band: DistanceBand;
+	spots: { x: number; y: number }[];
+	weight: number;
+}
+
+/**
+ * The spawn table of one type on one map: its free tiles split by distance band, each band weighted by the share of the tiles in it, the band's weight for the type's strength class (`DistanceBand.tierWeights`, weak : mid : strong) and the relevance of the
+ * type at the level it appears at there ({@link spawnWeight} of the hero's win chance, floor 0.1), so an outgrown family fades band by band and is never gone. A type's weight is the sum of its cells; a band picks among a type's cells by theirs. Nearest band first.
+ *
+ * @category Monsters/Spawning
+ * @order 9
+ * @formula
+ * cell weight = (tiles of the type in the band / all its free tiles) x band weight of its strength class x relevance(win chance at the band's expected level)
+ */
+export const spawnCells = (
+	profile: PlayerProfile,
+	type: MonsterType,
+	spots: readonly { x: number; y: number }[],
+	castleLevel: number,
+	rebirths = 0,
+): SpawnCell[] => {
+	const groups = new Map<DistanceBand, { spots: { x: number; y: number }[]; distance: number }>();
+	for (const spot of spots) {
+		const distance = castleDistance(spot);
+		const band = bandOf(distance);
+		const group = groups.get(band) ?? { spots: [], distance: 0 };
+		group.spots.push(spot);
+		group.distance += distance;
+		groups.set(band, group);
+	}
+	const strength = strengthOf(type);
+	return [...groups.entries()]
+		.sort(([a], [b]) => a.from - b.from)
+		.map(([band, group]) => ({
+			band,
+			spots: group.spots,
+			weight:
+				(group.spots.length / spots.length) *
+				band.tierWeights[strength] *
+				spawnWeight(winChanceAt(profile, type, expectedLevelAt(type, castleLevel, rebirths, group.distance / group.spots.length))),
+		}));
 };

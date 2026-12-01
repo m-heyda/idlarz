@@ -18,15 +18,15 @@ const withKills = (kills: Record<string, number>, masteryClaimed: Record<string,
 test('the ladder is the decided hybrid one and the entry fills at the first tier', () => {
 	assert.deepEqual(
 		MASTERY_TIERS.map((t) => t.kills),
-		[10, 100, 500, 2500],
+		[10, 100, 500, 2500, 5000, 10000],
 	);
 	assert.equal(MASTERY_ENTRY_KILLS, 10);
 	assert.equal(MASTERY_TIERS[0].reveal, 'stats');
 	assert.equal(MASTERY_TIERS[1].reveal, 'drops');
 	assert.deepEqual(
 		MASTERY_TIERS.map((t) => t.gems > 0),
-		[false, false, false, true],
-		'only the top tier pays gems (decided 2026-11-17)',
+		[false, false, false, true, false, true],
+		'tier 4 pays its 10 gems as it always did, tier 6 (IDL-423) pays 20 more',
 	);
 	assert.ok(
 		MASTERY_TIERS.every((t) => t.bonuses.length > 0),
@@ -36,13 +36,14 @@ test('the ladder is the decided hybrid one and the entry fills at the first tier
 
 test('tier from kills, and what the entry may show once tiers are claimed', () => {
 	assert.deepEqual(
-		[0, 9, 10, 99, 100, 499, 500, 2499, 2500, 99999].map((k) => masteryReached(k)),
-		[0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
+		[0, 9, 10, 99, 100, 499, 500, 2499, 2500, 4999, 5000, 9999, 10000, 99999].map((k) => masteryReached(k)),
+		[0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6],
 	);
 	const s = masteryState(250, 1);
 	assert.deepEqual([s.reached, s.claimed, s.claimable, s.next, s.from], [2, 1, 1, 500, 100]);
 	assert.deepEqual([s.showStats, s.showDrops], [true, false], 'the drop table opens with its tier claimed');
-	assert.deepEqual([masteryState(5000, 4).next, masteryState(5000, 4).claimable], [null, 0]);
+	assert.deepEqual([masteryState(5000, 4).next, masteryState(5000, 4).claimable], [10000, 1]);
+	assert.deepEqual([masteryState(20000, 6).next, masteryState(20000, 6).claimable], [null, 0]);
 	assert.equal(masteryState(50, 9).claimed, 1, 'a bad claimed count is cut to what the kills reach');
 });
 
@@ -118,10 +119,10 @@ import { claimBiomeGoal } from '../../src/lib/offline/mastery';
 
 const everyKill = (biome: string, kills: number) => Object.fromEntries(biomeRoster(biome).map((id) => [id, kills]));
 
-test('a boss has its own low ladder (1 / 5 / 25 / 100) and a normal monster the shared one', () => {
+test('a boss has its own low ladder (1 / 5 / 25 / 100 / 250 / 500) and a normal monster the shared one', () => {
 	assert.deepEqual(
 		BOSS_MASTERY_TIERS.map((t) => t.kills),
-		[1, 5, 25, 100],
+		[1, 5, 25, 100, 250, 500],
 	);
 	assert.equal(masteryTiersOf('bossGreatAuroch'), BOSS_MASTERY_TIERS);
 	assert.equal(masteryTiersOf('thistleBoar'), MASTERY_TIERS);
@@ -137,12 +138,13 @@ test('the claimed tiers give structured bonuses against that monster, capped', (
 	assert.deepEqual(masteryBonusesFor('thistleBoar', { thistleBoar: 2 }), { damage: 2, defense: 0, gold: 0, xp: 5, loot: 0 });
 	const all = masteryBonusesFor('thistleBoar', { thistleBoar: 4 });
 	assert.deepEqual(all, { damage: 6, defense: 3, gold: 5, xp: 5, loot: 5 });
-	assert.equal(masteryBonusesFor('thistleBoar', { thistleBoar: 99 }).damage, 6, 'a bad claimed count is cut to the ladder');
+	assert.equal(masteryBonusesFor('thistleBoar', { thistleBoar: 99 }).damage, 9, 'a bad claimed count is cut to the ladder');
+	assert.deepEqual(masteryBonusesFor('thistleBoar', { thistleBoar: 6 }), { damage: 9, defense: 3, gold: 10, xp: 15, loot: 9 });
 	assert.equal(masteryBonusesFor('thistleBoar', { burrowBadger: 4 }).damage, 0, 'a bonus works against its own monster only');
 	// with every biome goal claimed on top the caps still hold
-	const full = masteryBonusesFor('bossGreatAuroch', { bossGreatAuroch: 4 }, { plains: 4 });
+	const full = masteryBonusesFor('bossGreatAuroch', { bossGreatAuroch: 6 }, { plains: 6 });
 	for (const stat of MASTERY_STATS) assert.ok(full[stat] <= MASTERY_CAPS[stat], stat);
-	assert.equal(full.damage, 3 + 6 + 1 + 3, 'boss tiers 3 + 6, biome goals 1 + 3 (under the cap of 20)');
+	assert.equal(full.damage, 3 + 6 + 4 + 1 + 3 + 2, 'boss tiers 3 + 6 + 4, biome goals 1 + 3 + 2 (under the cap of 20)');
 });
 
 test('a biome goal needs every live monster of the biome, its boss included, at the tier; it is claimed in order and pays its gems', () => {
@@ -166,7 +168,7 @@ test('a biome goal needs every live monster of the biome, its boss included, at 
 	assert.deepEqual(claimBiomeGoal(first.ledger, 'plains', 2), { ok: false, reason: 'not_reached' });
 	assert.deepEqual(claimBiomeGoal(ledger, 'plains', 3), { ok: false, reason: 'not_reached' });
 	assert.deepEqual(claimBiomeGoal(ledger, 'nowhere', 1), { ok: false, reason: 'unknown' });
-	const top = claimAllMastery(withKills({ ...everyKill('plains', 2500), bossGreatAuroch: 100 }));
+	const top = claimAllMastery(withKills({ ...everyKill('plains', 10000), bossGreatAuroch: 500 }));
 	assert.ok(top.ok);
 	if (top.ok) assert.equal(top.ledger.stats.biomeClaimed.plains, BIOME_GOALS.length);
 });
@@ -176,4 +178,15 @@ test('the biome claims read back tolerantly and stay out of the stored form whil
 	assert.equal('biomeClaimed' in statsToJson(emptyStats()), false);
 	assert.deepEqual(readStats({ biomeClaimed: { plains: 2, bad: -1 } }).biomeClaimed, { plains: 2 });
 	assert.deepEqual(readStats({}).biomeClaimed, {}, 'an older row has none');
+});
+
+test('every tier of a ladder plus every biome goal stays under the caps without the cap having to cut anything (IDL-423)', () => {
+	for (const ladder of [MASTERY_TIERS, BOSS_MASTERY_TIERS]) {
+		for (const stat of MASTERY_STATS) {
+			const sum = [...ladder.flatMap((t) => t.bonuses), ...BIOME_GOALS.flatMap((g) => g.bonuses)]
+				.filter((b) => b.stat === stat)
+				.reduce((n, b) => n + b.value, 0);
+			assert.ok(sum <= MASTERY_CAPS[stat], `${stat}: ${sum} over the cap ${MASTERY_CAPS[stat]}`);
+		}
+	}
 });

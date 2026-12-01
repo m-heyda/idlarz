@@ -14,16 +14,17 @@ goods: [{ resource: 'hide' | 'food' | 'meat' | 'coal', chance, amount, cap }]
 
 Items by tier stay in the loot profile (item level = monster level, the pool by the family's tag); caps never apply to items, they are limited by drop chance, pity and the bag.
 
-## 4. Spawn pressure (partly built)
+## 4. Spawn pressure (built; the numbers are open)
 
-**Built:** the generic ticket list, and the first slice of the relevance fade (IDL-215): a new monster's type is weighted by the hero's win chance against it (full weight for 40 to 95 %, 0.75 for a trivial monster, the floor 0.1 for a hopeless one, never gone), and the spawn level and growth of a new monster are capped at what the hero still beats.
+**Built** (the code and its JSDoc are the record: `DISTANCE_BANDS` in `src/config/distanceBands.ts`, `rollSpawnLevel` in `src/lib/monsters.ts`, `spawnWeights.ts`, and the per-band table of `docs/generated/spawn-mix.md`):
 
-**Open (IDL-53, release P3.4):** replace the single timer's mix with **spawn tables per distance band**. The bands exist (`DISTANCE_BANDS` in `src/config/distanceBands.ts`: home 1-6, outskirts 7-12, frontier 13-21, wilds 22+) but no spawn rule reads them and `dangerOffset` is 0 everywhere.
+- Normal monsters stand 2 to 40 tiles out (an even spread; bosses from 8 tiles, owner decision 2026-11-09, not from the frontier as first drafted), and every completed rebirth lifts the windows by 4 levels.
+- The bands are home 1-6, outskirts 7-12, frontier 13-21, wilds 22+. The danger offset is +0 / +0 / +1 / +2 levels on top of the danger bonus (1 level per 8 tiles), smaller than the +0 / +2 / +5 / +9 first planned: the band weights already move the mix outward. Decided as shipped (IDL-404).
+- A new normal monster is picked from a **spawn table per band** (`spawnCells`): weak : mid : strong 3:2:1 at home, 2:2:1 in the outskirts, 1:2:2 in the frontier, 1:2:4 in the wilds (the class of a type comes from where its biome starts on the level ladder, `STRENGTH_CLASSES`), times the **relevance** of the type at the level it appears at in that band (the hero's win chance: full weight for 40 to 95 %, 0.75 for a trivial monster, the floor 0.1 for a hopeless one, never gone). The spawn level and growth are capped at what the hero still beats. Bosses and the uninformed pick keep the plain rules.
+- `fight-sim` and `monster-ladder` print the table by band: the hero's win chance falls from the home band outward (`tests/combat/spawnBands.test.ts`).
 
-- Monsters spawn in every band (today's 2-9 tile limit goes away); weak families stay near the castle (the rat 2-6).
-- **Danger offset** replaces `dangerBonus` (+1 level per 8 tiles): home +0, outskirts +2, frontier +5, wilds +9 levels over the castle-window level, capped by the monster's own `spawnWindow.cap`.
-- **Weights weak : mid : strong** per band: home 3:2:1, outskirts 2:2:1, frontier 1:2:2, wilds 1:2:4; an outgrown family keeps a relevance factor with floor 0.1.
-- The overall rate stays `COMBAT.spawn` (one monster per interval) and the ticket cap stays; only the mix changes. Same placement for the same seed when the new tables equal the old rules. Bosses appear from the frontier (13+) outward, one per biome with its own timer, `minCastleDistance` and `minRebirths`.
+**Open:** the weights are starting points for the balance pass (a measured look at how the outward mix feels), and the rebirth biomes (all "strong" by the ladder) only appear from rebirth 1 and 10 or more tiles out, so the strong column of the table is not seen on home land.
+- The overall rate stays `COMBAT.spawn` (one monster per interval) and the ticket cap stays; only the mix changes.
 
 ## 5. Families (template)
 

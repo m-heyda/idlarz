@@ -6,6 +6,8 @@ import type { Drop, Monster } from '@/types/game';
 import { MONSTER_CHEST, monsterChestItemId, type MonsterChestTier } from '@/config/monsterChests';
 import { generateLoot } from './generate';
 import { rollJunkLoot } from './junkDrops';
+import { SKILL_FRAGMENT } from '@/catalog/skillMaterials';
+import { rollSkillFragment } from './skillFragments';
 
 export interface KillContext {
 	goldPerSec: number;
@@ -21,6 +23,8 @@ export interface KillContext {
 	owned?: readonly string[];
 	/** Bad-luck counters from the save */
 	pity?: Readonly<Record<string, number>>;
+	/** The account has never been given a legendary and the hero is high enough (`LEGENDARY_FIRST`): a boss's unique table always triggers (IDL-402) */
+	firstLegendary?: boolean;
 	/** A lucky monster: the gold and XP are multiplied and it adds a guaranteed gear roll */
 	lucky?: boolean;
 	/** Bestiary mastery against this monster (`masteryBonusesFor`), in %: extra kill gold, extra kill XP and a higher chance of the gear roll */
@@ -111,6 +115,7 @@ export const rollKillLoot = (monster: Pick<Monster, 'type' | 'level'>, ctx: Kill
 			level: monster.level,
 			owned: ctx.owned,
 			pity: ctx.pity,
+			firstLegendary: ctx.firstLegendary,
 			luck: ctx.luck,
 			dropChancePct: ctx.masteryLootPct,
 			epicFindPct: ctx.epicFindPct,
@@ -122,5 +127,10 @@ export const rollKillLoot = (monster: Pick<Monster, 'type' | 'level'>, ctx: Kill
 	// junk materials come last, so the rest of the kill's rolls are untouched
 	const junk = rollJunkLoot({ level: monster.level, gold, luck: ctx.luck, boss: isBoss(monster.type), lucky: !!ctx.lucky, type: monster.type }, rng);
 	const chests = rollChestDrops(monster, ctx, rng);
-	return { gold, xp, hide, items: [...result.drops, ...junk.drops, ...chests], stash: junk.stash, pity: result.pity };
+	// the boss's skill fragment is the very last roll (IDL-359), so nothing above changes
+	const fragment = rollSkillFragment(isBoss(monster.type), monsterDef(monster.type).spawn.biomes[0], ctx.pity?.[SKILL_FRAGMENT.pityKey] ?? 0, rng);
+	const stash = { ...junk.stash };
+	for (const [key, n] of Object.entries(fragment.stash)) stash[key] = (stash[key] ?? 0) + n;
+	const pity = fragment.misses === null ? result.pity : { ...result.pity, [SKILL_FRAGMENT.pityKey]: fragment.misses };
+	return { gold, xp, hide, items: [...result.drops, ...junk.drops, ...chests], stash, pity };
 };

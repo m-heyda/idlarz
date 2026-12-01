@@ -1,7 +1,7 @@
 import { MONSTER_CATALOG, type CatalogBiome } from './monsters';
 
-// Bestiary mastery as data (IDL-309, IDL-336, decided 2026-11-12 and 2026-11-17). A monster type has a ladder of kill tiers; reaching a tier lets the player claim it. A claim is the count of tiers taken, so appending a tier later
-// (the decided 1,000 and 5,000 steps) or changing a threshold is a config change: tiers are numbered by position and nothing stored changes meaning. The server judges every claim from its own kill counts. Nothing here imports the server.
+// Bestiary mastery as data (IDL-309, IDL-336, decided 2026-11-12 and 2026-11-17; tiers 5 and 6: IDL-423). A monster type has a ladder of kill tiers; reaching a tier lets the player claim it. A claim is the count of tiers taken, so appending a tier later
+// or changing a threshold is a config change: tiers are numbered by position and nothing stored changes meaning. The server judges every claim from its own kill counts. Nothing here imports the server.
 
 /** What a tier unlocks in the Bestiary window. */
 export type MasteryReveal = 'stats' | 'drops';
@@ -41,7 +41,7 @@ export const bonusText = (b: MasteryBonus): string => `${b.stat === 'defense' ? 
 
 /**
  * The mastery ladder shared by every normal monster: 10 kills open the entry and reveal the stats, 100 reveal the drop table, 500 and 2,500 are Mastery I and II. Every tier gives a permanent bonus against that monster and the top tier also pays gems.
- * The decided 1,000 and 5,000 steps (up to +50% XP per type) are appended later as tiers 5 and 6.
+ * Tiers 5 and 6 (IDL-423) are appended at 5,000 and 10,000 kills; they never sit below an existing tier, because a claim is the count of tiers taken. Tier 4 keeps its 10 gems and tier 6 pays 20 more.
  *
  * @title Bestiary mastery
  * @category Progression/Mastery
@@ -67,10 +67,26 @@ export const MASTERY_TIERS: readonly MasteryTier[] = [
 		],
 		gems: 10,
 	},
+	{
+		kills: 5000,
+		bonuses: [
+			{ stat: 'damage', value: 3 },
+			{ stat: 'gold', value: 5 },
+		],
+		gems: 0,
+	},
+	{
+		kills: 10000,
+		bonuses: [
+			{ stat: 'xp', value: 10 },
+			{ stat: 'loot', value: 4 },
+		],
+		gems: 20,
+	},
 ];
 
 /**
- * The ladder of a boss: a boss is rare and fights alone, so its tiers come at 1, 5, 25 and 100 kills (decided 2026-11-17). The bonuses are a step above a normal monster's and the top tier pays more gems.
+ * The ladder of a boss: a boss is rare and fights alone, so its tiers come at 1, 5, 25 and 100 kills (decided 2026-11-17), then 250 and 500 (IDL-423). The bonuses are a step above a normal monster's and the top tier pays more gems.
  *
  * @category Progression/Mastery
  * @order 0.5
@@ -93,6 +109,22 @@ export const BOSS_MASTERY_TIERS: readonly MasteryTier[] = [
 			{ stat: 'gold', value: 8 },
 		],
 		gems: 40,
+	},
+	{
+		kills: 250,
+		bonuses: [
+			{ stat: 'damage', value: 4 },
+			{ stat: 'gold', value: 6 },
+		],
+		gems: 0,
+	},
+	{
+		kills: 500,
+		bonuses: [
+			{ stat: 'xp', value: 10 },
+			{ stat: 'loot', value: 5 },
+		],
+		gems: 60,
 	},
 ];
 
@@ -144,6 +176,20 @@ export const BIOME_GOALS: readonly BiomeGoal[] = [
 			{ stat: 'gold', value: 4 },
 		],
 		gems: 25,
+	},
+	{
+		bonuses: [
+			{ stat: 'xp', value: 3 },
+			{ stat: 'loot', value: 3 },
+		],
+		gems: 0,
+	},
+	{
+		bonuses: [
+			{ stat: 'damage', value: 2 },
+			{ stat: 'defense', value: 2 },
+		],
+		gems: 50,
 	},
 ];
 

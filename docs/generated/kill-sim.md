@@ -113,12 +113,12 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 10 | 0 % | 2,398 | 1,025 | 200 s | 33.3 % | 0.00 % |
 | The Mire Matriarch (boss) | 27 | 0 % | 45,830 | 34,373 | 3,819 s | 636.5 % | 0.00 % |
 | *swamp total (if every spawn were here)* | | | | | | | *0.1 %* |
-| Moss Snapper | 12 | 0 % | 4,196 | 1,798 | 350 s | 58.3 % | 0.00 % |
-| Reed Nymph | 12 | 0 % | 4,196 | 1,798 | 350 s | 58.3 % | 0.00 % |
-| Pike Lurker | 12 | 0 % | 4,196 | 1,798 | 350 s | 58.3 % | 0.00 % |
-| Tidepool Golem | 12 | 0 % | 4,196 | 1,798 | 350 s | 58.3 % | 0.00 % |
-| Silt Eel | 12 | 0 % | 4,196 | 1,798 | 350 s | 58.3 % | 0.00 % |
-| Lilypad Warden | 12 | 0 % | 4,196 | 1,798 | 350 s | 58.3 % | 0.00 % |
+| Moss Snapper | 12 | 0 % | 4,476 | 1,798 | 373 s | 62.2 % | 0.00 % |
+| Reed Nymph | 12 | 0 % | 4,476 | 1,798 | 373 s | 62.2 % | 0.00 % |
+| Pike Lurker | 12 | 0 % | 4,476 | 1,798 | 373 s | 62.2 % | 0.00 % |
+| Tidepool Golem | 12 | 0 % | 4,476 | 1,798 | 373 s | 62.2 % | 0.00 % |
+| Silt Eel | 12 | 0 % | 4,476 | 1,798 | 373 s | 62.2 % | 0.00 % |
+| Lilypad Warden | 12 | 0 % | 4,476 | 1,798 | 373 s | 62.2 % | 0.00 % |
 | The Lake Hydra (boss) | 29 | 0 % | 45,830 | 34,373 | 3,819 s | 636.5 % | 0.00 % |
 | *lake total (if every spawn were here)* | | | | | | | *0.0 %* |
 | Frost Hare | 13 | 0 % | 5,741 | 2,584 | 478 s | 79.7 % | 0.00 % |
@@ -176,19 +176,19 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 11 | 8 % | 2,590 | 1,108 | 65 s | 10.8 % | 0.01 % |
 | The Mire Matriarch (boss) | 28 | 0 % | 157,352 | 70,809 | 3,934 s | 655.6 % | 0.00 % |
 | *swamp total (if every spawn were here)* | | | | | | | *2.0 %* |
-| Moss Snapper | 13 | 0 % | 4,532 | 1,942 | 113 s | 18.9 % | 0.00 % |
-| Reed Nymph | 13 | 0 % | 4,532 | 1,942 | 113 s | 18.9 % | 0.00 % |
-| Pike Lurker | 13 | 0 % | 4,532 | 1,942 | 113 s | 18.9 % | 0.00 % |
-| Tidepool Golem | 13 | 0 % | 4,532 | 1,942 | 113 s | 18.9 % | 0.00 % |
-| Silt Eel | 13 | 0 % | 4,532 | 1,942 | 113 s | 18.9 % | 0.00 % |
-| Lilypad Warden | 13 | 0 % | 4,532 | 1,942 | 113 s | 18.9 % | 0.00 % |
+| Moss Snapper | 13 | 0 % | 16,116 | 1,942 | 403 s | 67.2 % | 0.00 % |
+| Reed Nymph | 13 | 0 % | 16,116 | 1,942 | 403 s | 67.2 % | 0.00 % |
+| Pike Lurker | 13 | 0 % | 16,116 | 1,942 | 403 s | 67.2 % | 0.00 % |
+| Tidepool Golem | 13 | 0 % | 16,116 | 1,942 | 403 s | 67.2 % | 0.00 % |
+| Silt Eel | 13 | 0 % | 16,116 | 1,942 | 403 s | 67.2 % | 0.00 % |
+| Lilypad Warden | 13 | 0 % | 16,116 | 1,942 | 403 s | 67.2 % | 0.00 % |
 | The Lake Hydra (boss) | 30 | 0 % | 157,352 | 70,809 | 3,934 s | 655.6 % | 0.00 % |
-| *lake total (if every spawn were here)* | | | | | | | *0.0 %* |
-| Frost Hare | 14 | 0 % | 6,527 | 2,790 | 163 s | 27.2 % | 0.00 % |
-| Icetusk Calf | 14 | 0 % | 6,527 | 2,790 | 163 s | 27.2 % | 0.00 % |
-| Rime Wraith | 14 | 0 % | 6,527 | 2,790 | 163 s | 27.2 % | 0.00 % |
-| Frost Moth | 14 | 0 % | 6,527 | 2,790 | 163 s | 27.2 % | 0.00 % |
-| Glacier Yeti | 14 | 0 % | 6,527 | 2,790 | 163 s | 27.2 % | 0.00 % |
+| *lake total (if every spawn were here)* | | | | | | | *0.1 %* |
+| Frost Hare | 14 | 0 % | 20,669 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Icetusk Calf | 14 | 0 % | 20,669 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Rime Wraith | 14 | 0 % | 20,669 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Frost Moth | 14 | 0 % | 20,669 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Glacier Yeti | 14 | 0 % | 20,669 | 2,790 | 517 s | 86.1 % | 0.00 % |
 | The Winter Wyrm (boss) | 33 | 0 % | 157,352 | 70,809 | 3,934 s | 655.6 % | 0.00 % |
 | *tundra total (if every spawn were here)* | | | | | | | *0.0 %* |
 | **All kills together** | | | | | | | **16.4 %** (bosses 13.1 %; XP 48.6 %) |
@@ -239,19 +239,19 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 12 | 3 % | 2,797 | 1,196 | 28 s | 4.7 % | 0.00 % |
 | The Mire Matriarch (boss) | 29 | 0 % | 405,183 | 145,866 | 4,052 s | 675.3 % | 0.00 % |
 | *swamp total (if every spawn were here)* | | | | | | | *0.7 %* |
-| Moss Snapper | 14 | 0 % | 4,895 | 2,097 | 49 s | 8.2 % | 0.00 % |
-| Reed Nymph | 14 | 0 % | 4,895 | 2,097 | 49 s | 8.2 % | 0.00 % |
-| Pike Lurker | 14 | 0 % | 4,895 | 2,097 | 49 s | 8.2 % | 0.00 % |
-| Tidepool Golem | 14 | 0 % | 4,895 | 2,097 | 49 s | 8.2 % | 0.00 % |
-| Silt Eel | 14 | 0 % | 4,895 | 2,097 | 49 s | 8.2 % | 0.00 % |
-| Lilypad Warden | 14 | 0 % | 4,895 | 2,097 | 49 s | 8.2 % | 0.00 % |
+| Moss Snapper | 14 | 0 % | 32,635 | 2,097 | 326 s | 54.4 % | 0.00 % |
+| Reed Nymph | 14 | 0 % | 32,635 | 2,097 | 326 s | 54.4 % | 0.00 % |
+| Pike Lurker | 14 | 0 % | 32,635 | 2,097 | 326 s | 54.4 % | 0.00 % |
+| Tidepool Golem | 14 | 0 % | 32,635 | 2,097 | 326 s | 54.4 % | 0.00 % |
+| Silt Eel | 14 | 0 % | 32,635 | 2,097 | 326 s | 54.4 % | 0.00 % |
+| Lilypad Warden | 14 | 0 % | 32,635 | 2,097 | 326 s | 54.4 % | 0.00 % |
 | The Lake Hydra (boss) | 31 | 0 % | 405,183 | 145,866 | 4,052 s | 675.3 % | 0.00 % |
 | *lake total (if every spawn were here)* | | | | | | | *0.0 %* |
-| Frost Hare | 14 | 0 % | 6,527 | 2,790 | 65 s | 10.9 % | 0.00 % |
-| Icetusk Calf | 14 | 0 % | 6,527 | 2,790 | 65 s | 10.9 % | 0.00 % |
-| Rime Wraith | 14 | 0 % | 6,527 | 2,790 | 65 s | 10.9 % | 0.00 % |
-| Frost Moth | 14 | 0 % | 6,527 | 2,790 | 65 s | 10.9 % | 0.00 % |
-| Glacier Yeti | 14 | 0 % | 6,527 | 2,790 | 65 s | 10.9 % | 0.00 % |
+| Frost Hare | 14 | 0 % | 51,672 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Icetusk Calf | 14 | 0 % | 51,672 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Rime Wraith | 14 | 0 % | 51,672 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Frost Moth | 14 | 0 % | 51,672 | 2,790 | 517 s | 86.1 % | 0.00 % |
+| Glacier Yeti | 14 | 0 % | 51,672 | 2,790 | 517 s | 86.1 % | 0.00 % |
 | The Winter Wyrm (boss) | 34 | 0 % | 405,183 | 145,866 | 4,052 s | 675.3 % | 0.00 % |
 | *tundra total (if every spawn were here)* | | | | | | | *0.0 %* |
 | **All kills together** | | | | | | | **20.8 %** (bosses 19.5 %; XP 63.3 %) |
@@ -302,22 +302,22 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 13 | 98 % | 3,021 | 1,292 | 10 s | 1.7 % | 0.04 % |
 | The Mire Matriarch (boss) | 30 | 57 % | 695,564 | 156,502 | 2,319 s | 386.4 % | 1.73 % |
 | *swamp total (if every spawn were here)* | | | | | | | *1.7 %* |
-| Moss Snapper | 15 | 68 % | 5,286 | 2,265 | 18 s | 2.9 % | 0.06 % |
-| Reed Nymph | 15 | 39 % | 5,286 | 2,265 | 18 s | 2.9 % | 0.03 % |
-| Pike Lurker | 15 | 20 % | 5,286 | 2,265 | 18 s | 2.9 % | 0.01 % |
-| Tidepool Golem | 15 | 68 % | 5,286 | 2,265 | 18 s | 2.9 % | 0.06 % |
-| Silt Eel | 15 | 37 % | 5,286 | 2,265 | 18 s | 2.9 % | 0.03 % |
-| Lilypad Warden | 15 | 15 % | 5,286 | 2,265 | 18 s | 2.9 % | 0.00 % |
-| The Lake Hydra (boss) | 32 | 48 % | 695,564 | 156,502 | 2,319 s | 386.4 % | 1.49 % |
-| *lake total (if every spawn were here)* | | | | | | | *1.4 %* |
-| Frost Hare | 15 | 7 % | 7,049 | 3,014 | 23 s | 3.9 % | 0.00 % |
-| Icetusk Calf | 15 | 34 % | 7,049 | 3,014 | 23 s | 3.9 % | 0.03 % |
-| Rime Wraith | 15 | 0 % | 7,049 | 3,014 | 23 s | 3.9 % | 0.00 % |
-| Frost Moth | 15 | 20 % | 7,049 | 3,014 | 23 s | 3.9 % | 0.01 % |
-| Glacier Yeti | 15 | 0 % | 7,049 | 3,014 | 23 s | 3.9 % | 0.00 % |
-| The Winter Wyrm (boss) | 35 | 0 % | 695,564 | 156,502 | 2,319 s | 386.4 % | 0.00 % |
-| *tundra total (if every spawn were here)* | | | | | | | *0.9 %* |
-| **All kills together** | | | | | | | **19.4 %** (bosses 18.5 %; XP 68.0 %) |
+| Moss Snapper | 15 | 68 % | 35,246 | 2,265 | 117 s | 19.6 % | 0.41 % |
+| Reed Nymph | 15 | 39 % | 35,246 | 2,265 | 117 s | 19.6 % | 0.23 % |
+| Pike Lurker | 15 | 20 % | 35,246 | 2,265 | 117 s | 19.6 % | 0.06 % |
+| Tidepool Golem | 15 | 68 % | 35,246 | 2,265 | 117 s | 19.6 % | 0.41 % |
+| Silt Eel | 15 | 37 % | 35,246 | 2,265 | 117 s | 19.6 % | 0.21 % |
+| Lilypad Warden | 15 | 15 % | 35,246 | 2,265 | 117 s | 19.6 % | 0.03 % |
+| The Lake Hydra (boss) | 32 | 48 % | 1,159,274 | 156,502 | 3,864 s | 644.0 % | 2.48 % |
+| *lake total (if every spawn were here)* | | | | | | | *9.3 %* |
+| Frost Hare | 15 | 7 % | 70,492 | 3,014 | 235 s | 39.2 % | 0.01 % |
+| Icetusk Calf | 15 | 34 % | 70,492 | 3,014 | 235 s | 39.2 % | 0.34 % |
+| Rime Wraith | 15 | 0 % | 70,492 | 3,014 | 235 s | 39.2 % | 0.00 % |
+| Frost Moth | 15 | 20 % | 70,492 | 3,014 | 235 s | 39.2 % | 0.12 % |
+| Glacier Yeti | 15 | 0 % | 70,492 | 3,014 | 235 s | 39.2 % | 0.00 % |
+| The Winter Wyrm (boss) | 35 | 0 % | 1,252,016 | 156,502 | 4,173 s | 695.6 % | 0.00 % |
+| *tundra total (if every spawn were here)* | | | | | | | *9.2 %* |
+| **All kills together** | | | | | | | **21.9 %** (bosses 19.5 %; XP 68.0 %) |
 
 ## castle 6: hero level 42, obsidian + titan maul, 700 gold/s, 50.00 XP/s
 
@@ -365,22 +365,22 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 14 | 100 % | 3,263 | 1,395 | 4.7 s | 0.8 % | 0.02 % |
 | The Mire Matriarch (boss) | 31 | 99 % | 716,431 | 161,197 | 1,023 s | 170.6 % | 1.35 % |
 | *swamp total (if every spawn were here)* | | | | | | | *0.8 %* |
-| Moss Snapper | 16 | 95 % | 5,709 | 2,446 | 8.2 s | 1.4 % | 0.04 % |
-| Reed Nymph | 16 | 87 % | 5,709 | 2,446 | 8.2 s | 1.4 % | 0.03 % |
-| Pike Lurker | 16 | 68 % | 5,709 | 2,446 | 8.2 s | 1.4 % | 0.03 % |
-| Tidepool Golem | 16 | 95 % | 5,709 | 2,446 | 8.2 s | 1.4 % | 0.04 % |
-| Silt Eel | 16 | 85 % | 5,709 | 2,446 | 8.2 s | 1.4 % | 0.03 % |
-| Lilypad Warden | 16 | 52 % | 5,709 | 2,446 | 8.2 s | 1.4 % | 0.02 % |
-| The Lake Hydra (boss) | 33 | 98 % | 716,431 | 161,197 | 1,023 s | 170.6 % | 1.33 % |
-| *lake total (if every spawn were here)* | | | | | | | *1.1 %* |
-| Frost Hare | 15 | 75 % | 7,049 | 3,014 | 10 s | 1.7 % | 0.04 % |
-| Icetusk Calf | 15 | 96 % | 7,049 | 3,014 | 10 s | 1.7 % | 0.04 % |
-| Rime Wraith | 15 | 1 % | 7,049 | 3,014 | 10 s | 1.7 % | 0.00 % |
-| Frost Moth | 15 | 92 % | 7,049 | 3,014 | 10 s | 1.7 % | 0.04 % |
-| Glacier Yeti | 15 | 1 % | 7,049 | 3,014 | 10 s | 1.7 % | 0.00 % |
-| The Winter Wyrm (boss) | 36 | 94 % | 716,431 | 161,197 | 1,023 s | 170.6 % | 1.27 % |
-| *tundra total (if every spawn were here)* | | | | | | | *1.4 %* |
-| **All kills together** | | | | | | | **12.6 %** (bosses 12.0 %; XP 41.2 %) |
+| Moss Snapper | 16 | 95 % | 38,066 | 2,446 | 54 s | 9.1 % | 0.24 % |
+| Reed Nymph | 16 | 87 % | 38,066 | 2,446 | 54 s | 9.1 % | 0.23 % |
+| Pike Lurker | 16 | 68 % | 38,066 | 2,446 | 54 s | 9.1 % | 0.17 % |
+| Tidepool Golem | 16 | 95 % | 38,066 | 2,446 | 54 s | 9.1 % | 0.24 % |
+| Silt Eel | 16 | 85 % | 38,066 | 2,446 | 54 s | 9.1 % | 0.22 % |
+| Lilypad Warden | 16 | 52 % | 38,066 | 2,446 | 54 s | 9.1 % | 0.14 % |
+| The Lake Hydra (boss) | 33 | 98 % | 1,194,052 | 161,197 | 1,706 s | 284.3 % | 2.22 % |
+| *lake total (if every spawn were here)* | | | | | | | *7.3 %* |
+| Frost Hare | 15 | 75 % | 70,492 | 3,014 | 101 s | 16.8 % | 0.36 % |
+| Icetusk Calf | 15 | 96 % | 70,492 | 3,014 | 101 s | 16.8 % | 0.44 % |
+| Rime Wraith | 15 | 1 % | 70,492 | 3,014 | 101 s | 16.8 % | 0.00 % |
+| Frost Moth | 15 | 92 % | 70,492 | 3,014 | 101 s | 16.8 % | 0.44 % |
+| Glacier Yeti | 15 | 1 % | 70,492 | 3,014 | 101 s | 16.8 % | 0.00 % |
+| The Winter Wyrm (boss) | 36 | 94 % | 1,791,078 | 161,197 | 2,559 s | 426.4 % | 3.17 % |
+| *tundra total (if every spawn were here)* | | | | | | | *13.8 %* |
+| **All kills together** | | | | | | | **21.7 %** (bosses 18.9 %; XP 41.2 %) |
 
 ## castle 7: hero level 58, obsidian + titan maul, 1,300 gold/s, 80.00 XP/s
 
@@ -428,22 +428,22 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 15 | 100 % | 3,524 | 1,507 | 2.7 s | 0.5 % | 0.01 % |
 | The Mire Matriarch (boss) | 31 | 100 % | 716,431 | 161,197 | 551 s | 91.9 % | 0.73 % |
 | *swamp total (if every spawn were here)* | | | | | | | *0.5 %* |
-| Moss Snapper | 17 | 92 % | 6,166 | 2,641 | 4.7 s | 0.8 % | 0.02 % |
-| Reed Nymph | 17 | 81 % | 6,166 | 2,641 | 4.7 s | 0.8 % | 0.02 % |
-| Pike Lurker | 17 | 59 % | 6,166 | 2,641 | 4.7 s | 0.8 % | 0.01 % |
-| Tidepool Golem | 17 | 92 % | 6,166 | 2,641 | 4.7 s | 0.8 % | 0.02 % |
-| Silt Eel | 17 | 71 % | 6,166 | 2,641 | 4.7 s | 0.8 % | 0.02 % |
-| Lilypad Warden | 17 | 41 % | 6,166 | 2,641 | 4.7 s | 0.8 % | 0.01 % |
-| The Lake Hydra (boss) | 33 | 99 % | 716,431 | 161,197 | 551 s | 91.9 % | 0.72 % |
-| *lake total (if every spawn were here)* | | | | | | | *0.6 %* |
-| Frost Hare | 16 | 68 % | 7,613 | 3,255 | 5.9 s | 1.0 % | 0.02 % |
-| Icetusk Calf | 16 | 95 % | 7,613 | 3,255 | 5.9 s | 1.0 % | 0.03 % |
-| Rime Wraith | 16 | 1 % | 7,613 | 3,255 | 5.9 s | 1.0 % | 0.00 % |
-| Frost Moth | 16 | 82 % | 7,613 | 3,255 | 5.9 s | 1.0 % | 0.02 % |
-| Glacier Yeti | 16 | 0 % | 7,613 | 3,255 | 5.9 s | 1.0 % | 0.00 % |
-| The Winter Wyrm (boss) | 36 | 97 % | 716,431 | 161,197 | 551 s | 91.9 % | 0.71 % |
-| *tundra total (if every spawn were here)* | | | | | | | *0.7 %* |
-| **All kills together** | | | | | | | **7.1 %** (bosses 6.8 %; XP 26.9 %) |
+| Moss Snapper | 17 | 92 % | 41,111 | 2,641 | 32 s | 5.3 % | 0.14 % |
+| Reed Nymph | 17 | 81 % | 41,111 | 2,641 | 32 s | 5.3 % | 0.12 % |
+| Pike Lurker | 17 | 59 % | 41,111 | 2,641 | 32 s | 5.3 % | 0.09 % |
+| Tidepool Golem | 17 | 92 % | 41,111 | 2,641 | 32 s | 5.3 % | 0.14 % |
+| Silt Eel | 17 | 71 % | 41,111 | 2,641 | 32 s | 5.3 % | 0.11 % |
+| Lilypad Warden | 17 | 41 % | 41,111 | 2,641 | 32 s | 5.3 % | 0.06 % |
+| The Lake Hydra (boss) | 33 | 99 % | 1,194,052 | 161,197 | 919 s | 153.1 % | 1.21 % |
+| *lake total (if every spawn were here)* | | | | | | | *3.8 %* |
+| Frost Hare | 16 | 68 % | 76,132 | 3,255 | 59 s | 9.8 % | 0.19 % |
+| Icetusk Calf | 16 | 95 % | 76,132 | 3,255 | 59 s | 9.8 % | 0.26 % |
+| Rime Wraith | 16 | 1 % | 76,132 | 3,255 | 59 s | 9.8 % | 0.00 % |
+| Frost Moth | 16 | 82 % | 76,132 | 3,255 | 59 s | 9.8 % | 0.23 % |
+| Glacier Yeti | 16 | 0 % | 76,132 | 3,255 | 59 s | 9.8 % | 0.00 % |
+| The Winter Wyrm (boss) | 36 | 97 % | 1,791,078 | 161,197 | 1,378 s | 229.6 % | 1.77 % |
+| *tundra total (if every spawn were here)* | | | | | | | *7.5 %* |
+| **All kills together** | | | | | | | **15.3 %** (bosses 13.9 %; XP 26.9 %) |
 
 ## castle 8: hero level 70, obsidian + titan maul, 2,200 gold/s, 120.00 XP/s
 
@@ -491,22 +491,22 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 16 | 99 % | 3,806 | 1,627 | 1.7 s | 0.3 % | 0.01 % |
 | The Mire Matriarch (boss) | 32 | 100 % | 737,924 | 166,033 | 335 s | 55.9 % | 0.44 % |
 | *swamp total (if every spawn were here)* | | | | | | | *0.3 %* |
-| Moss Snapper | 18 | 83 % | 6,660 | 2,853 | 3.0 s | 0.5 % | 0.01 % |
-| Reed Nymph | 18 | 59 % | 6,660 | 2,853 | 3.0 s | 0.5 % | 0.01 % |
-| Pike Lurker | 18 | 29 % | 6,660 | 2,853 | 3.0 s | 0.5 % | 0.00 % |
-| Tidepool Golem | 18 | 83 % | 6,660 | 2,853 | 3.0 s | 0.5 % | 0.01 % |
-| Silt Eel | 18 | 46 % | 6,660 | 2,853 | 3.0 s | 0.5 % | 0.01 % |
-| Lilypad Warden | 18 | 18 % | 6,660 | 2,853 | 3.0 s | 0.5 % | 0.00 % |
-| The Lake Hydra (boss) | 34 | 100 % | 737,924 | 166,033 | 335 s | 55.9 % | 0.44 % |
-| *lake total (if every spawn were here)* | | | | | | | *0.3 %* |
-| Frost Hare | 16 | 81 % | 7,613 | 3,255 | 3.5 s | 0.6 % | 0.01 % |
-| Icetusk Calf | 16 | 98 % | 7,613 | 3,255 | 3.5 s | 0.6 % | 0.01 % |
-| Rime Wraith | 16 | 1 % | 7,613 | 3,255 | 3.5 s | 0.6 % | 0.00 % |
-| Frost Moth | 16 | 90 % | 7,613 | 3,255 | 3.5 s | 0.6 % | 0.02 % |
-| Glacier Yeti | 16 | 1 % | 7,613 | 3,255 | 3.5 s | 0.6 % | 0.00 % |
-| The Winter Wyrm (boss) | 37 | 98 % | 737,924 | 166,033 | 335 s | 55.9 % | 0.43 % |
-| *tundra total (if every spawn were here)* | | | | | | | *0.5 %* |
-| **All kills together** | | | | | | | **4.4 %** (bosses 4.2 %; XP 19.0 %) |
+| Moss Snapper | 18 | 83 % | 44,400 | 2,853 | 20 s | 3.4 % | 0.08 % |
+| Reed Nymph | 18 | 59 % | 44,400 | 2,853 | 20 s | 3.4 % | 0.06 % |
+| Pike Lurker | 18 | 29 % | 44,400 | 2,853 | 20 s | 3.4 % | 0.02 % |
+| Tidepool Golem | 18 | 83 % | 44,400 | 2,853 | 20 s | 3.4 % | 0.08 % |
+| Silt Eel | 18 | 46 % | 44,400 | 2,853 | 20 s | 3.4 % | 0.05 % |
+| Lilypad Warden | 18 | 18 % | 44,400 | 2,853 | 20 s | 3.4 % | 0.01 % |
+| The Lake Hydra (boss) | 34 | 100 % | 1,229,873 | 166,033 | 559 s | 93.2 % | 0.74 % |
+| *lake total (if every spawn were here)* | | | | | | | *2.0 %* |
+| Frost Hare | 16 | 81 % | 76,132 | 3,255 | 35 s | 5.8 % | 0.14 % |
+| Icetusk Calf | 16 | 98 % | 76,132 | 3,255 | 35 s | 5.8 % | 0.14 % |
+| Rime Wraith | 16 | 1 % | 76,132 | 3,255 | 35 s | 5.8 % | 0.00 % |
+| Frost Moth | 16 | 90 % | 76,132 | 3,255 | 35 s | 5.8 % | 0.15 % |
+| Glacier Yeti | 16 | 1 % | 76,132 | 3,255 | 35 s | 5.8 % | 0.00 % |
+| The Winter Wyrm (boss) | 37 | 98 % | 1,844,810 | 166,033 | 839 s | 139.8 % | 1.09 % |
+| *tundra total (if every spawn were here)* | | | | | | | *4.8 %* |
+| **All kills together** | | | | | | | **10.3 %** (bosses 9.4 %; XP 19.0 %) |
 
 ## castle 9: hero level 84, obsidian + titan maul, 3,300 gold/s, 200.00 XP/s
 
@@ -554,22 +554,22 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | Sludge Cyclops | 17 | 98 % | 4,111 | 1,758 | 1.2 s | 0.2 % | 0.00 % |
 | The Mire Matriarch (boss) | 33 | 100 % | 760,062 | 171,014 | 230 s | 38.4 % | 0.30 % |
 | *swamp total (if every spawn were here)* | | | | | | | *0.2 %* |
-| Moss Snapper | 18 | 91 % | 6,660 | 2,853 | 2.0 s | 0.3 % | 0.01 % |
-| Reed Nymph | 18 | 75 % | 6,660 | 2,853 | 2.0 s | 0.3 % | 0.01 % |
-| Pike Lurker | 18 | 47 % | 6,660 | 2,853 | 2.0 s | 0.3 % | 0.00 % |
-| Tidepool Golem | 18 | 91 % | 6,660 | 2,853 | 2.0 s | 0.3 % | 0.01 % |
-| Silt Eel | 18 | 69 % | 6,660 | 2,853 | 2.0 s | 0.3 % | 0.01 % |
-| Lilypad Warden | 18 | 32 % | 6,660 | 2,853 | 2.0 s | 0.3 % | 0.00 % |
-| The Lake Hydra (boss) | 35 | 100 % | 760,062 | 171,014 | 230 s | 38.4 % | 0.30 % |
-| *lake total (if every spawn were here)* | | | | | | | *0.2 %* |
-| Frost Hare | 17 | 57 % | 8,222 | 3,515 | 2.5 s | 0.4 % | 0.01 % |
-| Icetusk Calf | 17 | 93 % | 8,222 | 3,515 | 2.5 s | 0.4 % | 0.01 % |
-| Rime Wraith | 17 | 0 % | 8,222 | 3,515 | 2.5 s | 0.4 % | 0.00 % |
-| Frost Moth | 17 | 83 % | 8,222 | 3,515 | 2.5 s | 0.4 % | 0.01 % |
-| Glacier Yeti | 17 | 0 % | 8,222 | 3,515 | 2.5 s | 0.4 % | 0.00 % |
-| The Winter Wyrm (boss) | 38 | 99 % | 760,062 | 171,014 | 230 s | 38.4 % | 0.30 % |
-| *tundra total (if every spawn were here)* | | | | | | | *0.3 %* |
-| **All kills together** | | | | | | | **3.2 %** (bosses 3.0 %; XP 12.2 %) |
+| Moss Snapper | 18 | 91 % | 44,400 | 2,853 | 13 s | 2.2 % | 0.06 % |
+| Reed Nymph | 18 | 75 % | 44,400 | 2,853 | 13 s | 2.2 % | 0.05 % |
+| Pike Lurker | 18 | 47 % | 44,400 | 2,853 | 13 s | 2.2 % | 0.03 % |
+| Tidepool Golem | 18 | 91 % | 44,400 | 2,853 | 13 s | 2.2 % | 0.06 % |
+| Silt Eel | 18 | 69 % | 44,400 | 2,853 | 13 s | 2.2 % | 0.04 % |
+| Lilypad Warden | 18 | 32 % | 44,400 | 2,853 | 13 s | 2.2 % | 0.02 % |
+| The Lake Hydra (boss) | 35 | 100 % | 1,266,770 | 171,014 | 384 s | 64.0 % | 0.51 % |
+| *lake total (if every spawn were here)* | | | | | | | *1.5 %* |
+| Frost Hare | 17 | 57 % | 82,222 | 3,515 | 25 s | 4.2 % | 0.07 % |
+| Icetusk Calf | 17 | 93 % | 82,222 | 3,515 | 25 s | 4.2 % | 0.11 % |
+| Rime Wraith | 17 | 0 % | 82,222 | 3,515 | 25 s | 4.2 % | 0.00 % |
+| Frost Moth | 17 | 83 % | 82,222 | 3,515 | 25 s | 4.2 % | 0.10 % |
+| Glacier Yeti | 17 | 0 % | 82,222 | 3,515 | 25 s | 4.2 % | 0.00 % |
+| The Winter Wyrm (boss) | 38 | 99 % | 1,900,155 | 171,014 | 576 s | 96.0 % | 0.75 % |
+| *tundra total (if every spawn were here)* | | | | | | | *3.0 %* |
+| **All kills together** | | | | | | | **7.9 %** (bosses 7.3 %; XP 12.2 %) |
 
 ## Summary
 
@@ -579,11 +579,11 @@ What the monsters pay against the income of a run (docs/plan/20-monster-families
 | castle 2 | 12 | 8.1 % | 2.7 % | 5.4 % | 17.4 % | Thistle Boar (level 3) | 4.8 % |
 | castle 3 | 40 | 16.4 % | 13.1 % | 3.3 % | 48.6 % | Thistle Boar (level 4) | 1.6 % |
 | castle 4 | 100 | 20.8 % | 19.5 % | 1.3 % | 63.3 % | Thistle Boar (level 5) | 0.7 % |
-| castle 5 | 300 | 19.4 % | 18.5 % | 0.9 % | 68.0 % | Thistle Boar (level 6) | 0.2 % |
-| castle 6 | 700 | 12.6 % | 12.0 % | 0.6 % | 41.2 % | Thistle Boar (level 7) | 0.1 % |
-| castle 7 | 1,300 | 7.1 % | 6.8 % | 0.3 % | 26.9 % | Thistle Boar (level 8) | 0.1 % |
-| castle 8 | 2,200 | 4.4 % | 4.2 % | 0.2 % | 19.0 % | Thistle Boar (level 9) | 0.0 % |
-| castle 9 | 3,300 | 3.2 % | 3.0 % | 0.1 % | 12.2 % | Thistle Boar (level 9) | 0.0 % |
+| castle 5 | 300 | 21.9 % | 19.5 % | 2.4 % | 68.0 % | Thistle Boar (level 6) | 0.2 % |
+| castle 6 | 700 | 21.7 % | 18.9 % | 2.7 % | 41.2 % | Thistle Boar (level 7) | 0.1 % |
+| castle 7 | 1,300 | 15.3 % | 13.9 % | 1.5 % | 26.9 % | Thistle Boar (level 8) | 0.1 % |
+| castle 8 | 2,200 | 10.3 % | 9.4 % | 0.8 % | 19.0 % | Thistle Boar (level 9) | 0.0 % |
+| castle 9 | 3,300 | 7.9 % | 7.3 % | 0.6 % | 12.2 % | Thistle Boar (level 9) | 0.0 % |
 
 ## Caps
 
@@ -610,12 +610,12 @@ Gold and XP caps at the monster's reference level and the multiplier per level (
 | Scrap Golem | 8 - 27 (grown) | 135 | 1,200 | 171 | 1.08 | 8,876 |
 | Sludge Cyclops | 8 - 27 (grown) | 135 | 1,200 | 171 | 1.08 | 8,876 |
 | The Mire Matriarch | 25 - 43 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,021,460 |
-| Frost Hare | 12 - 27 (grown) | 190 | 2,400 | 342 | 1.08 | 17,751 |
-| Icetusk Calf | 12 - 27 (grown) | 190 | 2,400 | 342 | 1.08 | 17,751 |
-| Rime Wraith | 12 - 27 (grown) | 190 | 2,400 | 342 | 1.08 | 17,751 |
-| Frost Moth | 12 - 27 (grown) | 190 | 2,400 | 342 | 1.08 | 17,751 |
-| Glacier Yeti | 12 - 27 (grown) | 190 | 2,400 | 342 | 1.08 | 17,751 |
-| The Winter Wyrm | 30 - 48 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,021,460 |
+| Frost Hare | 12 - 27 (grown) | 190 | 24,000 | 342 | 1.08 | 177,512 |
+| Icetusk Calf | 12 - 27 (grown) | 190 | 24,000 | 342 | 1.08 | 177,512 |
+| Rime Wraith | 12 - 27 (grown) | 190 | 24,000 | 342 | 1.08 | 177,512 |
+| Frost Moth | 12 - 27 (grown) | 190 | 24,000 | 342 | 1.08 | 177,512 |
+| Glacier Yeti | 12 - 27 (grown) | 190 | 24,000 | 342 | 1.08 | 177,512 |
+| The Winter Wyrm | 30 - 48 (grown) | 3600 | 1,500,000 | 45,000 | 1.03 | 2,553,650 |
 | Granite Ram | 6 - 25 (grown) | 120 | 800 | 114 | 1.08 | 5,073 |
 | Cave Goblin Miner | 6 - 25 (grown) | 120 | 800 | 114 | 1.08 | 5,073 |
 | Boulder Beetle | 6 - 25 (grown) | 120 | 800 | 114 | 1.08 | 5,073 |
@@ -634,42 +634,42 @@ Gold and XP caps at the monster's reference level and the multiplier per level (
 | Tideglass Jelly | 2 - 21 (grown) | 100 | 450 | 64 | 1.08 | 2,097 |
 | Barnacle Brute | 2 - 21 (grown) | 100 | 450 | 64 | 1.08 | 2,097 |
 | The Reef Leviathan | 17 - 35 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,021,460 |
-| Moss Snapper | 10 - 29 (grown) | 160 | 1,800 | 257 | 1.08 | 15,529 |
-| Reed Nymph | 10 - 29 (grown) | 160 | 1,800 | 257 | 1.08 | 15,529 |
-| Pike Lurker | 10 - 29 (grown) | 160 | 1,800 | 257 | 1.08 | 15,529 |
-| Tidepool Golem | 10 - 29 (grown) | 160 | 1,800 | 257 | 1.08 | 15,529 |
-| Silt Eel | 10 - 29 (grown) | 160 | 1,800 | 257 | 1.08 | 15,529 |
-| Lilypad Warden | 10 - 29 (grown) | 160 | 1,800 | 257 | 1.08 | 15,529 |
-| The Lake Hydra | 27 - 45 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,021,460 |
-| Skull Vine | 16 - 33 (grown) | 210 | 3,000 | 430 | 1.08 | 35,211 |
-| Eye Horror | 16 - 33 (grown) | 210 | 3,000 | 430 | 1.08 | 35,211 |
-| Zombie Triceratops | 16 - 33 (grown) | 210 | 3,000 | 430 | 1.08 | 35,211 |
-| Vinewhip Panther | 16 - 33 (grown) | 210 | 3,000 | 430 | 1.08 | 35,211 |
-| Mossback Idol | 16 - 33 (grown) | 210 | 3,000 | 430 | 1.08 | 35,211 |
-| The Hardwood Colossus | 38 - 56 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,219,676 |
-| The Brainstorm | 38 - 56 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,219,676 |
-| Barn Gargoyle | 20 - 37 (grown) | 250 | 4,000 | 560 | 1.08 | 63,873 |
-| Bucket Knight | 20 - 37 (grown) | 250 | 4,000 | 560 | 1.08 | 63,873 |
-| Hedge Bandit | 20 - 37 (grown) | 250 | 4,000 | 560 | 1.08 | 63,873 |
-| Crow Marshal | 20 - 37 (grown) | 250 | 4,000 | 560 | 1.08 | 63,873 |
-| Millstone Golem | 20 - 37 (grown) | 250 | 4,000 | 560 | 1.08 | 63,873 |
-| The Harvest Matron | 46 - 64 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,332,773 |
-| Greenscale Warden | 24 - 41 (grown) | 290 | 5,200 | 720 | 1.08 | 112,968 |
-| Blossom Ronin | 24 - 41 (grown) | 290 | 5,200 | 720 | 1.08 | 112,968 |
-| Gray Gleaner | 24 - 41 (grown) | 290 | 5,200 | 720 | 1.08 | 112,968 |
-| Mushroom Wizard | 24 - 41 (grown) | 290 | 5,200 | 720 | 1.08 | 112,968 |
-| Rootbound Gardener | 24 - 41 (grown) | 290 | 5,200 | 720 | 1.08 | 112,968 |
-| The Blossom Reaper | 54 - 72 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,456,357 |
-| Gasket Goblin | 28 - 45 (grown) | 330 | 6,600 | 900 | 1.08 | 195,069 |
-| Blighted Husk | 28 - 45 (grown) | 330 | 6,600 | 900 | 1.08 | 195,069 |
-| Mothwing Hexer | 28 - 45 (grown) | 330 | 6,600 | 900 | 1.08 | 195,069 |
-| Gloom Cerberus | 28 - 45 (grown) | 330 | 6,600 | 900 | 1.08 | 195,069 |
-| Sporeback Ogre | 28 - 45 (grown) | 330 | 6,600 | 900 | 1.08 | 195,069 |
-| Spore Hound | 28 - 45 (grown) | 330 | 6,600 | 900 | 1.08 | 195,069 |
-| The Eyed Maw | 60 - 78 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,500,048 |
-| Bone Cleaver | 32 - 49 (grown) | 380 | 8,400 | 1,150 | 1.08 | 337,769 |
-| Frostguard Knight | 32 - 49 (grown) | 380 | 8,400 | 1,150 | 1.08 | 337,769 |
-| Gilded Champion | 32 - 49 (grown) | 380 | 8,400 | 1,150 | 1.08 | 337,769 |
-| Banner Wraith | 32 - 49 (grown) | 380 | 8,400 | 1,150 | 1.08 | 337,769 |
-| Frost-Flame Knight | 32 - 49 (grown) | 380 | 8,400 | 1,150 | 1.08 | 337,769 |
-| The Cinder Warlord | 68 - 86 (grown) | 3600 | 600,000 | 45,000 | 1.03 | 1,639,143 |
+| Moss Snapper | 10 - 29 (grown) | 160 | 12,000 | 257 | 1.08 | 103,525 |
+| Reed Nymph | 10 - 29 (grown) | 160 | 12,000 | 257 | 1.08 | 103,525 |
+| Pike Lurker | 10 - 29 (grown) | 160 | 12,000 | 257 | 1.08 | 103,525 |
+| Tidepool Golem | 10 - 29 (grown) | 160 | 12,000 | 257 | 1.08 | 103,525 |
+| Silt Eel | 10 - 29 (grown) | 160 | 12,000 | 257 | 1.08 | 103,525 |
+| Lilypad Warden | 10 - 29 (grown) | 160 | 12,000 | 257 | 1.08 | 103,525 |
+| The Lake Hydra | 27 - 45 (grown) | 3600 | 1,000,000 | 45,000 | 1.03 | 1,702,433 |
+| Skull Vine | 16 - 33 (grown) | 210 | 36,000 | 430 | 1.08 | 422,535 |
+| Eye Horror | 16 - 33 (grown) | 210 | 36,000 | 430 | 1.08 | 422,535 |
+| Zombie Triceratops | 16 - 33 (grown) | 210 | 36,000 | 430 | 1.08 | 422,535 |
+| Vinewhip Panther | 16 - 33 (grown) | 210 | 36,000 | 430 | 1.08 | 422,535 |
+| Mossback Idol | 16 - 33 (grown) | 210 | 36,000 | 430 | 1.08 | 422,535 |
+| The Hardwood Colossus | 38 - 56 (grown) | 3600 | 4,000,000 | 45,000 | 1.03 | 8,131,176 |
+| The Brainstorm | 38 - 56 (grown) | 3600 | 4,000,000 | 45,000 | 1.03 | 8,131,176 |
+| Barn Gargoyle | 20 - 37 (grown) | 250 | 50,000 | 560 | 1.08 | 798,409 |
+| Bucket Knight | 20 - 37 (grown) | 250 | 50,000 | 560 | 1.08 | 798,409 |
+| Hedge Bandit | 20 - 37 (grown) | 250 | 50,000 | 560 | 1.08 | 798,409 |
+| Crow Marshal | 20 - 37 (grown) | 250 | 50,000 | 560 | 1.08 | 798,409 |
+| Millstone Golem | 20 - 37 (grown) | 250 | 50,000 | 560 | 1.08 | 798,409 |
+| The Harvest Matron | 46 - 64 (grown) | 3600 | 5,000,000 | 45,000 | 1.03 | 11,106,445 |
+| Greenscale Warden | 24 - 41 (grown) | 290 | 65,000 | 720 | 1.08 | 1,412,094 |
+| Blossom Ronin | 24 - 41 (grown) | 290 | 65,000 | 720 | 1.08 | 1,412,094 |
+| Gray Gleaner | 24 - 41 (grown) | 290 | 65,000 | 720 | 1.08 | 1,412,094 |
+| Mushroom Wizard | 24 - 41 (grown) | 290 | 65,000 | 720 | 1.08 | 1,412,094 |
+| Rootbound Gardener | 24 - 41 (grown) | 290 | 65,000 | 720 | 1.08 | 1,412,094 |
+| The Blossom Reaper | 54 - 72 (grown) | 3600 | 6,500,000 | 45,000 | 1.03 | 15,777,206 |
+| Gasket Goblin | 28 - 45 (grown) | 330 | 80,000 | 900 | 1.08 | 2,364,478 |
+| Blighted Husk | 28 - 45 (grown) | 330 | 80,000 | 900 | 1.08 | 2,364,478 |
+| Mothwing Hexer | 28 - 45 (grown) | 330 | 80,000 | 900 | 1.08 | 2,364,478 |
+| Gloom Cerberus | 28 - 45 (grown) | 330 | 80,000 | 900 | 1.08 | 2,364,478 |
+| Sporeback Ogre | 28 - 45 (grown) | 330 | 80,000 | 900 | 1.08 | 2,364,478 |
+| Spore Hound | 28 - 45 (grown) | 330 | 80,000 | 900 | 1.08 | 2,364,478 |
+| The Eyed Maw | 60 - 78 (grown) | 3600 | 8,000,000 | 45,000 | 1.03 | 20,000,643 |
+| Bone Cleaver | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
+| Frostguard Knight | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
+| Gilded Champion | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
+| Banner Wraith | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
+| Frost-Flame Knight | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
+| The Cinder Warlord | 68 - 86 (grown) | 3600 | 10,000,000 | 45,000 | 1.03 | 27,319,053 |

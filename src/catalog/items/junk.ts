@@ -1,4 +1,5 @@
 import type { ItemDef } from '@/types/game';
+import { SKILL_MATERIALS, SKILL_SCHOOL_LABEL } from '@/catalog/skillMaterials';
 
 // Junk materials (IDL-312): trade goods with no use but the merchant. They stack without a practical limit (`JUNK_STACK`: one bag slot holds up to a trillion of one kind, so a junk material is one slot however much you carry), drop from monsters (config in `lib/loot/junkDrops.ts`) and are what the Bag's Sell junk button sells (`lib/loot/junk.ts`). The cheap ones are plentiful,
 // the pricey ones are rare finds and the boss guarantees. Prices are placeholders for the balance pass.
@@ -24,6 +25,28 @@ const junk = (id: string, name: string, sellValue: number, description: string, 
 	junk: true,
 	description,
 });
+
+const SKILL_PRICE = { 1: 120, 2: 400, 3: 1500, 4: 5000 } as const;
+const SKILL_RARITY = { 1: 'common', 2: 'uncommon', 3: 'rare', 4: 'epic' } as const;
+const SKILL_FLAVOUR = {
+	fire: 'It is warm in the hand and never goes out.',
+	poison: 'It beads with something you do not want on your skin.',
+	arcane: 'It hums at a pitch only the lamp seems to hear.',
+	body: 'It beats faintly, like something that is not finished.',
+} as const;
+
+/** The skill materials (IDL-359): fragments and cores of the four schools. Ingredients of the crafting bag, so they cannot be sold; the price is only a floor for the loot tables. */
+const SKILL_JUNK: ItemDef[] = SKILL_MATERIALS.map(({ school, tier, name, label }) =>
+	junk(
+		name,
+		label,
+		SKILL_PRICE[tier],
+		tier === 1
+			? `A splinter of ${SKILL_SCHOOL_LABEL[school]} power shaken loose from a boss. ${SKILL_FLAVOUR[school]}`
+			: `Three pieces of the tier below, pressed into one. ${SKILL_FLAVOUR[school]}`,
+		SKILL_RARITY[tier],
+	),
+);
 
 export const JUNK_ITEMS: ItemDef[] = [
 	junk('rubble', 'Chipped Rubble', 3, 'Rocks that used to be a wall. Or a hill. Nobody checked.'),
@@ -94,4 +117,5 @@ export const JUNK_ITEMS: ItemDef[] = [
 	junk('ichor', 'Ichor', 5000, 'Black-violet blood of the Blight that still moves a little. Enchanters say it remembers what an item could have been.', 'epic'),
 	junk('war_medals', 'War Medal', 6000, 'Struck for the last battle and never handed out. Whoever holds fifty of them is owed a legend.', 'epic'),
 	junk('sapphire', 'Rough Sapphire', 2100, 'Blue crystals on a grey bed. The rarest colour in the rock, and the rock knows it.', 'epic'),
+	...SKILL_JUNK,
 ];

@@ -184,6 +184,9 @@ export const packBody = (state: PersistedGame): SaveBody => {
 		if (state.idolLevels && Object.keys(state.idolLevels).length > 0) body.idolLevels = state.idolLevels;
 	}
 
+	// the biomes the account has met: written only once there is one, so a save without it is unchanged
+	if (state.discovered && state.discovered.length > 0) body.discovered = state.discovered;
+
 	const { land, extra } = packLand(state.tiles);
 	body.land = land;
 	body.extra = extra;

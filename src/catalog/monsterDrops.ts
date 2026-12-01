@@ -40,9 +40,20 @@ export const FAMILY_DROPS: Readonly<Record<MonsterFamily, readonly IngredientDro
 	Plant: [d('sticks', 0.16, [1, 3]), d('dried_herbs', 0.14), d('hollow_log', 0.08, [1, 1])],
 	Fungus: [d('orange_mushrooms', 0.14, [1, 3]), d('glowberry', 0.06, [1, 2], 0.1, 5), d('dried_herbs', 0.05)],
 	Demon: [d('blood', 0.08), d('horn_dark', 0.04, [1, 1], 0.04, 8), d('dark_shard', 0.02, [1, 1], 0.03, 14)],
-	Construct: [d('clay', 0.12, [1, 3]), d('scrap', 0.12, [1, 3]), d('copper_ore', 0.06, [1, 2], 0.1, 3), d('geode', 0.02, [1, 1], 0.03, 8)],
+	Construct: [
+		d('clay', 0.12, [1, 3]),
+		d('scrap', 0.12, [1, 3]),
+		d('copper_ore', 0.06, [1, 2], 0.1, 3),
+		d('geode', 0.02, [1, 1], 0.03, 8),
+		d('gold_ore', 0.015, [1, 1], 0.03, 12),
+	],
 	Humanoid: [d('coins', 0.12, [1, 3]), d('jug', 0.08, [1, 1]), d('bacon', 0.06)],
-	Elemental: [d('ember_coal', 0.1, [1, 2]), d('obsidian', 0.03, [1, 1], 0.03, 8), d('fire_drop', 0.015, [1, 1], 0.02, 10)],
+	Elemental: [
+		d('ember_coal', 0.1, [1, 2]),
+		d('obsidian', 0.03, [1, 1], 0.03, 8),
+		d('fire_drop', 0.015, [1, 1], 0.02, 10),
+		d('amethyst', 0.02, [1, 1], 0.02, 8),
+	],
 	Dragon: [d('claw', 0.08, [1, 2]), d('ember_coal', 0.06, [1, 2]), d('fire_drop', 0.02, [1, 1], 0.02, 10)],
 };
 
@@ -125,16 +136,22 @@ export const MONSTER_DROPS: Readonly<Record<string, readonly IngredientDrop[]>> 
 export const BOSS_DROPS: Readonly<Record<string, readonly IngredientDrop[]>> = {
 	bossGreatAuroch: [d('horn', 1, [2, 3], 0.1), d('bacon', 1, [3, 5], 0.2)],
 	bossElderStag: [d('horn', 1, [2, 3], 0.1), d('glowberry', 1, [2, 4], 0.15)],
-	bossIronhorn: [d('copper_ore', 1, [4, 6], 0.2), d('ember_coal', 1, [3, 5], 0.15), d('geode', 1, [1, 2], 0.05)],
+	bossIronhorn: [d('copper_ore', 1, [4, 6], 0.2), d('ember_coal', 1, [3, 5], 0.15), d('geode', 1, [1, 2], 0.05), d('gold_ore', 1, [2, 3], 0.1)],
 	bossMireMatriarch: [d('blood', 1, [3, 5], 0.15), d('dark_potion', 1, [1, 2], 0.05)],
 	bossWinterWyrm: [d('horn_dark', 1, [1, 2], 0.08), d('moon', 1, [1, 1], 0.05)],
 	bossReefLeviathan: [d('geode', 1, [1, 2], 0.05), d('sand', 1, [6, 10], 0.3)],
 	bossLakeHydra: [d('horn', 1, [2, 4], 0.1), d('dark_potion', 1, [1, 2], 0.05)],
 	bossBrainstorm: [d('orange_mushrooms', 1, [5, 8], 0.3), d('emerald_star', 1, [1, 1], 0.04)],
-	bossHarvestMatron: [d('wheat_sheaf', 1, [5, 8], 0.3), d('feather', 1, [4, 6], 0.2)],
+	bossHarvestMatron: [d('wheat_sheaf', 1, [5, 8], 0.3), d('feather', 1, [4, 6], 0.2), d('gold_ore', 1, [2, 3], 0.1)],
 	bossBlossomReaper: [d('grapes', 1, [4, 6], 0.2), d('moon', 1, [1, 2], 0.05)],
-	bossEyedMaw: [d('dark_shard', 1, [1, 2], 0.06), d('orange_mushrooms', 1, [4, 6], 0.2)],
-	bossCinderWarlord: [d('fire_drop', 1, [1, 2], 0.05), d('heart_gem', 1, [1, 1], 0.015), d('coins', 1, [6, 10], 0.3), d('hourglass_sand', 1, [1, 2], 0.03)],
+	bossEyedMaw: [d('dark_shard', 1, [1, 2], 0.06), d('orange_mushrooms', 1, [4, 6], 0.2), d('amethyst', 1, [1, 2], 0.04)],
+	bossCinderWarlord: [
+		d('fire_drop', 1, [1, 2], 0.05),
+		d('heart_gem', 1, [1, 1], 0.015),
+		d('coins', 1, [6, 10], 0.3),
+		d('hourglass_sand', 1, [1, 2], 0.03),
+		d('gold_ore', 1, [3, 4], 0.15),
+	],
 };
 
 /** The ingredient table of a monster: its family's, its own, and for a boss the guaranteed ones (an ingredient listed twice keeps the most specific row). Empty for a type the catalog does not know. */

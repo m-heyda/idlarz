@@ -25,7 +25,7 @@ import { LOOT_DATA, type LootData } from '../src/lib/loot/data';
 import { validateLootData } from '../src/lib/loot/validate';
 import { mulberry32 } from '../src/lib/rng';
 import { LUCK } from '../src/config/spawns';
-import { BOSS_SET_CHANCE, BOSS_SET_PITY, BOSS_UNIQUE_CHANCE, BOSS_UNIQUE_PITY } from '../src/catalog/lootConfig';
+import { BOSS_SET_CHANCE, BOSS_SET_PITY, BOSS_UNIQUE_CHANCE, BOSS_UNIQUE_PITY, LEGENDARY_FIRST } from '../src/catalog/lootConfig';
 import { chestIntervalSec, gemChance, goldenMonsterChance, rollGemFind } from '../src/lib/luck';
 
 const arg = (name: string, fallback: number) => {
@@ -117,7 +117,7 @@ out();
 out('## Bosses');
 out();
 out(
-	`Each biome's boss drops from a source of its own (\`boss_<biome>\`, IDL-44): a guaranteed general roll, its potions, its unique (a named legendary weapon: ${(BOSS_UNIQUE_CHANCE * 100).toFixed(0)} % per kill, +${(BOSS_UNIQUE_PITY.perMiss * 100).toFixed(0)} % per miss up to +${(BOSS_UNIQUE_PITY.maxBonus * 100).toFixed(0)} %, a drop resets the counter) and, once one is wired, a piece of the set it owns. The kills below are bosses killed in a row, counted until the drop (${KILLS.toLocaleString('en')} runs per row, pity included); hours assume one boss kill per boss timer (\`COMBAT.spawn.bossIntervalSec\`, ${COMBAT.spawn.bossIntervalSec / 3600} h; only one boss stands at a time, so this is the best case of a player who kills every boss).`,
+	`Each biome's boss drops from a source of its own (\`boss_<biome>\`, IDL-44): a guaranteed general roll, its potions, its unique (a named legendary weapon: ${(BOSS_UNIQUE_CHANCE * 100).toFixed(0)} % per kill, +${(BOSS_UNIQUE_PITY.perMiss * 100).toFixed(0)} % per miss up to +${(BOSS_UNIQUE_PITY.maxBonus * 100).toFixed(0)} %, a drop resets the counter; never one the player already holds) and, once one is wired, a piece of the set it owns. The very first legendary of an account is guaranteed (\`LEGENDARY_FIRST\`: the first boss kill by a hero of level ${LEGENDARY_FIRST.minHeroLevel} or more, while the account has been given none), so the rows are every later one. The kills below are bosses killed in a row, counted until the drop (${KILLS.toLocaleString('en')} runs per row, pity included); hours assume one boss kill per boss timer (\`COMBAT.spawn.bossIntervalSec\`, ${COMBAT.spawn.bossIntervalSec / 3600} h; only one boss stands at a time, so this is the best case of a player who kills every boss).`,
 );
 out();
 out('| Boss | Level | Owns | Gear / kill | Kills to the drop: mean | p10 | p50 | p90 | Hours at 1 boss / timer (mean) |');

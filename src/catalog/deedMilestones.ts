@@ -18,7 +18,7 @@ export interface DeedMilestone {
 export const DEED_BONUS_CAP_PCT = 5;
 
 /**
- * The milestones, by claimed deed points (all tiers together are worth about 7,800). Each pays gems once on Claim and switches on a small permanent bonus on kill gold or kill XP; the bonuses add up (+5% gold and +5% XP at the top, exactly at `DEED_BONUS_CAP_PCT`).
+ * The milestones, by claimed deed points (all tiers together are worth about 18,500). Each pays gems once on Claim and switches on a small permanent bonus on kill gold or kill XP; the bonuses add up (+5% gold and +5% XP at the top, exactly at `DEED_BONUS_CAP_PCT`).
  * Points count only after their tier was claimed, so a milestone is reached by claiming, and a milestone is claimed on its own button or by Claim all. The numbers are placeholders for the balance pass.
  *
  * @title Deed milestones
@@ -36,6 +36,12 @@ export const DEED_MILESTONES: readonly DeedMilestone[] = [
 	{ id: 'dm_3000', points: 3000, gems: 500, bonus: { stat: 'xp', pct: 1 } },
 	{ id: 'dm_4500', points: 4500, gems: 600, bonus: { stat: 'gold', pct: 1 } },
 	{ id: 'dm_6000', points: 6000, gems: 800, bonus: { stat: 'xp', pct: 1 } },
+	// IDL-424: above 6,000 the bonus is at its cap, so these pay gems only (no new power). Appended as the total of deed points grows; the last one sits at about 85 % of it.
+	{ id: 'dm_7500', points: 7500, gems: 400 },
+	{ id: 'dm_9000', points: 9000, gems: 450 },
+	{ id: 'dm_11000', points: 11000, gems: 500 },
+	{ id: 'dm_13000', points: 13000, gems: 600 },
+	{ id: 'dm_15500', points: 15500, gems: 750 },
 ];
 
 export const milestoneById = (id: string): DeedMilestone | undefined => DEED_MILESTONES.find((m) => m.id === id);
