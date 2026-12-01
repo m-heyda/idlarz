@@ -13,7 +13,7 @@ import { GRADE_INFO } from '../src/catalog/items/grades';
 import { atItemLevel, fullSet, kit, simulateMany, spentCharacter } from '../src/lib/fightSim';
 import { spawnLevelRange } from '../src/lib/monsters';
 import type { Equipment, MonsterType } from '../src/types/game';
-import { spawnMixLines } from './spawnMix';
+import { spawnBandLines, spawnMixLines } from './spawnMix';
 
 const RUNS = 40;
 // `minLevel`: a grade kit is never worn below its own item level window (its stats are authored at the window start)
@@ -36,6 +36,7 @@ const mixLines = () => [
 	'What a hero in the starter kit (points spent 60 % Strength, 40 % Vitality) meets at castle level 1 on land that owns all four biomes in equal parts: the share of 600 new spawns by the chance the hero has to beat them at the level they appear at. "uniform" is the old pick (every type with a free tile equally likely); "weighted" is the server now (offline/spawnWeights.ts: full weight for a 40-95 % chance, floor 0.1 for hopeless ones, level and growth capped near what the hero beats).',
 	'',
 	...spawnMixLines(heroLevels.length > 0 ? heroLevels : [1, 5, 10]),
+	...spawnBandLines(heroLevels.length > 0 ? heroLevels : [1, 5, 10]),
 ];
 if (heroLevels.length > 0) {
 	const mix = mixLines();

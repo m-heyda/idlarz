@@ -6,7 +6,7 @@ import { MONSTERS } from '@/config/combatConfig';
 import { castleDistance } from '@/lib/distance';
 import { canSpawnOn, rollSpawnLevel, spawnTiles } from '@/lib/monsters';
 import type { PlayerProfile } from '@/lib/offline/fightTypes';
-import { growthCap, pickWeighted, spawnLevelCap, typeWeights } from '@/lib/offline/spawnWeights';
+import { growthCap, pickWeighted, spawnCells, spawnLevelCap, typeWeights } from '@/lib/offline/spawnWeights';
 import {
 	monsterTypeOf,
 	rocksOf,
@@ -137,8 +137,11 @@ export const placeTickets = (
 			.filter((entry) => entry.free.length > 0);
 		if (open.length === 0) return ticket;
 		const informed = !!hero;
-		const weights =
-			informed && open.length > 1
+		// a normal monster of an informed pick follows the band tables: the type is weighted by its free tiles band by band, then a band, then a tile in it (bosses and the uninformed pick keep the plain rules)
+		const cells = informed && ticket.kind === 'normal' ? open.map((entry) => spawnCells(hero, entry.type, entry.free, castleLevel, rebirths)) : null;
+		const weights = cells
+			? cells.map((list) => list.reduce((sum, cell) => sum + cell.weight, 0))
+			: informed && open.length > 1
 				? typeWeights(
 						hero,
 						open.map((entry) => entry.type),
@@ -147,7 +150,20 @@ export const placeTickets = (
 					)
 				: null;
 		const roll = open.length === 1 ? 0 : rollFor('spawntype', ticket.n)();
-		const { type, free } = open[weights ? pickWeighted(weights, roll) : Math.floor(roll * open.length) % open.length];
+		const index = weights ? pickWeighted(weights, roll) : Math.floor(roll * open.length) % open.length;
+		const { type } = open[index];
+		// one band's tiles of the type (the band roll is its own stream, so the tile roll below is the one it always was)
+		const free = cells
+			? (() => {
+					const list = cells[index];
+					return list[
+						pickWeighted(
+							list.map((cell) => cell.weight),
+							list.length === 1 ? 0 : rollFor('spawnband', ticket.n)(),
+						)
+					].spots;
+				})()
+			: open[index].free;
 		const spot = free[Math.floor(rollFor('spawnpos', ticket.n)() * free.length) % free.length];
 		taken.add(`${spot.x},${spot.y}`);
 		const cap = informed ? spawnLevelCap(hero, type, castleLevel, rebirths) : Infinity;
