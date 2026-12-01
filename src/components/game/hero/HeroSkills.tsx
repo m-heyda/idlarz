@@ -15,7 +15,7 @@ const SkillTip: React.FC<{ row: SkillRow }> = ({ row }) => {
 	return (
 		<HintTooltip
 			title={`${row.name}, level ${row.level}`}
-			text={`${skillText(id, row.level)} (${skillCost(id, row.level)})${next ? ` Next level: ${next}` : ''}${row.atWall ? ' Its XP is full: a breakthrough opens the next level (coming soon).' : ''}`}
+			text={`${skillText(id, row.level)} (${skillCost(id, row.level)})${next ? ` Next level: ${next}` : ''} ${row.breakthroughs.map((b, i) => `Breakthrough ${i + 1} (level ${b.level}${b.reached ? ', done' : ''}): ${b.text}`).join(' ')}${row.atWall ? ` Its XP is full: break through with a ${row.breakCoreLabel} to go on.` : ''}`}
 		/>
 	);
 };
@@ -54,12 +54,13 @@ const SlotCard: React.FC<{ index: number; view: SlotView; rows: SkillRow[]; busy
 	);
 };
 
-const SkillLine: React.FC<{ row: SkillRow; slots: SlotView[]; busy: boolean; onPlace: (slot: number) => void; onUnlock: () => void }> = ({
+const SkillLine: React.FC<{ row: SkillRow; slots: SlotView[]; busy: boolean; onPlace: (slot: number) => void; onUnlock: () => void; onBreak: () => void }> = ({
 	row,
 	slots,
 	busy,
 	onPlace,
 	onUnlock,
+	onBreak,
 }) => {
 	const dim = row.status === 'otherClass' || row.status === 'lowLevel';
 	const state =
@@ -85,6 +86,16 @@ const SkillLine: React.FC<{ row: SkillRow; slots: SlotView[]; busy: boolean; onP
 							{row.name} <span className='px-skill-lv'>Lv {row.level}</span>
 						</span>
 						<span className='px-skill-state'>{state}</span>
+						{row.atWall && row.status === 'ready' && (
+							<span className='px-skill-break'>
+								<Button size='sm' tone='gold' disabled={busy || !row.canBreak} onClick={onBreak}>
+									Break through
+								</Button>
+								<span className='px-skill-state'>
+									{row.breakCoresHave > 0 ? `1 ${row.breakCoreLabel} (you have ${row.breakCoresHave})` : `Needs a ${row.breakCoreLabel}`}
+								</span>
+							</span>
+						)}
 					</div>
 				</div>
 			</HoverTip>
@@ -179,6 +190,11 @@ const HeroSkills: React.FC = () => {
 						busy={busy}
 						onPlace={(slot) => guarded(() => setLoadout(placeInSlot(report.slots, row.id, slot)))()}
 						onUnlock={guarded(() => void change({ action: 'unlock', id: row.id }))}
+						onBreak={() =>
+							void change({ action: 'break', id: row.id }).then((done) => {
+								if (done) notify(`${row.name} broke through: ${row.breakthroughs[row.stage]?.text ?? ''}`);
+							})
+						}
 					/>
 				))}
 			</div>

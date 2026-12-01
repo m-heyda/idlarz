@@ -7,6 +7,7 @@ import { encodeSave } from '../../src/lib/saveFormat';
 import { acceptSave, type SaveRepo, type StoredSave, type WorldPart } from '../../src/lib/cloudSave/pipeline';
 import type { ServiceDeps } from '../../src/lib/offline/service';
 import { skillsStep, syncTickets, type Online } from '../../src/lib/offline/online';
+import { SKILL_LEVEL_XP } from '../../src/catalog/skillRoster';
 import { parseSkillsBody, type SkillsReport } from '../../src/lib/offline/skillsTypes';
 
 // IDL-420: the Skills tab's requests over the wire. The server judges the loadout and the unlock; the skillbook rides on every online answer.
@@ -155,4 +156,45 @@ test('an Auto-only request switches slots and nothing else (it never looks at a 
 	assert.deepEqual(parseSkillsBody({ action: 'auto', auto: [true, false] }), { action: 'auto', auto: [true, false] });
 	assert.equal(parseSkillsBody({ action: 'auto', auto: ['on'] }), null);
 	assert.equal(parseSkillsBody({ action: 'auto' }), null);
+});
+
+const setBook = (m: ReturnType<typeof memory>, patch: { xp?: Record<string, number>; stage?: Record<string, number> }) => {
+	const ledger = m.ledgers.get('u1')!;
+	const book = ledger.stats.skillbook;
+	m.ledgers.set('u1', {
+		...ledger,
+		stats: { ...ledger.stats, skillbook: { ...book, xp: { ...book.xp, ...patch.xp }, stage: { ...book.stage, ...patch.stage } } },
+	});
+};
+
+test('a breakthrough needs the XP bar full at the wall and one core of the next tier, spends it once, and the second one needs a tier 4 core', async () => {
+	const m = await strong();
+	ok(await syncTickets(m.deps, 'u1', T0 + 1000));
+	const notReady = ok(await skillsStep(m.deps, 'u1', 'skills-key-0031', { action: 'break', id: 'heal' }, T0 + 2000));
+	assert.equal(notReady.reason, 'not_ready', 'a fresh skill is nowhere near its wall');
+	setBook(m, { xp: { heal: SKILL_LEVEL_XP[4] - 1 } });
+	const noCore = ok(await skillsStep(m.deps, 'u1', 'skills-key-0032', { action: 'break', id: 'heal' }, T0 + 3000));
+	assert.equal(noCore.reason, 'no_core');
+	give(m, { ing_skill_body_2: 3, ing_skill_body_4: 1 });
+	const wrongTier = ok(await skillsStep(m.deps, 'u1', 'skills-key-0033', { action: 'break', id: 'heal' }, T0 + 4000));
+	assert.equal(wrongTier.reason, 'no_core', 'a tier 2 or tier 4 core does not stand in for the tier 3');
+	give(m, { ing_skill_body_3: 1 });
+	const first = ok(await skillsStep(m.deps, 'u1', 'skills-key-0034', { action: 'break', id: 'heal' }, T0 + 5000));
+	assert.equal(first.ok, true);
+	assert.equal(first.skills?.stage.heal, 1);
+	assert.equal(first.skills?.cores.ing_skill_body_3, undefined, 'the tier 3 core is spent');
+	assert.equal(first.skills?.cores.ing_skill_body_4, 1);
+	const replay = ok(await skillsStep(m.deps, 'u1', 'skills-key-0034', { action: 'break', id: 'heal' }, T0 + 5001));
+	assert.deepEqual(replay, first);
+	assert.equal(m.ledgers.get('u1')!.stats.skillbook.stage.heal, 1);
+	const waiting = ok(await skillsStep(m.deps, 'u1', 'skills-key-0035', { action: 'break', id: 'heal' }, T0 + 6000));
+	assert.equal(waiting.reason, 'not_ready', 'the bar has to fill again up to the second wall');
+	setBook(m, { xp: { heal: SKILL_LEVEL_XP[8] - 1 } });
+	const second = ok(await skillsStep(m.deps, 'u1', 'skills-key-0036', { action: 'break', id: 'heal' }, T0 + 7000));
+	assert.equal(second.skills?.stage.heal, 2);
+	assert.equal(second.skills?.cores.ing_skill_body_4, undefined, 'the tier 4 core is spent');
+	const done = ok(await skillsStep(m.deps, 'u1', 'skills-key-0037', { action: 'break', id: 'heal' }, T0 + 8000));
+	assert.equal(done.reason, 'complete');
+	assert.deepEqual(parseSkillsBody({ action: 'break', id: 'heal' }), { action: 'break', id: 'heal' });
+	assert.equal(parseSkillsBody({ action: 'break', id: 'nope' }), null);
 });

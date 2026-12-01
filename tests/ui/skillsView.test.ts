@@ -140,3 +140,30 @@ test('each class has one skill for the pickers, with a one-sentence line', () =>
 		assert.ok(line.endsWith('.') && !line.includes('. '), line);
 	}
 });
+
+test('a skill at its wall shows the Break through state: the core it takes, whether one is held, and the two breakthroughs', () => {
+	const wall = SKILL_LEVEL_XP[4] - 1;
+	const none = rowOf(report({ xp: { heal: wall } }), 'heal');
+	assert.deepEqual([none.atWall, none.canBreak, none.breakCoresHave, none.breakCoreLabel], [true, false, 0, 'Greater Body Core']);
+	const held = rowOf(report({ xp: { heal: wall }, cores: { ing_skill_body_3: 2 } }), 'heal');
+	assert.deepEqual([held.canBreak, held.breakCoresHave], [true, 2]);
+	assert.equal(rowOf(report({ xp: { heal: wall }, cores: { ing_skill_body_2: 2, ing_skill_body_4: 2 } }), 'heal').canBreak, false, 'no other tier stands in');
+	assert.equal(rowOf(report({ cores: { ing_skill_body_3: 2 } }), 'heal').canBreak, false, 'the bar has to be full');
+	const second = rowOf(report({ xp: { heal: SKILL_LEVEL_XP[8] - 1 }, stage: { heal: 1 }, cores: { ing_skill_body_4: 1 } }), 'heal');
+	assert.deepEqual(
+		[second.canBreak, second.breakCoreLabel, second.breakthroughs.map((b) => [b.level, b.reached])],
+		[
+			true,
+			'Perfect Body Core',
+			[
+				[4, true],
+				[8, false],
+			],
+		],
+	);
+	assert.equal(
+		rowOf(report({ xp: { heal: SKILL_LEVEL_XP[9] }, stage: { heal: 2 }, cores: { ing_skill_body_4: 1 } }), 'heal').canBreak,
+		false,
+		'nothing left to break through',
+	);
+});

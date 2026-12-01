@@ -145,3 +145,16 @@
 	min-width: 96px;
 	justify-content: flex-end;
 }
+
+/* the Break through button under a skill whose XP bar is full at its wall, with the core it takes */
+.px-skill-break {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 3px;
+	margin-top: 4px;
+}
+
+.px-skill-break button {
+	white-space: nowrap;
+}

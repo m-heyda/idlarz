@@ -84,7 +84,7 @@ import { craftLuckBonus } from '@/utils/game/merchant';
 import { keepCandidates, keepSlots, resolveKeep, type KeepRef } from '@/lib/rebirthKeep';
 import { claimAchievement, claimAllAchievements, reportOf, settleAchievements, type AchievementUnlock } from '@/lib/offline/achievements';
 import { bestiaryOf } from '@/lib/offline/stats';
-import { setAuto, setLoadout, skillsReportOf, unlockSkill } from '@/lib/offline/skillbook';
+import { breakSkill, setAuto, setLoadout, skillsReportOf, unlockSkill } from '@/lib/offline/skillbook';
 import { SKILLS_REFUSAL_MESSAGE, type SkillsReply, type SkillsRequest } from '@/lib/offline/skillsTypes';
 import { characterLevelOf } from '@/lib/offline/profile';
 import { applyTutorial, type TutorialReply, type TutorialRequest } from '@/lib/offline/tutorial';
@@ -890,6 +890,11 @@ export const skillsStep = (deps: ServiceDeps, userId: string, key: string | null
 			const done = setLoadout(book, request.slots, request.auto ?? null, { heroLevel, playerClass, inFight: !!ledger.combat?.fight });
 			if (!done.ok) return { ledger, value: answer(false, { reason: done.reason, message: SKILLS_REFUSAL_MESSAGE[done.reason] }) };
 			return { ledger: { ...ledger, stats: { ...ledger.stats, skillbook: done.book } }, value: answer(true) };
+		}
+		if (request.action === 'break') {
+			const broke = breakSkill(book, ledger.craft.stock, request.id);
+			if (!broke.ok) return { ledger, value: answer(false, { reason: broke.reason, message: SKILLS_REFUSAL_MESSAGE[broke.reason] }) };
+			return { ledger: { ...ledger, craft: { ...ledger.craft, stock: broke.stock }, stats: { ...ledger.stats, skillbook: broke.book } }, value: answer(true) };
 		}
 		const done = unlockSkill(book, ledger.craft.stock, request.id, heroLevel);
 		if (!done.ok) return { ledger, value: answer(false, { reason: done.reason, message: SKILLS_REFUSAL_MESSAGE[done.reason] }) };

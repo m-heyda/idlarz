@@ -1,7 +1,9 @@
+import { SKILL_BREAKTHROUGHS } from '@/catalog/skillBreakthrough';
 import { SKILL_EFFECT_SEC } from '@/catalog/skillEffects';
 import { SKILL_CORE_COST, SKILL_SCHOOL_LABEL, skillMaterialLabel, type SkillSchool } from '@/catalog/skillMaterials';
 import {
 	ROSTER_IDS,
+	SKILL_BREAKTHROUGH_LEVELS,
 	SKILL_LEVEL_XP,
 	SKILL_MAX_LEVEL,
 	SKILL_ROSTER,
@@ -14,7 +16,7 @@ import {
 } from '@/catalog/skillRoster';
 import { SKILLS, skillDescription } from '@/catalog/skills';
 import { PLAYER_CLASSES } from '@/config/playerClasses';
-import { isUnlocked, unlockCoreKey, type Skillbook } from '@/lib/offline/skillbook';
+import { breakthroughCoreKey, isUnlocked, unlockCoreKey, type Skillbook } from '@/lib/offline/skillbook';
 import type { SkillsReport } from '@/lib/offline/skillsTypes';
 
 // The Skills tab as pure view logic (IDL-420): what each skill's row says, what the slots look like and what a click on one asks the server for. Everything is read from the server's `SkillsReport` and the catalog; nothing here decides anything, the server judges every request again.
@@ -42,6 +44,11 @@ export interface SkillRow {
 	/** The core an unlock takes and how many of it the bag holds */
 	coreLabel: string;
 	coresHave: number;
+	/** The next breakthrough: the core it takes and how many the bag holds, whether the skill can break through now (the bar is full at its wall and a core is held), and the two breakthroughs with the level each comes at */
+	breakCoreLabel: string;
+	breakCoresHave: number;
+	canBreak: boolean;
+	breakthroughs: { level: number; text: string; reached: boolean }[];
 	/** The slot it stands in (0 to 2), or null */
 	slot: number | null;
 	/** The name of the class a class skill belongs to */
@@ -106,6 +113,8 @@ const rowOf = (report: SkillsReport, book: Skillbook, id: RosterSkillId, heroLev
 	const stage = Math.min(report.stage[id] ?? 0, 2);
 	const coresHave = report.cores[unlockCoreKey(id)] ?? 0;
 	const unlocked = isUnlocked(book, id, playerClass);
+	const atWall = !maxed && xp >= skillXpCeiling(stage);
+	const breakCoresHave = stage < 2 ? (report.cores[breakthroughCoreKey(id, stage)] ?? 0) : 0;
 	let status: SkillStatus;
 	if (def.kind === 'class' && !unlocked) status = 'otherClass';
 	else if (heroLevel < def.unlockLevel) status = 'lowLevel';
@@ -121,13 +130,17 @@ const rowOf = (report: SkillsReport, book: Skillbook, id: RosterSkillId, heroLev
 		maxed,
 		xpInto: maxed ? 0 : xp - SKILL_LEVEL_XP[level - 1],
 		xpStep: maxed ? 0 : SKILL_LEVEL_XP[level] - SKILL_LEVEL_XP[level - 1],
-		atWall: !maxed && xp >= skillXpCeiling(stage),
+		atWall,
 		stage,
 		unlockLevel: def.unlockLevel,
 		school: def.school,
 		schoolLabel: SKILL_SCHOOL_LABEL[def.school],
 		coreLabel: skillMaterialLabel(def.school, SKILL_CORE_COST.unlock),
 		coresHave,
+		breakCoreLabel: skillMaterialLabel(def.school, stage === 0 ? SKILL_CORE_COST.breakthrough1 : SKILL_CORE_COST.breakthrough2),
+		breakCoresHave,
+		canBreak: atWall && stage < 2 && breakCoresHave > 0 && status === 'ready',
+		breakthroughs: SKILL_BREAKTHROUGHS[id].map((effect, i) => ({ level: SKILL_BREAKTHROUGH_LEVELS[i], text: effect.text, reached: stage > i })),
 		slot: slot >= 0 ? slot : null,
 		classLabel: def.playerClass ? PLAYER_CLASSES[def.playerClass].label : null,
 		kind: def.kind,
