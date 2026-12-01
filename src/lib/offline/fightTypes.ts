@@ -96,7 +96,7 @@ export interface SkillFx {
 	curse?: { leftSec: number; pct: number; noCrit?: boolean };
 	/** Jade Spire: `hp` more damage is absorbed before the hero's HP, for `leftSec` more seconds; `reflectPct` of what it absorbs hits the monster; `renewHp` is the ward it renews into once when it breaks */
 	ward?: { hp: number; leftSec: number; reflectPct?: number; renewHp?: number };
-	/** Void Meteor: a hit of `mult` times the hero's hit lands in `inSec` seconds, leaving a burn of `burnShare` of a hit a second for `burnSec` */
+	/** Void Meteor: a hit of `mult` times the hero's hit lands in `inSec` seconds, leaving a burn of `burnShare` of the hero's damage per second for `burnSec` */
 	meteor?: { inSec: number; mult: number; burnShare?: number; burnSec?: number };
 	/** Whirlwind: `pct` % more swings per second for `leftSec` more seconds; a second burst follows when `rebound`; `leechPct` % of the damage dealt heals the hero */
 	haste?: { leftSec: number; pct: number; rebound?: boolean; leechPct?: number };

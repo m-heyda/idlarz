@@ -8,7 +8,7 @@
  * @category Combat/Potions and skills
  * @order 7
  * @formula
- * burn, poison   = power x hit x (1 + mastery%) per second, for burnSec / poisonSec     (ignores armor, never resisted, a new cast replaces the old one)
+ * burn, poison   = power x hit x swings a second x (1 + mastery%) per second, for burnSec / poisonSec     (ignores armor, never resisted, a new cast replaces the old one)
  * curse          = the monster's hits do (1 - power) of their damage for curseSec        (the monster's stunResist can resist it, as it can a stun)
  * ward           = absorbs up to power x max HP for wardSec, before the hero's HP
  * hit (Comet)    = power x hit once, armor and mastery as a swing, no crit
@@ -26,3 +26,12 @@ export const SKILL_EFFECT_SEC = {
 	hasteSec: 8,
 	focusSec: 10,
 } as const;
+
+/**
+ * The damage check of the skill sim (IDL-421, `npm run skill-sim`, pinned by `tests/combat/skillDamageCheck.test.ts`): with a skill at level 10 with both breakthroughs in the third slot (Heal and Stun in the first two), a boss fight takes at most `oneSkillPct` %
+ * less time than with Heal and Stun alone (extra damage = baseline time over time, minus one); with the class skill, Comet and Flame Hand together (no Heal, no Stun), at most `allInPct` %.
+ *
+ * @category Combat/Potions and skills
+ * @order 9
+ */
+export const SKILL_DAMAGE_LIMITS = { oneSkillPct: 25, allInPct: 45 } as const;

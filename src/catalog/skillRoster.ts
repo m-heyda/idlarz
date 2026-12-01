@@ -3,7 +3,7 @@ import type { PlayerClassId } from '@/config/playerClasses';
 
 // The Skills v2 roster as data (IDL-415, decided 2026-12-01 in IDL-352/353/359): eleven skills, each with base numbers and a growth per level (1 to 10), the character levels the slots open at, and the breakthrough levels. Pure data: no server and no store imports.
 // The fight engine casts the new skills at their level (IDL-417, `castRoster` in lib/offline/fightSteps.ts) and a skill is cast only from a slot of the loadout, which `/api/skills` sets (IDL-420); Heal and Stun keep their numbers at level 1 (`catalog/skills.ts`).
-// Every number of a skill that does not exist in `SKILLS` yet is a placeholder for the skill sims (IDL-421).
+// The numbers are set with the skill sim (`npm run skill-sim`, IDL-421): XP pace, the damage check and the mana the skills cost; change one and read the report.
 
 /** The eleven skills. The first two exist today and are never renamed; the rest are new (ids append-only: they name keys of the ledger). */
 export type RosterSkillId =
@@ -20,7 +20,7 @@ export type RosterSkillId =
 	| 'void_meteor';
 
 /**
- * What a skill does. The `power` of a skill is the number of its effect, in the unit of its kind (growing per level): heal the share of max HP, stun seconds, burn and poison the share of a hit dealt every second, curse the share of
+ * What a skill does. The `power` of a skill is the number of its effect, in the unit of its kind (growing per level): heal the share of max HP, stun seconds, burn and poison the share of the hero's damage per second (a hit times the swings a second), curse the share of
  * damage the monster loses, hit the multiple of a hit, critBoost crit chance points, attackSpeed percent, ward the share of max HP it absorbs, doubleStrike the share of a hit the second strike deals, delayedHit the multiple of a hit.
  */
 export type SkillEffect = 'heal' | 'stun' | 'burn' | 'poison' | 'curse' | 'hit' | 'critBoost' | 'attackSpeed' | 'ward' | 'doubleStrike' | 'delayedHit';
@@ -84,7 +84,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		school: 'fire',
 		effect: 'burn',
 		fightOnly: true,
-		base: { power: 0.35, cooldownSec: 20, manaCost: 30 },
+		base: { power: 0.07, cooldownSec: 20, manaCost: 30 },
 		perLevel: { power: 0.1, ...GROWTH },
 		icon: '__reuse/skills/flame_hand.png',
 	}),
@@ -96,7 +96,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		school: 'poison',
 		effect: 'poison',
 		fightOnly: true,
-		base: { power: 0.3, cooldownSec: 20, manaCost: 30 },
+		base: { power: 0.025, cooldownSec: 20, manaCost: 30 },
 		perLevel: { power: 0.1, ...GROWTH },
 		icon: '__reuse/skills/green_swirl.png',
 	}),
@@ -120,7 +120,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		school: 'fire',
 		effect: 'hit',
 		fightOnly: true,
-		base: { power: 3, cooldownSec: 40, manaCost: 50 },
+		base: { power: 2.2, cooldownSec: 40, manaCost: 50 },
 		perLevel: { power: 0.08, ...GROWTH },
 		icon: '__reuse/skills/comet.png',
 	}),
@@ -132,7 +132,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		school: 'arcane',
 		effect: 'critBoost',
 		fightOnly: true,
-		base: { power: 30, cooldownSec: 60, manaCost: 45 },
+		base: { power: 15, cooldownSec: 60, manaCost: 45 },
 		perLevel: { power: 0.05, ...GROWTH },
 		icon: '__reuse/skills/starburst.png',
 	}),
@@ -171,7 +171,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		school: 'arcane',
 		effect: 'doubleStrike',
 		fightOnly: true,
-		base: { power: 0.8, cooldownSec: 30, manaCost: 25 },
+		base: { power: 0.35, cooldownSec: 30, manaCost: 25 },
 		perLevel: { power: 0.06, ...GROWTH },
 		icon: '__reuse/skills/chain_orbs.png',
 	}),
@@ -184,7 +184,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		school: 'arcane',
 		effect: 'delayedHit',
 		fightOnly: true,
-		base: { power: 4, cooldownSec: 50, manaCost: 55 },
+		base: { power: 1.4, cooldownSec: 50, manaCost: 55 },
 		perLevel: { power: 0.08, ...GROWTH },
 		icon: '__reuse/skills/void_meteor.png',
 	}),
@@ -208,7 +208,7 @@ export const SKILL_BREAKTHROUGH_LEVELS: readonly number[] = [4, 8];
 
 /**
  * Skill XP (IDL-416). A cast that does something in a fight gives `perCooldownSec` XP for every second of the skill's cooldown, so casting every skill on cooldown gives the same XP per minute whichever skills are slotted.
- * The XP to the next level is `firstStep` for level 2 and rises geometrically (x1.5 per level), so {@link SKILL_LEVEL_XP} (the total XP a level needs) is a table derived from two numbers. Placeholders until the skill XP sim
+ * The XP to the next level is `firstStep` for level 2 and rises geometrically (x1.5 per level), so {@link SKILL_LEVEL_XP} (the total XP a level needs) is a table derived from two numbers. Set by the skill sim (`npm run skill-sim`, IDL-421: a class skill is at level 3 when the hero reaches level 40; the sim states the pace). Placeholder until the skill XP sim
  * (IDL-421) checks the target: skills at level 2 to 3 by character level 40.
  *
  * @category Combat/Potions and skills
@@ -218,7 +218,7 @@ export const SKILL_BREAKTHROUGH_LEVELS: readonly number[] = [4, 8];
  * XP to level n + 1  = firstStep x growth^(n - 1)                            (n = 1 .. 9)
  * XP of level n      = sum of the steps below it
  */
-export const SKILL_XP = { perCooldownSec: 1, firstStep: 2000, growth: 1.5 } as const;
+export const SKILL_XP = { perCooldownSec: 1, firstStep: 8000, growth: 1.5 } as const;
 
 /** The total skill XP each level needs (index n - 1 is level n; level 1 is 0) */
 export const SKILL_LEVEL_XP: readonly number[] = (() => {

@@ -56,7 +56,10 @@ test('a skill gets stronger, quicker and dearer with its level, the cooldown nev
 });
 
 test('the level follows the XP: 1 at nothing, 10 at the cap and never above it, a bad number reads as level 1', () => {
-	assert.deepEqual([0, 1999, 2000, 4999, 5000, SKILL_XP_CAP, SKILL_XP_CAP * 50].map(skillLevelOfXp), [1, 1, 2, 2, 3, SKILL_MAX_LEVEL, SKILL_MAX_LEVEL]);
+	assert.deepEqual(
+		[0, SKILL_LEVEL_XP[1] - 1, SKILL_LEVEL_XP[1], SKILL_LEVEL_XP[2] - 1, SKILL_LEVEL_XP[2], SKILL_XP_CAP, SKILL_XP_CAP * 50].map(skillLevelOfXp),
+		[1, 1, 2, 2, 3, SKILL_MAX_LEVEL, SKILL_MAX_LEVEL],
+	);
 	assert.deepEqual([NaN, -5, Infinity].map(skillLevelOfXp), [1, 1, 1]);
 	assert.equal(SKILL_LEVEL_XP.length, SKILL_MAX_LEVEL);
 	assert.ok(

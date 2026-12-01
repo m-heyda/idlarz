@@ -52,7 +52,7 @@ export const COMBAT = {
 		potionBelowHpPct: 40, // auto-use drinks the best-fitting potion below this share of max HP
 		healBelowHpPct: 50, // ...and casts Heal below this share
 		stunWhenReady: true, // ...and casts Stun whenever it can
-		wardBelowHpPct: 70, // ...and a ward (Jade Spire) below this share, when none is up; the other skills of Skills v2 are cast whenever they are ready and not already working (`autoWants`)
+		wardBelowHpPct: 95, // ...and a ward (Jade Spire) below this share, when none is up; the other skills of Skills v2 are cast whenever they are ready and not already working (`autoWants`)
 	},
 	crit: {
 		mult: 2, // a crit deals this many times the damage

@@ -68,18 +68,18 @@ Cost is the gold value of the inputs at the merchant prices (a Glass Vial counts
 | Elixir of Arcana | potion | 26 | 2 Arcane Essence + 3 Glowberry + 1 Glass Vial + 100 Herbs | 5233.5 | 110 | - | - | 110 | 47.6 |
 | Elixir of Time Shift | potion | 70 | 5 Hourglass Sand + 5 Gold Ingot + 3 Cut Crystal + 1 Glass Vial + 8000000 Wood + 6000000 Stone + 6000000 Coal + 10000000 Food | 22123129.5 | 1000 | - | - | 500 | 44246.3 |
 | Elixir of Warding | potion | 30 | 1 Arcane Essence + 1 Cut Moonstone + 1 Vital Extract + 1 Murky Phial + 1 Glass Vial + 100 Frostshard | 14807.5 | 650 | - | - | 140 | 105.8 |
-| Fire Core | component | 10 | 3 Fire Fragment | 360 | - | - | - | 12 | 30 |
-| Greater Fire Core | component | 30 | 3 Fire Core | 1080 | - | - | - | 40 | 27 |
-| Perfect Fire Core | component | 50 | 3 Greater Fire Core | 3240 | - | - | - | 90 | 36 |
-| Poison Core | component | 10 | 3 Poison Fragment | 360 | - | - | - | 12 | 30 |
-| Greater Poison Core | component | 30 | 3 Poison Core | 1080 | - | - | - | 40 | 27 |
-| Perfect Poison Core | component | 50 | 3 Greater Poison Core | 3240 | - | - | - | 90 | 36 |
-| Arcane Core | component | 10 | 3 Arcane Fragment | 360 | - | - | - | 12 | 30 |
-| Greater Arcane Core | component | 30 | 3 Arcane Core | 1080 | - | - | - | 40 | 27 |
-| Perfect Arcane Core | component | 50 | 3 Greater Arcane Core | 3240 | - | - | - | 90 | 36 |
-| Body Core | component | 10 | 3 Body Fragment | 360 | - | - | - | 12 | 30 |
-| Greater Body Core | component | 30 | 3 Body Core | 1080 | - | - | - | 40 | 27 |
-| Perfect Body Core | component | 50 | 3 Greater Body Core | 3240 | - | - | - | 90 | 36 |
+| Fire Core | component | 10 | 2 Fire Fragment | 240 | - | - | - | 12 | 20 |
+| Greater Fire Core | component | 30 | 2 Fire Core | 480 | - | - | - | 40 | 12 |
+| Perfect Fire Core | component | 50 | 2 Greater Fire Core | 960 | - | - | - | 90 | 10.7 |
+| Poison Core | component | 10 | 2 Poison Fragment | 240 | - | - | - | 12 | 20 |
+| Greater Poison Core | component | 30 | 2 Poison Core | 480 | - | - | - | 40 | 12 |
+| Perfect Poison Core | component | 50 | 2 Greater Poison Core | 960 | - | - | - | 90 | 10.7 |
+| Arcane Core | component | 10 | 2 Arcane Fragment | 240 | - | - | - | 12 | 20 |
+| Greater Arcane Core | component | 30 | 2 Arcane Core | 480 | - | - | - | 40 | 12 |
+| Perfect Arcane Core | component | 50 | 2 Greater Arcane Core | 960 | - | - | - | 90 | 10.7 |
+| Body Core | component | 10 | 2 Body Fragment | 240 | - | - | - | 12 | 20 |
+| Greater Body Core | component | 30 | 2 Body Core | 480 | - | - | - | 40 | 12 |
+| Perfect Body Core | component | 50 | 2 Greater Body Core | 960 | - | - | - | 90 | 10.7 |
 | Dawnsplitter | legendary | 80 | 2000000000 Wood + 1500000000 Stone + 500 Plank Bundle + 5 Dark Powder + 50 War Medal | 2855735470 | 45000 | - | - | 100000 | 28557.4 |
 | Stormstring | legendary | 80 | 2000000000 Wood + 1000000000 Hide + 500 Cured Leather + 10 Hollow Log + 50 War Medal | 3505609200 | 45000 | - | - | 100000 | 35056.1 |
 | Starlight Wand | legendary | 80 | 2000000000 Stone + 1500000000 Coal + 500 Plank Bundle + 10 Hollow Log + 50 War Medal | 3455734200 | 45000 | - | - | 100000 | 34557.3 |
@@ -170,18 +170,18 @@ Every recipe with a `timeSec` runs in the server-side queue (docs/plan/crafting-
 | Elixir of Arcana | 55 | 65 | 1,440 | 342,556 | 25 | 0.4 |
 | Elixir of Time Shift | 600 | 6 | 600 | 132,738,777 | 25 | 4.2 |
 | Elixir of Warding | 60 | 60 | 1,680 | 888,450 | 25 | 0.4 |
-| Fire Core | 10 | 360 | 864 | 129,600 | 1000 | 2.8 |
-| Greater Fire Core | 10 | 360 | 2,880 | 388,800 | 1000 | 2.8 |
-| Perfect Fire Core | 10 | 360 | 6,480 | 1,166,400 | 1000 | 2.8 |
-| Poison Core | 10 | 360 | 864 | 129,600 | 1000 | 2.8 |
-| Greater Poison Core | 10 | 360 | 2,880 | 388,800 | 1000 | 2.8 |
-| Perfect Poison Core | 10 | 360 | 6,480 | 1,166,400 | 1000 | 2.8 |
-| Arcane Core | 10 | 360 | 864 | 129,600 | 1000 | 2.8 |
-| Greater Arcane Core | 10 | 360 | 2,880 | 388,800 | 1000 | 2.8 |
-| Perfect Arcane Core | 10 | 360 | 6,480 | 1,166,400 | 1000 | 2.8 |
-| Body Core | 10 | 360 | 864 | 129,600 | 1000 | 2.8 |
-| Greater Body Core | 10 | 360 | 2,880 | 388,800 | 1000 | 2.8 |
-| Perfect Body Core | 10 | 360 | 6,480 | 1,166,400 | 1000 | 2.8 |
+| Fire Core | 10 | 360 | 864 | 86,400 | 1000 | 2.8 |
+| Greater Fire Core | 10 | 360 | 2,880 | 172,800 | 1000 | 2.8 |
+| Perfect Fire Core | 10 | 360 | 6,480 | 345,600 | 1000 | 2.8 |
+| Poison Core | 10 | 360 | 864 | 86,400 | 1000 | 2.8 |
+| Greater Poison Core | 10 | 360 | 2,880 | 172,800 | 1000 | 2.8 |
+| Perfect Poison Core | 10 | 360 | 6,480 | 345,600 | 1000 | 2.8 |
+| Arcane Core | 10 | 360 | 864 | 86,400 | 1000 | 2.8 |
+| Greater Arcane Core | 10 | 360 | 2,880 | 172,800 | 1000 | 2.8 |
+| Perfect Arcane Core | 10 | 360 | 6,480 | 345,600 | 1000 | 2.8 |
+| Body Core | 10 | 360 | 864 | 86,400 | 1000 | 2.8 |
+| Greater Body Core | 10 | 360 | 2,880 | 172,800 | 1000 | 2.8 |
+| Perfect Body Core | 10 | 360 | 6,480 | 345,600 | 1000 | 2.8 |
 | Dawnsplitter | 10800 | 0 | 6,667 | 951,911,823 | 1 | 3 |
 | Stormstring | 10800 | 0 | 6,667 | 1,168,536,400 | 1 | 3 |
 | Starlight Wand | 10800 | 0 | 6,667 | 1,151,911,400 | 1 | 3 |
@@ -300,10 +300,10 @@ Every ingredient a recipe needs, traced back through the components it is made o
 
 | Ingredient | Tier | Per rock | Best monster (per kill) | Boss | Chest | Heaviest craft | Units | Hours by rocks | Kills | Boss kills | |
 |---|---:|---:|---|:---:|:---:|---|---:|---:|---:|---:|---|
-| skill_fire_1 | 1 | - | - | yes | yes | Perfect Fire Core | 27 | no rock | none | 268 | **slow** |
-| skill_poison_1 | 1 | - | - | yes | yes | Perfect Poison Core | 27 | no rock | none | 268 | **slow** |
-| skill_arcane_1 | 1 | - | - | yes | yes | Perfect Arcane Core | 27 | no rock | none | 268 | **slow** |
-| skill_body_1 | 1 | - | - | yes | yes | Perfect Body Core | 27 | no rock | none | 268 | **slow** |
+| skill_fire_1 | 1 | - | - | yes | yes | Perfect Fire Core | 8 | no rock | none | 80 | **slow** |
+| skill_poison_1 | 1 | - | - | yes | yes | Perfect Poison Core | 8 | no rock | none | 80 | **slow** |
+| skill_arcane_1 | 1 | - | - | yes | yes | Perfect Arcane Core | 8 | no rock | none | 80 | **slow** |
+| skill_body_1 | 1 | - | - | yes | yes | Perfect Body Core | 8 | no rock | none | 80 | **slow** |
 | hourglass_sand | 4 | - | bannerWraith (0.01) | yes | - | Elixir of Time Shift | 5 | no rock | 500 | 3 |  |
 | moon | 3 | - | rimeWraith (0.03) | yes | - | Knight Charm | 4 | no rock | 133 | 3 |  |
 | hollow_log | 1 | - | Plant (0.08) | - | - | Stormstring | 10 | no rock | 125 | none |  |
