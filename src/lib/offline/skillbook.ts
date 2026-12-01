@@ -1,4 +1,5 @@
-import { SKILL_CORE_COST, skillMaterialName } from '@/catalog/skillMaterials';
+import { SKILL_CORE_COST, SKILL_MATERIALS, skillMaterialName } from '@/catalog/skillMaterials';
+import type { SkillsReport } from '@/lib/offline/skillsTypes';
 import {
 	GRANDFATHERED_SKILLS,
 	SKILL_BREAKTHROUGH_LEVELS,
@@ -175,4 +176,17 @@ export const unlockSkill = (
 	const next = { ...stock, [key]: (stock[key] ?? 0) - 1 };
 	if (next[key] <= 0) delete next[key];
 	return { ok: true, book: { ...b, unlocked: [...b.unlocked, id] }, stock: next };
+};
+
+/**
+ * The skillbook as the browser is shown it (IDL-420): the XP and stages, the unlocks, the loadout the fight would read for this hero (`loadoutOf`), Auto per slot and the skill cores (tiers 2 to 4) in the crafting bag.
+ * Nothing the player did not earn is in it, and nothing in it is trusted back: every request is judged again.
+ */
+export const skillsReportOf = (b: Skillbook, stock: Readonly<Record<string, number>>, heroLevel: number, playerClass: unknown): SkillsReport => {
+	const cores: Record<string, number> = {};
+	for (const piece of SKILL_MATERIALS) {
+		const count = stock[`ing_${piece.name}`] ?? 0;
+		if (piece.tier >= 2 && count > 0) cores[`ing_${piece.name}`] = count;
+	}
+	return { xp: { ...b.xp }, stage: { ...b.stage }, unlocked: [...b.unlocked], slots: loadoutOf(b, heroLevel, playerClass), auto: autoOf(b), cores };
 };

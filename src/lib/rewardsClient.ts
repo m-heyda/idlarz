@@ -14,6 +14,7 @@ import type { TutorialReply, TutorialRequest } from '@/lib/offline/tutorial';
 import type { PetsReply, PetsRequest } from '@/lib/offline/pets';
 import type { AchievementReport } from '@/lib/offline/achievements';
 import type { BestiaryReport } from '@/lib/offline/stats';
+import type { SkillsReply, SkillsReport, SkillsRequest } from '@/lib/offline/skillsTypes';
 import { epochFetch } from '@/lib/epochFetch';
 import type { KeepRef } from '@/lib/rebirthKeep';
 
@@ -49,6 +50,12 @@ export const deliverBestiary = (bestiary: BestiaryReport | undefined): void => {
 	if (bestiary && Array.isArray(bestiary.seen)) bestiarySink?.(bestiary);
 };
 
+// Where the skillbook an answer carries goes (the skills store registers itself here): every online answer has it, so a kill that taught a skill or a swap is on screen at once.
+let skillsSink: ((report: SkillsReport) => void) | null = null;
+export const provideSkillsSink = (fn: (report: SkillsReport) => void): void => {
+	skillsSink = fn;
+};
+
 const post = async <T>(path: string, body: unknown): Promise<Reply<T>> => {
 	const invVer = path === '/api/inventory' ? null : invVerOf();
 	if (invVer !== null && typeof body === 'object' && body !== null) body = { ...body, invVer };
@@ -69,6 +76,8 @@ const post = async <T>(path: string, body: unknown): Promise<Reply<T>> => {
 		const report = (value as { achievements?: AchievementReport } | null)?.achievements;
 		if (report && Array.isArray(report.earned)) achievementSink?.(report);
 		deliverBestiary((value as { bestiary?: BestiaryReport } | null)?.bestiary);
+		const skills = (value as { skills?: SkillsReport } | null)?.skills;
+		if (skills && Array.isArray(skills.slots)) skillsSink?.(skills);
 		return { status: 'ok', value };
 	} catch {
 		return { status: 'unavailable' };
@@ -147,3 +156,6 @@ export const requestTutorial = (key: string, request: TutorialRequest): Promise<
 
 /** The cosmetic pets: `sync` asks what the account owns and whether a welcome letter is waiting; `ack` says the letter was closed (one key per request). */
 export const requestPets = (key: string, request: PetsRequest): Promise<Reply<PetsReply>> => post<PetsReply>('/api/pets', { key, ...request });
+
+/** The Skills tab's requests: `sync` reads, `loadout` sets the slots (and Auto per slot), `unlock` spends a core on a skill. The server judges each; the skillbook comes back on the answer. */
+export const requestSkills = (key: string | null, request: SkillsRequest): Promise<Reply<SkillsReply>> => post<SkillsReply>('/api/skills', { key, ...request });

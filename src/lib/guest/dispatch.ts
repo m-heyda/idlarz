@@ -11,6 +11,7 @@ import {
 	fightStep,
 	inventoryStep,
 	masteryStep,
+	skillsStep,
 	paragonStep,
 	petsStep,
 	rebirthStep,
@@ -24,7 +25,8 @@ import {
 import type { CharacterRequest, MasteryRequest, ParagonRequest } from '@/lib/offline/gemTypes';
 import type { TutorialRequest } from '@/lib/offline/tutorial';
 import type { PetsRequest } from '@/lib/offline/pets';
-import { isSkillId } from '@/lib/skills';
+import { isRosterSkillId } from '@/catalog/skillRoster';
+import { parseSkillsBody } from '@/lib/offline/skillsTypes';
 import { COORD_LIMIT } from '@/utils/world';
 import { ROCK } from '@/config/rocks';
 import type { GameState } from '@/types/game';
@@ -68,6 +70,7 @@ const ENGINE_ROUTES = [
 	'rebirth',
 	'gems',
 	'mastery',
+	'skills',
 	'character',
 	'paragon',
 	'tutorial',
@@ -101,7 +104,8 @@ const fightRequest = (body: Record<string, unknown>): { key: string | null; requ
 				return { key: k, request: { action: 'use', command: { kind: command.kind, n: command.n as number }, since } };
 			if (typeof command.id !== 'string') return null;
 			if (command.kind === 'potion') return { key: k, request: { action: 'use', command: { kind: 'potion', id: command.id }, since } };
-			if (command.kind === 'skill' && isSkillId(command.id)) return { key: k, request: { action: 'use', command: { kind: 'skill', id: command.id }, since } };
+			if (command.kind === 'skill' && isRosterSkillId(command.id))
+				return { key: k, request: { action: 'use', command: { kind: 'skill', id: command.id }, since } };
 			return null;
 		}
 		case 'auto': {
@@ -223,6 +227,11 @@ export const createGuestTransport = (getGame: () => GameState): GuestTransport =
 								? { action: 'claimBiome', biome: body.biome, tier: body.tier as number }
 								: null;
 				return request ? answered(await masteryStep(deps, userId, k, request, nowMs)) : bad();
+			}
+			case '/api/skills': {
+				const request = parseSkillsBody(body);
+				if (!request || (request.action !== 'sync' && !k)) return bad();
+				return answered(await skillsStep(deps, userId, request.action === 'sync' ? null : k, request, nowMs));
 			}
 			case '/api/character': {
 				if (body.action === 'sync') return answered(await characterStep(deps, userId, null, { action: 'sync' }, nowMs));
