@@ -484,12 +484,20 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 		rewards: { gems: 125, points: 150 },
 	},
 	{
+		id: 'archivist_300',
+		title: 'Archivist IV',
+		description: 'Claim 300 bestiary mastery tiers.',
+		when: { kind: 'mastered', min: 300 },
+		badge: 'badge_scroll_check_silver',
+		rewards: { gems: 150, points: 200 },
+	},
+	{
 		id: 'archivist_all',
 		title: 'Grand Archivist',
 		description: 'Claim every mastery tier of every monster: the Bestiary is complete.',
 		when: { kind: 'mastered', min: TOTAL_MASTERY_TIERS },
 		badge: 'badge_scroll_check_silver',
-		rewards: { gems: 150, points: 120, titleId: 'grand-archivist' },
+		rewards: { gems: 175, points: 120, titleId: 'grand-archivist' },
 	},
 	{
 		id: 'naturalist_1',
@@ -510,10 +518,18 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 	{
 		id: 'naturalist_48',
 		title: 'Warden of the Wilds',
-		description: 'Claim every biome collection goal (all four tiers in all twelve biomes).',
+		description: 'Claim 48 biome collection goals.',
 		when: { kind: 'biomeGoals', min: 48 },
 		badge: 'badge_scroll_check_silver',
 		rewards: { gems: 100, points: 250, titleId: 'warden-of-the-wilds' },
+	},
+	{
+		id: 'naturalist_72',
+		title: 'Keeper of the Wilds',
+		description: 'Claim every biome collection goal (all six tiers in all twelve biomes).',
+		when: { kind: 'biomeGoals', min: 72 },
+		badge: 'badge_scroll_check_silver',
+		rewards: { gems: 125, points: 300 },
 	},
 	{
 		id: 'archivist_1',
@@ -754,7 +770,7 @@ export const DEEDS: readonly DeedDef[] = [
 		badge: 'badge_scroll_check_silver',
 		lore: 'Every tier is a page. The book is long and the monsters keep writing it.',
 		how: 'Reach a mastery tier of a monster (10, 100, 500, 2,500, 5,000 and 10,000 kills; a boss at 1, 5, 25, 100, 250 and 500) and press Claim in the Bestiary.',
-		tiers: ['archivist_1', 'archivist_10', 'archivist_50', 'archivist_150', 'archivist_all'],
+		tiers: ['archivist_1', 'archivist_10', 'archivist_50', 'archivist_150', 'archivist_300', 'archivist_all'],
 	},
 	{
 		id: 'boar_breaker',
@@ -787,7 +803,7 @@ export const DEEDS: readonly DeedDef[] = [
 		badge: 'badge_scroll_check_silver',
 		lore: 'Not one wolf, but every wolf, and the stag, and the very large thing in the lake.',
 		how: 'A biome goal needs every monster of the biome, its boss included, at the same mastery tier. Claim it in the Bestiary for a bonus against all of them.',
-		tiers: ['naturalist_1', 'naturalist_12', 'naturalist_48'],
+		tiers: ['naturalist_1', 'naturalist_12', 'naturalist_48', 'naturalist_72'],
 	},
 	{
 		id: 'ropes',
