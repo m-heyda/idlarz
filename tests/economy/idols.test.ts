@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { api, freshGame, growTo, patchTileAt, setResources, store, tileAt } from '../helpers';
-import { REBIRTH } from '../../src/config/rebirth';
+import { EMBER_UPGRADES, REBIRTH } from '../../src/config/rebirth';
+import { EMPTY_PRESTIGE } from '../../src/utils/game/rebirth';
 import { memoryLedgers } from '../builders';
 import { BIOMES } from '../../src/config/biomes';
 import { BUILDING_RULES, IDOL_RULES } from '../../src/config/buildings';
@@ -20,6 +21,7 @@ import {
 	buildTimeReduction,
 	completeUpgrade,
 	rememberedIdolLevel,
+	savedUpgradeCapOf,
 	upgradeCapOf,
 	upgradeProblem,
 } from '../../src/lib/buildings';
@@ -185,8 +187,11 @@ test('the first Idol is paid, the level is remembered, and the cap is the castle
 	assert.match(upgradeProblem({ ...ctxOf(), castleLevel: 2 }, a.x, a.y) ?? '', /Needs castle level 3/);
 	assert.equal(upgradeCapOf(idolDef('idol_forest') && buildingDef('idol_forest'), 3), 3);
 	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 10), 5, 'the base cap is 5');
-	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 10, 8), 8, 'a raised cap lifts it, past the castle gate');
-	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 10, 999), 100, 'never past the hard limit');
+	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 10, 8), 8, 'a raised cap lifts it while the castle is high enough');
+	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 5, 8), 5, 'the castle gates every level: level 6 needs castle level 6');
+	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 6, 8), 6);
+	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 15, 999), 15, 'the castle at its top and a cap past it: the castle is the limit');
+	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 99_999, 999), 100, 'never past the hard limit');
 });
 
 const ctxOf = () => {
@@ -722,5 +727,32 @@ test('after a rebirth a level-3 Idol is rebuilt free but its next level is not c
 test('levels above the old hard limit of 10 are valid in a save', () => {
 	assert.ok(HARD_LIMITS.idolMaxLevel >= 50);
 	assert.equal(levelOfTile({ building: 'idol_forest', buildingLevel: 50 }), 50);
-	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 10, 50), 50);
+	assert.equal(upgradeCapOf(buildingDef('idol_forest'), 10_000, 50), 50);
+});
+
+// ---- the castle gates every Idol level -------------------------------------------------------------------------------------------------------------
+
+test('an Idol level above 5 needs the same castle level, and the Ember caps leave room for it', () => {
+	const idol = buildingDef('idol_forest');
+	// the purchased cap is 8 in all these: the castle alone decides how far the Idol goes
+	for (const castle of [1, 3, 5, 6, 8, 10, 15]) assert.equal(upgradeCapOf(idol, castle, 8), Math.min(8, castle), `castle ${castle}`);
+	// an Idol at level 5 and a castle at level 5: level 6 is refused with the castle's name on it; at castle 6 it is not
+	const [a] = gameWith('forest', 1, 5);
+	patchTileAt(a.x, a.y, { building: 'idol_forest', buildingLevel: 5 });
+	assert.match(upgradeProblem({ ...ctxOf(), castleLevel: 5, idolMax: 8 }, a.x, a.y) ?? '', /Needs castle level 6/);
+	assert.doesNotMatch(upgradeProblem({ ...ctxOf(), castleLevel: 6, idolMax: 8 }, a.x, a.y) ?? '', /castle level/);
+	// Castle Expansion reaches the top of Idol Mastery: a fully bought Idol Mastery can always be used
+	const castleTop = limitOf('castleMaxLevel', { prestige: { ...EMPTY_PRESTIGE, upgrades: { castlecap: EMBER_UPGRADES.castlecap.maxLevel } } });
+	const idolTop = limitOf('idolMaxLevel', { prestige: { ...EMPTY_PRESTIGE, upgrades: { idolcap: EMBER_UPGRADES.idolcap.maxLevel } } });
+	assert.equal(castleTop, 15);
+	assert.equal(idolTop, 15);
+	assert.ok(castleTop >= idolTop, "no Idol level is out of the castle's reach");
+	assert.equal(upgradeCapOf(idol, castleTop, idolTop), idolTop);
+});
+
+test('a running Idol upgrade bought before the castle rule is kept by a save (the save is never refused for it)', () => {
+	const idol = buildingDef('idol_forest');
+	assert.equal(savedUpgradeCapOf(idol, 5, 10), 10, 'a saved upgrade past the castle level is still valid');
+	assert.equal(savedUpgradeCapOf(idol, 3, 10), 3, 'below level 5 the castle always gated it');
+	assert.equal(savedUpgradeCapOf(buildingDef('lumberyard'), 3, 10), upgradeCapOf(buildingDef('lumberyard'), 3, 10), 'Producers and Extractors are unchanged');
 });

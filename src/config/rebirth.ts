@@ -277,7 +277,7 @@ export const EMBER_UPGRADES = {
 		maxLevel: 10,
 		baseCost: 100,
 		costGrowth: 2.5, // the end-game goal: 100 Embers for the first level, about 380,000 for the last
-		effectPerLevel: 1, // +1 Idol level of cap per level (5 up to 15)
+		effectPerLevel: 1, // +1 Idol level of cap per level (5 up to 15); the castle level gates each Idol level, and Castle Expansion (10 up to 15) reaches the top
 	},
 	decree: {
 		label: 'Imperial Decree',

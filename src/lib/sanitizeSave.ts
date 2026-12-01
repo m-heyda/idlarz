@@ -9,7 +9,7 @@ import { IDOLS } from '@/catalog/idols';
 import { idolEconomy } from '@/lib/idolEconomy';
 import { readDiscovered } from '@/lib/discovery';
 import { HARD_LIMITS } from '@/config/limits';
-import { buildingLevelCap, copiesAllowed, buildingUpgradeDuration, levelOfTile, upgradeCapOf } from '@/lib/buildings';
+import { buildingLevelCap, copiesAllowed, buildingUpgradeDuration, levelOfTile, savedUpgradeCapOf } from '@/lib/buildings';
 import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '@/config/castle';
 import { GEMS_CAP, STARTING_GEMS, CLICK_LADDER, INITIAL_RESOURCES, RESOURCE_CAP, XP_CAP } from '@/config/economy';
 import { DEFAULT_PLAYER_NAME, INITIAL_CHARACTER_STATS } from '@/config/character';
@@ -551,7 +551,7 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 				remaining !== null &&
 				def &&
 				levelOfTile(at.tile) === toLevel - 1 &&
-				toLevel <= upgradeCapOf(def, castleLevel, HARD_LIMITS.idolMaxLevel, HARD_LIMITS.buildingMaxLevel)
+				toLevel <= savedUpgradeCapOf(def, castleLevel, HARD_LIMITS.idolMaxLevel, HARD_LIMITS.buildingMaxLevel)
 			) {
 				buildingUpgrades.push({ x: bx, y: by, toLevel, remainingSec: remaining, building: at.tile.building });
 			}
@@ -632,7 +632,8 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 		for (let i = buildingUpgrades.length - 1; i >= 0; i--) {
 			const { x: ux, y: uy, toLevel: to } = buildingUpgrades[i];
 			const at = placed.find((p) => p.x === ux && p.y === uy);
-			if (to > 1 && (!at?.tile.building || to > upgradeCapOf(buildingDef(at.tile.building), castleLevel, idolMax, buildingMax))) buildingUpgrades.splice(i, 1);
+			if (to > 1 && (!at?.tile.building || to > savedUpgradeCapOf(buildingDef(at.tile.building), castleLevel, idolMax, buildingMax)))
+				buildingUpgrades.splice(i, 1);
 		}
 	}
 
