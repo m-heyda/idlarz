@@ -94,8 +94,8 @@ export interface TicketBank {
 	/** The number of the next ticket, and how many normal monsters this run has had (the first one comes sooner) */
 	nextN: number;
 	monstersMinted: number;
-	/** How many tiles a normal monster / the boss may stand on right now (from the last look at the map: `sitesKey` says which land that was). Monsters stop coming when they are all taken; unknown (never looked) means none come yet. `chest` counts the tiles a chest may stand on (absent in rows from before chests were placed here). */
-	sites?: { monster: number; boss: number; chest?: number; rock?: number };
+	/** How many tiles a normal monster / the boss may stand on right now (from the last look at the map: `sitesKey` says which land that was). Monsters stop coming when they are all taken; unknown (never looked) means none come yet. `chest` counts the tiles a chest may stand on (absent in rows from before chests were placed here). `free` is the owned land a monster or chest can stand on, counted from the real map at that look (`freeLand` of the map's own counts; absent in rows from before: the cap then uses the save's estimate). */
+	sites?: { monster: number; boss: number; chest?: number; rock?: number; free?: number };
 	sitesKey?: string;
 	/** Waiting rocks (absent in rows from before rocks) with their own timer; `rocksBroken` counts the ones broken this run (it seals each one's loot) */
 	rocks?: RockTicket[];
@@ -143,20 +143,29 @@ export const normalsOf = (bank: Pick<TicketBank, 'monsters'>): MonsterTicket[] =
 const ticketCount = (bank: TicketBank): number => bank.chests.length + bank.monsters.length;
 
 /**
- * How many more tickets may wait: the same share of the free land as the client's own spawn limit (monsters and chests together),
- * (`freeLand`, the client's own formula) estimated from the save's counts because the server never opens the map, and never more than `ticketCapMax` per kind.
+ * What the rules depend on: a different key means the land, the castle or the roster changed since the last look. The roster counts (`MONSTERS` size), so a bank counted before a new roster went live
+ * (hills, coast, lake, the jungle) is looked at again at once instead of waiting for the next purchase, and no monster is missed on tiles that only just became eligible.
+ */
+export const siteKey = (summary: { tilesOwned: number; castleLevel: number; rebirths: number }): string =>
+	`${summary.tilesOwned}:${summary.castleLevel}:${summary.rebirths}:r${Object.keys(MONSTERS).length}`;
+
+/**
+ * How many more tickets may wait: the same share of the free land as the client's own spawn limit (monsters and chests together), and never more than `ticketCapMax` per kind. The free land is counted from the real map at the last look
+ * (`bank.sites.free`, IDL-135) while that look is of the land the save describes now (`siteKey`); until the next look (the land just changed) and for a row from before it was counted, it is `freeLand` estimated from the save's counts.
  *
  * The room for new tickets: monsters and chests together hold at most 30% of the free land, at least 2, at most 40 tickets in all in a first run, 10 more per completed rebirth, 100 at most ({@link ticketCapMax}).
  *
  * @category Monsters/Spawning
  * @order 5
  */
-export const ticketCap = (ctx: BankContext): number => {
-	const free = freeLand(ctx.tilesOwned, 1, ctx.lakesOwned, ctx.castleLevel);
+export const ticketCap = (ctx: BankContext, bank?: Pick<TicketBank, 'sites' | 'sitesKey'>): number => {
+	const counted =
+		bank?.sites?.free !== undefined && bank.sitesKey === siteKey({ tilesOwned: ctx.tilesOwned, castleLevel: ctx.castleLevel, rebirths: ctx.rebirths ?? 0 });
+	const free = counted ? bank!.sites!.free! : freeLand(ctx.tilesOwned, 1, ctx.lakesOwned, ctx.castleLevel);
 	return Math.min(ticketCapMax(ctx.rebirths), Math.max(SPAWN_LIMIT.minAllowed, Math.floor(free * SPAWN_LIMIT.maxFraction)));
 };
 
-const ticketRoom = (bank: TicketBank, ctx: BankContext): number => Math.max(0, ticketCap(ctx) - ticketCount(bank));
+const ticketRoom = (bank: TicketBank, ctx: BankContext): number => Math.max(0, ticketCap(ctx, bank) - ticketCount(bank));
 
 /** Seconds between two monsters at this Luck (the base interval times the shared Luck factor). */
 export const monsterIntervalSec = (luck: number): number => COMBAT.spawn.intervalSec * spawnIntervalFactor(luck);

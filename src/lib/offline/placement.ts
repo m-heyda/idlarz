@@ -1,12 +1,22 @@
 import { BUILDINGS_FLAG } from '@/config/buildings';
 import { castleLevelOf, isInWard } from '@/lib/castleWard';
+import { freeTiles } from '@/lib/spawnLimits';
 import { chestSpots, pickChestSpot } from '@/lib/chests';
 import { MONSTERS } from '@/config/combatConfig';
 import { castleDistance } from '@/lib/distance';
 import { canSpawnOn, rollSpawnLevel, spawnTiles } from '@/lib/monsters';
 import type { PlayerProfile } from '@/lib/offline/fightTypes';
 import { growthCap, pickWeighted, spawnLevelCap, typeWeights } from '@/lib/offline/spawnWeights';
-import { monsterTypeOf, rocksOf, type ChestTicket, type MonsterKind, type MonsterTicket, type RockTicket, type TicketBank } from '@/lib/offline/tickets';
+import {
+	monsterTypeOf,
+	rocksOf,
+	siteKey,
+	type ChestTicket,
+	type MonsterKind,
+	type MonsterTicket,
+	type RockTicket,
+	type TicketBank,
+} from '@/lib/offline/tickets';
 import { pickRockSpot, rockSpots } from '@/lib/rocks';
 import type { Rng } from '@/lib/rng';
 import { unpackBody, type SaveBody } from '@/lib/saveFormat';
@@ -17,12 +27,7 @@ import { createWorld, getTile, type Placed, type World } from '@/utils/world';
 // save and the spawn rules of the monster (config/combatConfig `MonsterDef.spawn`: biomes, distance from the castle). The browser only
 // draws a monster where the ticket says. The map is a large row that is only read when it matters (see `needsLook`).
 
-/**
- * What the rules depend on: a different key means the land, the castle or the roster changed since the last look. The roster counts (`MONSTERS` size), so a bank counted before a new roster went live
- * (hills, coast, lake, the jungle) is looked at again at once instead of waiting for the next purchase, and no monster is missed on tiles that only just became eligible.
- */
-export const siteKey = (summary: { tilesOwned: number; castleLevel: number; rebirths: number }): string =>
-	`${summary.tilesOwned}:${summary.castleLevel}:${summary.rebirths}:r${Object.keys(MONSTERS).length}`;
+export { siteKey };
 
 type LandEntry = { x: number; y: number; biome: Tile['biome']; level?: number; chest?: boolean; building?: string; bl?: number };
 
@@ -97,6 +102,8 @@ export const placeTickets = (
 		boss: siteCount('boss'),
 		chest: chestSpots(world, noneTaken, castleLevel).length,
 		rock: rockSpots(world, noneTaken, castleLevel).length,
+		// the land a monster or chest can stand on, counted from the real map (the cap of tickets, `ticketCap`)
+		free: freeTiles(world, castleLevel),
 	};
 
 	const taken = new Set<string>();
