@@ -1427,7 +1427,7 @@ const UpgradesTab: React.FC<{ gold: number; setGold: (g: number) => void }> = ({
 
 /**
  * The merchant: tabs along the top with the gold purse on the right. Resources: stock ledger + trade ticket with slider. Goods: the shelf and your bag with quick sell. Upgrades: grouped tiles with
- * diamond level gems. Quests and Gambling are coming-soon pages. Everything is interactive on mock state (gold, stock, levels) so the flows can be tested.
+ * diamond level gems. Gambling is a coming-soon page. Everything is interactive on mock state (gold, stock, levels) so the flows can be tested.
  */
 export const MerchantView: React.FC<{ initialTab?: 'resources' | 'goods' | 'upgrades' }> = ({ initialTab = 'resources' }) => {
 	const [tab, setTab] = useState<string>(initialTab);
@@ -1446,7 +1446,6 @@ export const MerchantView: React.FC<{ initialTab?: 'resources' | 'goods' | 'upgr
 							{ id: 'resources', label: 'Resources' },
 							{ id: 'goods', label: 'Goods' },
 							{ id: 'upgrades', label: 'Upgrades', badge: 1 },
-							{ id: 'quests', label: 'Quests' },
 							{ id: 'gambling', label: 'Gambling' },
 						]}
 					/>
@@ -1459,12 +1458,6 @@ export const MerchantView: React.FC<{ initialTab?: 'resources' | 'goods' | 'upgr
 					<GoodsTab gold={gold} setGold={setGold} />
 				) : tab === 'upgrades' ? (
 					<UpgradesTab gold={gold} setGold={setGold} />
-				) : tab === 'quests' ? (
-					<ComingSoon
-						title='Quests'
-						icon={I('menu_achievements')}
-						text='The merchant will post jobs here: bring goods, hunt a beast, earn gold and rare rewards.'
-					/>
 				) : (
 					<ComingSoon title='Gambling' icon={I('menu_gems_pouch')} text='Dice, wheels and a risky wager or two. The back room is still being built.' />
 				)}

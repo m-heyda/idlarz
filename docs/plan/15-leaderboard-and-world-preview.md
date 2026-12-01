@@ -1,6 +1,6 @@
 # 15 · Preview map of another player's world (draft; the Rankings are built)
 
-The Rankings window is built (migration `player_rankings`, `GET /api/rankings`, six boards: Level, Rebirths, Crafting, Tiles, Kills and Deeds; Quests is a coming-soon tab) and is described by the JSDoc of `src/lib/rankings.ts`, `rankingsServer.ts` and the SQL in `supabase/migrations/player_rankings*.sql`. What is left is the **preview**: a player can peek at another player's generated world (biome layout and castle location only), from the eye icon of a Rankings row. Linear: IDL-115.
+The Rankings window is built (migration `player_rankings`, `GET /api/rankings`, six boards: Level, Rebirths, Crafting, Tiles, Kills and Deeds) and is described by the JSDoc of `src/lib/rankings.ts`, `rankingsServer.ts` and the SQL in `supabase/migrations/player_rankings*.sql`. What is left is the **preview**: a player can peek at another player's generated world (biome layout and castle location only), from the eye icon of a Rankings row. Linear: IDL-115.
 
 ## What is planned
 

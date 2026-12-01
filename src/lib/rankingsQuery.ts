@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryClient';
 import { networkFetch } from '@/lib/guestMode';
-import { RANKING_BOARDS, type RankingBoardAnswer, type RankingBoardId, type RankingRow } from '@/lib/rankings';
+import { type RankingBoardAnswer, type RankingBoardId, type RankingRow } from '@/lib/rankings';
 
 const isRow = (value: unknown): value is RankingRow =>
 	typeof value === 'object' &&
@@ -26,13 +26,12 @@ export const fetchRankings = async (board: RankingBoardId): Promise<RankingBoard
 
 /**
  * A board of the Rankings, cached per board (`QUERY_KEYS.rankings`): the first open of a tab loads it (the window shows skeleton rows), every later open of that tab is served from the cache. The server rebuilds the places once a day, so
- * a minute of freshness is plenty (the cache must not outlive a rebuild by long). A board that is not built yet (`soon`) is never fetched. A failed read throws, so the query retries once and then reports `isError`.
+ * a minute of freshness is plenty (the cache must not outlive a rebuild by long). A failed read throws, so the query retries once and then reports `isError`.
  */
 export const useRankings = (board: RankingBoardId) =>
 	useQuery<RankingBoardAnswer>({
 		queryKey: QUERY_KEYS.rankings(board),
 		staleTime: 60_000,
-		enabled: !RANKING_BOARDS.find((entry) => entry.id === board)?.soon,
 		queryFn: async () => {
 			const answer = await fetchRankings(board);
 			if (!answer) throw new Error('The rankings could not be loaded.');

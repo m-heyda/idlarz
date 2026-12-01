@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { api, freshGame, growTo, owned, setResources, store, tileAt, rawSnapshot } from '../helpers';
 import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '../../src/config/castle';
 import { CLICK_LADDER, INITIAL_RESOURCES, STARTING_GEMS } from '../../src/config/economy';
-import { EMBER_DISABLED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../../src/config/rebirth';
+import { EMBER_RETIRED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../../src/config/rebirth';
 import { calculateTileCost } from '../../src/utils/game/costs';
 import { castleUpgradeDuration } from '../../src/utils/game/castle';
 import { effectiveTileDiscount, tileDiscountCap, emberGain, rebirthStatus, emberSpent, emberUpgradeCost, emberIncomeBonus } from '../../src/utils/game/rebirth';
@@ -142,8 +142,8 @@ test('the shop: cost curve, max level, not enough points, validated ids', () => 
 	assert.equal(api().buyEmberUpgrade('nonsense' as EmberUpgradeId), false);
 	for (const id of Object.keys(EMBER_UPGRADES) as EmberUpgradeId[]) {
 		const before = api().prestige.legacyPoints;
-		if (EMBER_DISABLED.has(id)) {
-			assert.equal(api().buyEmberUpgrade(id), false, `${id} is disabled until quests exist`);
+		if (EMBER_RETIRED.has(id)) {
+			assert.equal(api().buyEmberUpgrade(id), false, `${id} is retired and cannot be bought`);
 			continue;
 		}
 		assert.equal(api().buyEmberUpgrade(id), true);

@@ -10,22 +10,20 @@ import { calculateParagon } from '@/utils/game/character';
 // Pure rules of the Rankings (no store, no server): the boards, the 24-hour movement arrows and how a stored row becomes what the window shows. The database side is
 // `refresh_rankings()` (supabase/migrations/player_rankings.sql); the route is /api/rankings.
 
-export type RankingBoardId = 'level' | 'rebirths' | 'crafting' | 'tiles' | 'kills' | 'quests' | 'deeds';
+export type RankingBoardId = 'level' | 'rebirths' | 'crafting' | 'tiles' | 'kills' | 'deeds';
 
-/** The boards that have data */
-export type LiveBoardId = Exclude<RankingBoardId, 'quests'>;
+/** A board the server answers (the same set as `RankingBoardId`) */
+export type LiveBoardId = RankingBoardId;
 
 export interface RankingBoardInfo {
 	id: RankingBoardId;
 	label: string;
 	/** What the number on a row means (the window's column heading) */
 	valueLabel: string;
-	/** Not built yet: the tab shows "coming soon" and the route refuses it */
-	soon: boolean;
 }
 
 /**
- * The tabs of the Rankings window, in order. A board with `soon` is a placeholder (Quests: it needs the quest system first).
+ * The tabs of the Rankings window, in order. Every board has data.
  *
  * Every board lists the first 50 places of the players on the current chapter (test accounts never; only games reset since the last full reset), plus the asking player's own place below it. The places are rebuilt once per 24 hours (`refresh_rankings()`, run by the first request after that), and each row shows the change since the rebuild before.
  * Ties are broken in this order:
@@ -40,19 +38,18 @@ export interface RankingBoardInfo {
  * @title The boards
  */
 export const RANKING_BOARDS: readonly RankingBoardInfo[] = [
-	{ id: 'level', label: 'Level', valueLabel: 'Level', soon: false },
-	{ id: 'rebirths', label: 'Rebirths', valueLabel: 'Rebirths', soon: false },
-	{ id: 'crafting', label: 'Crafting', valueLabel: 'Crafting level', soon: false },
-	{ id: 'tiles', label: 'Tiles', valueLabel: 'Most tiles', soon: false },
-	{ id: 'kills', label: 'Kills', valueLabel: 'Monsters killed', soon: false },
-	{ id: 'quests', label: 'Quests', valueLabel: 'Quests', soon: true },
-	{ id: 'deeds', label: 'Deeds', valueLabel: 'Deed points', soon: false },
+	{ id: 'level', label: 'Level', valueLabel: 'Level' },
+	{ id: 'rebirths', label: 'Rebirths', valueLabel: 'Rebirths' },
+	{ id: 'crafting', label: 'Crafting', valueLabel: 'Crafting level' },
+	{ id: 'tiles', label: 'Tiles', valueLabel: 'Most tiles' },
+	{ id: 'kills', label: 'Kills', valueLabel: 'Monsters killed' },
+	{ id: 'deeds', label: 'Deeds', valueLabel: 'Deed points' },
 ];
 
-/** The boards that have data, the only ones the route answers */
-export const LIVE_BOARD_IDS: readonly LiveBoardId[] = RANKING_BOARDS.filter((board) => !board.soon).map((board) => board.id as LiveBoardId);
+/** The boards the route answers (every board; a name that is not one is a 400) */
+export const LIVE_BOARD_IDS: readonly RankingBoardId[] = RANKING_BOARDS.map((board) => board.id);
 
-export const isLiveBoard = (value: unknown): value is LiveBoardId => typeof value === 'string' && (LIVE_BOARD_IDS as readonly string[]).includes(value);
+export const isLiveBoard = (value: unknown): value is RankingBoardId => typeof value === 'string' && (LIVE_BOARD_IDS as readonly string[]).includes(value);
 
 /** How many places a board lists (the player's own place is added below it when it is further down) */
 export const RANKING_LIMIT = 50;

@@ -10,7 +10,7 @@ import type { MerchantTab } from '@/types/game';
 import { merchantLevel, merchantUpgradeCost } from '@/utils/game/merchant';
 import GameWindow from '../GameWindow';
 import MerchantGoodsTab from './MerchantGoodsTab';
-import { MerchantGamblingTab, MerchantQuestsTab } from './MerchantPlaceholders';
+import { MerchantGamblingTab } from './MerchantPlaceholders';
 import MerchantResourcesTab from './MerchantResourcesTab';
 import MerchantUpgradesTab from './MerchantUpgradesTab';
 
@@ -18,7 +18,6 @@ const TABS: { id: MerchantTab; label: string; title: string }[] = [
 	{ id: 'resources', label: 'Resources', title: 'Sell your resources for gold, or buy them back in packs' },
 	{ id: 'goods', label: 'Goods', title: 'Gear and potions on one shelf that changes through the day, and selling from your bag' },
 	{ id: 'upgrades', label: 'Upgrades', title: 'Click power and permanent merchant bonuses' },
-	{ id: 'quests', label: 'Quests', title: 'Take on special assignments for rewards' },
 	{ id: 'gambling', label: 'Gambling', title: 'Test your luck for a chance at riches' },
 ];
 
@@ -36,7 +35,7 @@ const useAffordableUpgrades = (): number =>
 	});
 
 /**
- * The Merchant window (design system `WindowShell`, window id `merchant`): tabs along the top and the gold purse. Resources is the new ledger and trade ticket, Goods the shelf and quick sell, Upgrades the tiles with diamond levels, and Quests and Gambling are coming-soon pages (Gambling still reports the visit for its deed).
+ * The Merchant window (design system `WindowShell`, window id `merchant`): tabs along the top and the gold purse. Resources is the new ledger and trade ticket, Goods the shelf and quick sell, Upgrades the tiles with diamond levels, and Gambling is a coming-soon page (it still reports the visit for its deed).
  */
 const MerchantWindow: React.FC = () => {
 	const tab = useUiStore((state) => state.merchantTab);
@@ -64,8 +63,6 @@ const MerchantWindow: React.FC = () => {
 				<MerchantGoodsTab />
 			) : tab === 'upgrades' ? (
 				<MerchantUpgradesTab />
-			) : tab === 'quests' ? (
-				<MerchantQuestsTab />
 			) : (
 				<MerchantGamblingTab />
 			)}

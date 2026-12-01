@@ -3,7 +3,7 @@ import { sortedCostEntries } from '@/catalog';
 import { useUiStore } from '@/stores/uiStore';
 import { useWindowStore } from '@/stores/windowStore';
 import { useGameStore } from '@/stores/gameStore';
-import { EMBER_DISABLED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '@/config/rebirth';
+import { EMBER_UPGRADES, REBIRTH, type LiveEmberUpgradeId } from '@/config/rebirth';
 import { limitOf } from '@/lib/limits';
 import { castleModifier } from '@/utils/game/castle';
 import { economyTiles } from '@/utils/game/tiles';
@@ -30,7 +30,7 @@ import EmberIcon from '../EmberIcon';
 const pct = (n: number, digits = 0) => (Math.abs(n * 100) >= 5000 ? formatPercent(n * 100) : `${tidy((n * 100).toFixed(digits))}%`);
 
 /** What an Ember shop upgrade gives at level `n` (a tile shows it for the level now and for the next one) */
-const levelText: Record<EmberUpgradeId, (levels: number) => string> = {
+const levelText: Record<LiveEmberUpgradeId, (levels: number) => string> = {
 	thrift: (n) => `-${pct(n * EMBER_UPGRADES.thrift.effectPerLevel)} tile and building cost (with Charisma at most -${REBIRTH.discountCapPercent}%)`,
 	charter: (n) =>
 		`The tile discount can go up to ${Math.min(REBIRTH.discountMaxPercent, REBIRTH.discountCapPercent + n * EMBER_UPGRADES.charter.effectPerLevel)}% (Charisma, Thrift and Bulk Discount add up)`,
@@ -75,8 +75,6 @@ const levelText: Record<EmberUpgradeId, (levels: number) => string> = {
 	buildslots: (n) =>
 		`+${n * EMBER_UPGRADES.buildslots.effectPerLevel} copy of every Producer and Extractor on the map (1 at the start, 4 at most with the Gem shop)`,
 	craftslots: (n) => `+${n * EMBER_UPGRADES.craftslots.effectPerLevel} crafting queue slot (3 at the start, 5 at most)`,
-	questrarity: () => 'A better chance of a higher quest rarity (comes with quests)',
-	questslots: () => 'More active quests at once (comes with quests)',
 };
 
 type RebirthTab = 'rebirth' | 'shop';
@@ -85,7 +83,7 @@ type RebirthTab = 'rebirth' | 'shop';
  * The Ember shop's sections, in display order. A section lists the upgrades (ids of `EMBER_UPGRADES`) that belong to it; this is presentation only. To add a bonus, add it to `EMBER_UPGRADES`
  * and put its id in a section here; an empty section shows `empty` until the first upgrade of that kind exists.
  */
-const EMBER_CATEGORIES: readonly { id: string; label: string; ids: readonly EmberUpgradeId[]; empty?: string }[] = [
+const EMBER_CATEGORIES: readonly { id: string; label: string; ids: readonly LiveEmberUpgradeId[]; empty?: string }[] = [
 	{
 		id: 'economy',
 		label: 'Economy',
@@ -95,7 +93,6 @@ const EMBER_CATEGORIES: readonly { id: string; label: string; ids: readonly Embe
 	{ id: 'caps', label: 'Caps and builders', ids: ['castlecap', 'buildcap', 'idolcap', 'extrabuilder', 'buildslots', 'craftslots', 'decree'] },
 	{ id: 'battle', label: 'Battle', ids: ['tempo', 'precision', 'execution', 'brawn', 'sorcery', 'bloodthirst', 'vigor', 'potion', 'battlequeue'] },
 	{ id: 'utility', label: 'Utility', ids: ['deeppockets', 'workbench', 'nightshift', 'thrifty'] },
-	{ id: 'quests', label: 'Quests (coming soon)', ids: ['questrarity', 'questslots'] },
 ];
 
 /**
@@ -341,7 +338,6 @@ const RebirthDialog: React.FC = () => {
 									// a one-time upgrade granted for free (an account from before the reworked shop) shows as owned
 									const level = prestige.upgrades[id] ?? (prestige.grants?.includes(id) ? 1 : 0);
 									const maxed = level >= def.maxLevel;
-									const locked = EMBER_DISABLED.has(id); // quests are not in the game yet
 									const cost = emberUpgradeCost(id, level);
 									return (
 										<UpgradeTile
@@ -359,8 +355,7 @@ const RebirthDialog: React.FC = () => {
 												</span>
 											}
 											have={prestige.legacyPoints}
-											state={locked ? 'short' : undefined}
-											shortText={locked ? 'Coming soon' : `Need ${formatHeaderAmount(Math.max(0, cost - prestige.legacyPoints))} more`}
+											shortText={`Need ${formatHeaderAmount(Math.max(0, cost - prestige.legacyPoints))} more`}
 											maxLabel='Max level'
 											onBuy={() => {
 												buyEmberUpgrade(id);

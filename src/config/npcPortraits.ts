@@ -2,7 +2,7 @@
  * The NPC portraits: 12 small bust pictures (48x48, transparent, Sprite Fusion) in `public/pixel/portraits/`, named `npc_<who>`. They are NOT the 40x40 bust frame of
  * the avatars: keep them at their own size, drawn with `image-rendering: pixelated` (class `pixelated`).
  * None is shown in the game right now (the Merchant window dropped its per-tab face); they stay in the asset library (category Portraits) as ready faces for
- * a future quest giver, innkeeper, blacksmith or dialogue.
+ * a future innkeeper, blacksmith or dialogue.
  *
  * @category Architecture/Art
  * @order 4

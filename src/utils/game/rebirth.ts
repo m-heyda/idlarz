@@ -12,7 +12,7 @@ import { economyTiles } from '@/utils/game/tiles';
 
 export const EMPTY_PRESTIGE: PrestigeState = { rebirths: 0, legacyPoints: 0, legacyEarned: 0, upgrades: {}, shopVersion: SHOP_VERSION };
 
-export { emberDisabled, emberEffect, emberLevel, emberOwned } from '@/utils/game/emberEffects';
+export { emberEffect, emberLevel, emberOwned } from '@/utils/game/emberEffects';
 
 /**
  * Base gold per second a new run starts with from the Starting Treasury (0 without it): 1, 5, 10, 20, 35 by level. It replaces the realm's base gold (`BASE_GENERATION_RATES.gold`)

@@ -292,7 +292,7 @@ export interface TileProps {
 	canAfford?: boolean;
 }
 
-export type MerchantTab = 'resources' | 'goods' | 'upgrades' | 'quests' | 'gambling';
+export type MerchantTab = 'resources' | 'goods' | 'upgrades' | 'gambling';
 
 /** The merchant's shuffling shelf: gear offers rolled at `at` (play seconds); the price is derived from the item, never saved */
 export interface MerchantStock {

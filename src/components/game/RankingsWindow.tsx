@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BadgePic, ComingSoon, NickName } from '../../../packages/design-system/src/components/composites';
+import { BadgePic, NickName } from '../../../packages/design-system/src/components/composites';
 import { Tabs } from '../../../packages/design-system/src/components/primitives';
 import { badgePicSrc } from '@/catalog/badges';
 import { nickColorValue } from '@/config/nickColors';
@@ -11,10 +11,6 @@ import { useRankings } from '@/lib/rankingsQuery';
 import { isGuestSession } from '@/lib/guestMode';
 import AvatarArt from './AvatarArt';
 import GameWindow from './GameWindow';
-
-const SOON_TEXT: Partial<Record<RankingBoardId, string>> = {
-	quests: 'Who has finished the most quests. Quests are not in the game yet, so there is nothing to rank.',
-};
 
 /** The number of a row: level and crafting level read "Lv 87", the rest is a plain count */
 const valueText = (board: RankingBoardId, value: number): string => (board === 'level' || board === 'crafting' ? `Lv ${value}` : value.toLocaleString('en-US'));
@@ -128,31 +124,19 @@ const LiveBoard: React.FC<{ board: RankingBoardId }> = ({ board }) => {
 };
 
 /**
- * The Rankings: one tab per board (`RANKING_BOARDS`), a zebra list of the best heroes with their avatar, coloured name, admin mark, title and badge, the board's number and the move since the last daily rebuild. Quests is a
- * "coming soon" tab. The data is `GET /api/rankings`, cached per board by `useRankings`.
+ * The Rankings: one tab per board (`RANKING_BOARDS`), a zebra list of the best heroes with their avatar, coloured name, admin mark, title and badge, the board's number and the move since the last daily rebuild. The data is `GET /api/rankings`, cached per board by `useRankings`.
  */
 const RankingsWindow: React.FC = () => {
 	const [tab, setTab] = useState<RankingBoardId>('level');
-	const info = RANKING_BOARDS.find((entry) => entry.id === tab);
 	return (
 		<GameWindow
 			id='rankings'
 			title='Rankings'
 			width={620}
 			height={560}
-			bar={
-				<Tabs
-					active={tab}
-					onChange={(id) => setTab(id as RankingBoardId)}
-					items={RANKING_BOARDS.map((entry) => ({ id: entry.id, label: entry.label, title: entry.soon ? 'Coming soon' : undefined }))}
-				/>
-			}
+			bar={<Tabs active={tab} onChange={(id) => setTab(id as RankingBoardId)} items={RANKING_BOARDS.map((entry) => ({ id: entry.id, label: entry.label }))} />}
 		>
-			{info?.soon ? (
-				<ComingSoon title={info.label} icon={pixelIconSrc('menu_rankings')} text={SOON_TEXT[tab] ?? 'Nothing to show yet.'} />
-			) : (
-				<Board board={tab} />
-			)}
+			<Board board={tab} />
 		</GameWindow>
 	);
 };
