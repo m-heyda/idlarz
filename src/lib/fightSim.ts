@@ -13,6 +13,7 @@ import { runCombat, type CombatEnv } from '@/lib/offline/fight';
 import { freshCombat, type FightEvent } from '@/lib/offline/fightTypes';
 import { newLedger } from '@/lib/offline/ledger';
 import type { Skillbook } from '@/lib/offline/skillbook';
+import type { LifetimeStats } from '@/lib/offline/stats';
 import type { MonsterKind, MonsterTicket } from '@/lib/offline/tickets';
 import { savedVitals } from '@/lib/offline/profile';
 import { plainItem as plain } from '@/lib/itemInstance';
@@ -112,6 +113,8 @@ export interface SimResult {
 	hpLeftFraction: number;
 	/** The skill XP the fight gave, by skill (the skills' casts that did something; empty without skills) */
 	skillXp: Record<string, number>;
+	/** The lifetime counters after the fight (what a kill counted: skill fragments, bosses, ...) */
+	stats: LifetimeStats;
 }
 
 const SECRET = 'fight-sim-secret-0123456789';
@@ -231,9 +234,9 @@ export const simulateFight = ({
 	const hp = state.combat!.hp;
 	const skillXp: Record<string, number> = {};
 	for (const [id, xp] of Object.entries(state.stats.skillbook.xp)) skillXp[id] = xp - (ledger.stats.skillbook.xp[id] ?? 0);
-	if (!end) return { won: false, outcome: 'stalled', timeSec: now - START, hpLeftFraction: hp / maxHp, skillXp };
+	if (!end) return { won: false, outcome: 'stalled', timeSec: now - START, hpLeftFraction: hp / maxHp, skillXp, stats: state.stats };
 	const outcome = end.kind as 'won' | 'defeated' | 'timeout';
-	return { won: outcome === 'won', outcome, timeSec: end.t - START, hpLeftFraction: outcome === 'won' ? hp / maxHp : 0, skillXp };
+	return { won: outcome === 'won', outcome, timeSec: end.t - START, hpLeftFraction: outcome === 'won' ? hp / maxHp : 0, skillXp, stats: state.stats };
 };
 
 export interface SimSummary {
