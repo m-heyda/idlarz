@@ -1,6 +1,7 @@
-import { SKILLS, type SkillId } from '@/catalog/skills';
-import { SKILL_XP } from '@/catalog/skillRoster';
-import { addSkillXp } from '@/lib/offline/skillbook';
+import { SKILLS } from '@/catalog/skills';
+import { SKILL_ROSTER, SKILL_XP, skillAtLevel, type RosterSkillId } from '@/catalog/skillRoster';
+import { SKILL_EFFECT_SEC } from '@/catalog/skillEffects';
+import { addSkillXp, isUsable, skillLevel } from '@/lib/offline/skillbook';
 import { COMBAT } from '@/config/combatConfig';
 import { ITEM_CATALOG } from '@/catalog';
 import { quickHealOf } from '@/catalog/buffs';
@@ -9,7 +10,7 @@ import { armorAfterPen, armorReduction, autoUseUnlocked, leechHealAmount, mitiga
 import { isBoss, modifiersOf, monsterStats, potionCooldownAgainst } from '@/lib/monsters';
 import { masteryBonusesFor, type MasteryTotals } from '@/lib/mastery';
 import { EPS, levelNow, maxHpNow, pushEvent, regenGain, rngFor, stockOf, type FightCtx } from '@/lib/offline/fightContext';
-import type { CombatCommand, PlayerProfile, QueueResult } from '@/lib/offline/fightTypes';
+import type { CombatCommand, FightRecord, PlayerProfile, QueueResult, SkillFx } from '@/lib/offline/fightTypes';
 import { engageTicket, queueTicket, restFor, unqueueTicket } from '@/lib/offline/fightTargets';
 import { takeOne } from '@/lib/offline/inventory';
 import { payKill } from '@/lib/offline/reward';
@@ -34,7 +35,9 @@ const masteryOf = (ctx: FightCtx, f: NonNullable<FightCtx['c']['fight']>): Maste
 
 const tickCooldowns = (ctx: FightCtx, dt: number): void => {
 	const c = ctx.c;
-	c.cd = { heal: Math.max(0, c.cd.heal - dt), stun: Math.max(0, c.cd.stun - dt), potion: Math.max(0, c.cd.potion - dt) };
+	const next = { ...c.cd };
+	for (const key of Object.keys(next) as (keyof typeof next)[]) next[key] = Math.max(0, (next[key] ?? 0) - dt);
+	c.cd = next;
 };
 
 /** The profile a potion is judged on: the open fight's frozen numbers, else the saved ones. */
@@ -66,15 +69,109 @@ export const drink = (ctx: FightCtx, t: number, id: string): boolean => {
  * Skill XP for a cast that did something (IDL-416): `SKILL_XP.perCooldownSec` per second of the skill's cooldown, so every skill earns about the same XP per minute when cast on cooldown. Written into the skillbook of the
  * ledger's lifetime stats, so offline fights (which cast through this same code) count and a rebirth keeps it.
  */
-const earnSkillXp = (ctx: FightCtx, id: SkillId): void => {
+const earnSkillXp = (ctx: FightCtx, id: RosterSkillId, cooldownSec: number): void => {
 	const stats = ctx.ledger.stats;
-	const skillbook = addSkillXp(stats.skillbook, id, SKILL_XP.perCooldownSec * SKILLS[id].cooldownSec);
+	const skillbook = addSkillXp(stats.skillbook, id, SKILL_XP.perCooldownSec * cooldownSec);
 	if (skillbook !== stats.skillbook) ctx.ledger = { ...ctx.ledger, stats: { ...stats, skillbook } };
 };
 
-export const cast = (ctx: FightCtx, t: number, id: SkillId): boolean => {
+/** The hero's frozen hit, times the multiple, with the Bestiary mastery bonus against this monster (the damage caps are already in `profile.hit`). */
+const skillHitOf = (ctx: FightCtx, f: FightRecord, mult: number): number => f.profile.hit * mult * (1 + masteryOf(ctx, f).damage / 100);
+
+/** What the monster's armor leaves of a hit (a hit is never under 1, as for a swing). */
+const afterArmor = (f: FightRecord, raw: number): number => {
+	const armor = armorAfterPen(monsterStats(f.type, f.level, f.elapsed).armor, f.profile.armorPenPct);
+	return armor > 0 ? Math.max(1, round1(raw * (1 - armorReduction(armor)))) : raw;
+};
+
+/**
+ * One strike of the hero on the open fight's monster: the rolled swing (crit and super crit), the mastery bonus and the armor, then the monster's HP, Life Leech and a legendary's Burn. The player's own swings and Chain Orbs
+ * both land here, so a strike of a skill is a strike like any other. `critPoints` is the crit chance a Starburst adds (0 to 100).
+ */
+const strike = (ctx: FightCtx, t: number, f: FightRecord, hit: number, critPoints: number): number => {
+	const p = f.profile;
+	const rolled = swing(hit, { crit: Math.min(1, p.crit + critPoints / 100), superCrit: p.superCrit }, p.critExtra, rngFor(ctx, f));
+	const kind = rolled.crit === 'none' ? 'hit' : rolled.crit;
+	// Bestiary mastery: a permanent bonus against this monster (and its biome once the goal is claimed), `masteryBonusesFor`
+	const raw = rolled.damage * (1 + masteryOf(ctx, f).damage / 100);
+	const damage = afterArmor(f, raw);
+	f.monsterHp = Math.max(0, f.monsterHp - damage);
+	if (p.leechPct > 0) ctx.c.hp = Math.min(p.maxHp, ctx.c.hp + leechHealAmount(damage, p.leechPct));
+	// a critical hit sets the monster alight for BURN_SEC; a new one refreshes it with its own hit (never stacks)
+	if (p.burnPct && rolled.crit !== 'none') f.burn = { leftSec: BURN_SEC, perSec: (damage * p.burnPct) / 100 };
+	pushEvent(ctx, t, kind, { amount: damage });
+	return damage;
+};
+
+/**
+ * A cast of a Skills v2 skill (IDL-417), judged like Heal and Stun: the character level, the cooldown and the mana, and in a fight only. The skill has to be usable by the account (`isUsable`: its class, or unlocked with a core) and the
+ * numbers are its level's (`skillAtLevel`). A cast spends mana and starts the cooldown even when the monster resists it (Evil Eye); XP is earned only when the cast did something.
+ * Returns false (nothing spent) when the skill cannot be cast now. No slot or loadout is checked here: the route that lets a player cast these comes with the slots (IDL-419, 420).
+ */
+const castRoster = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
+	const c = ctx.c;
+	const f = c.fight;
+	const book = ctx.ledger.stats.skillbook;
+	if (!f || f.monsterHp <= 0 || !isUsable(book, id, levelNow(ctx), ctx.env.stored.core.playerClass)) return false;
+	const s = skillAtLevel(id, skillLevel(book, id));
+	if ((c.cd[id] ?? 0) > 0 || c.mp < s.manaCost) return false;
+	const fx: SkillFx = { ...f.skillFx };
+	let did = true;
+	switch (SKILL_ROSTER[id].effect) {
+		case 'burn':
+			fx.burn = { leftSec: SKILL_EFFECT_SEC.burnSec, perSec: skillHitOf(ctx, f, s.power) };
+			break;
+		case 'poison':
+			fx.poison = { leftSec: SKILL_EFFECT_SEC.poisonSec, perSec: skillHitOf(ctx, f, s.power) };
+			break;
+		case 'curse': {
+			const resist = monsterStats(f.type, f.level).stunResist;
+			if (resist > 0 && rngFor(ctx, f)() * 100 < resist) {
+				pushEvent(ctx, t, 'resist');
+				did = false;
+			} else fx.curse = { leftSec: SKILL_EFFECT_SEC.curseSec, pct: s.power * 100 };
+			break;
+		}
+		case 'ward':
+			fx.ward = { hp: s.power * f.profile.maxHp, leftSec: SKILL_EFFECT_SEC.wardSec };
+			break;
+		case 'delayedHit':
+			fx.meteor = { inSec: SKILL_EFFECT_SEC.delayedHitSec, mult: s.power };
+			break;
+		case 'attackSpeed':
+			fx.haste = { leftSec: SKILL_EFFECT_SEC.hasteSec, pct: s.power };
+			break;
+		case 'critBoost':
+			fx.focus = { leftSec: SKILL_EFFECT_SEC.focusSec, points: s.power };
+			break;
+		case 'hit': {
+			const damage = afterArmor(f, skillHitOf(ctx, f, s.power));
+			f.monsterHp = Math.max(0, f.monsterHp - damage);
+			pushEvent(ctx, t, 'skill', { id, amount: damage });
+			break;
+		}
+		case 'doubleStrike': {
+			// two strikes, the second a share of a hit; the kill, if it is one, is paid on the next step
+			const first = strike(ctx, t, f, f.profile.hit, fx.focus?.points ?? 0);
+			if (f.monsterHp > 0) strike(ctx, t, f, f.profile.hit * s.power, fx.focus?.points ?? 0);
+			pushEvent(ctx, t, 'skill', { id, amount: first });
+			break;
+		}
+		default:
+			return false;
+	}
+	f.skillFx = fx;
+	if (did) earnSkillXp(ctx, id, s.cooldownSec);
+	c.mp -= s.manaCost;
+	c.cd[id] = s.cooldownSec;
+	return true;
+};
+
+export const cast = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
+	if (id !== 'heal' && id !== 'stun') return castRoster(ctx, t, id);
 	const c = ctx.c;
 	const skill = SKILLS[id];
+
 	if (!skill || levelNow(ctx) < skill.unlockLevel || c.cd[id] > 0 || c.mp < skill.manaCost) return false;
 	if (skill.fightOnly && !c.fight) return false;
 	if (id === 'heal') {
@@ -84,14 +181,14 @@ export const cast = (ctx: FightCtx, t: number, id: SkillId): boolean => {
 		c.hp += healed;
 		pushEvent(ctx, t, 'heal', { amount: Math.round(healed) });
 		// a heal only teaches in a fight: out of one it would be farmed by idling just under full HP
-		if (c.fight) earnSkillXp(ctx, id);
+		if (c.fight) earnSkillXp(ctx, id, skill.cooldownSec);
 	} else if (c.fight) {
 		const stats = monsterStats(c.fight.type, c.fight.level);
 		if (stats.stunResist > 0 && rngFor(ctx, c.fight)() * 100 < stats.stunResist) pushEvent(ctx, t, 'resist');
 		else {
 			c.fight.stunLeft = skill.stunSec ?? 0;
 			pushEvent(ctx, t, 'stun', { amount: skill.stunSec ?? 0 });
-			earnSkillXp(ctx, id);
+			earnSkillXp(ctx, id, skill.cooldownSec);
 		}
 	}
 	c.mp -= skill.manaCost;
@@ -176,6 +273,37 @@ const tickPoison = (
 };
 
 /**
+ * The skill effects that work on the monster, for one tick: the burn and the poison (damage over time, no armor), the meteor that lands when its delay is over, and every timer counting down. The effects are replaced by new objects,
+ * never changed in place, so a projected copy of the fight cannot disturb the real one. A monster they finish is paid on this step, before it swings.
+ */
+const tickSkillFx = (ctx: FightCtx, t: number, dt: number, f: FightRecord): void => {
+	const fx = f.skillFx;
+	if (!fx) return;
+	const next: SkillFx = {};
+	for (const key of ['burn', 'poison'] as const) {
+		const dot = fx[key];
+		if (!dot) continue;
+		const live = Math.min(dt, dot.leftSec);
+		f.monsterHp = Math.max(0, f.monsterHp - dot.perSec * live);
+		if (dot.leftSec - live > EPS) next[key] = { ...dot, leftSec: dot.leftSec - live };
+	}
+	if (fx.meteor) {
+		if (fx.meteor.inSec - dt > EPS) next.meteor = { ...fx.meteor, inSec: fx.meteor.inSec - dt };
+		else if (f.monsterHp > 0) {
+			const damage = afterArmor(f, skillHitOf(ctx, f, fx.meteor.mult));
+			f.monsterHp = Math.max(0, f.monsterHp - damage);
+			pushEvent(ctx, t, 'skill', { id: 'void_meteor', amount: damage });
+		}
+	}
+	if (fx.curse && fx.curse.leftSec - dt > EPS) next.curse = { ...fx.curse, leftSec: fx.curse.leftSec - dt };
+	if (fx.ward && fx.ward.leftSec - dt > EPS && fx.ward.hp > 0) next.ward = { ...fx.ward, leftSec: fx.ward.leftSec - dt };
+	if (fx.haste && fx.haste.leftSec - dt > EPS) next.haste = { ...fx.haste, leftSec: fx.haste.leftSec - dt };
+	if (fx.focus && fx.focus.leftSec - dt > EPS) next.focus = { ...fx.focus, leftSec: fx.focus.leftSec - dt };
+	if (Object.keys(next).length > 0) f.skillFx = next;
+	else delete f.skillFx;
+};
+
+/**
  * One tick of the open fight. Returns when the fight ended.
  *
  * One tick of the open fight, in the order of the numbered list on {@link runCombat}.
@@ -214,22 +342,18 @@ export const fightStep = (ctx: FightCtx, t: number, dt: number): void => {
 		if (f.burn.leftSec <= EPS) delete f.burn;
 	}
 
+	// Skills v2: what the effects do this tick is read before their timers run down (a Whirlwind or a Starburst that ends this tick still works for it)
+	const haste = 1 + (f.skillFx?.haste?.pct ?? 0) / 100;
+	const focus = f.skillFx?.focus?.points ?? 0;
+	const curse = 1 - Math.min(100, f.skillFx?.curse?.pct ?? 0) / 100;
+	tickSkillFx(ctx, t, dt, f);
+
 	// the player's swings
 	f.playerTimer += dt;
-	const period = 1 / Math.max(0.05, p.attacksPerSec);
+	const period = 1 / Math.max(0.05, p.attacksPerSec * haste);
 	while (f.playerTimer >= period - EPS && f.monsterHp > 0) {
 		f.playerTimer -= period;
-		const rolled = swing(p.hit, { crit: p.crit, superCrit: p.superCrit }, p.critExtra, rngFor(ctx, f));
-		const kind = rolled.crit === 'none' ? 'hit' : rolled.crit;
-		// Bestiary mastery: a permanent bonus against this monster (and its biome once the goal is claimed), `masteryBonusesFor`
-		const raw = rolled.damage * (1 + masteryOf(ctx, f).damage / 100);
-		const armor = armorAfterPen(monster.armor, p.armorPenPct);
-		const damage = armor > 0 ? Math.max(1, round1(raw * (1 - armorReduction(armor)))) : raw;
-		f.monsterHp = Math.max(0, f.monsterHp - damage);
-		if (p.leechPct > 0) c.hp = Math.min(p.maxHp, c.hp + leechHealAmount(damage, p.leechPct));
-		// a critical hit sets the monster alight for BURN_SEC; a new one refreshes it with its own hit (never stacks)
-		if (p.burnPct && rolled.crit !== 'none') f.burn = { leftSec: BURN_SEC, perSec: (damage * p.burnPct) / 100 };
-		pushEvent(ctx, t, kind, { amount: damage });
+		strike(ctx, t, f, p.hit, focus);
 	}
 	if (f.monsterHp <= 0) {
 		const paid = payKill(env.secret, env.userId, ctx.ledger, env.stored, f.n, t, { elapsedSec: f.elapsed, flawless: !(f.hurt && f.hurt > 0) });
@@ -272,7 +396,14 @@ export const fightStep = (ctx: FightCtx, t: number, dt: number): void => {
 			continue;
 		}
 		const crit = monster.critChance > 0 && rng() >= 1 - monster.critChance / 100;
-		const amount = round1(mitigate(crit ? Math.round(monster.attack * monster.critMult) : monster.attack, p.armor) * (1 - masteryOf(ctx, f).defense / 100));
+		const dealt = round1(
+			mitigate(crit ? Math.round(monster.attack * monster.critMult) : monster.attack, p.armor) * (1 - masteryOf(ctx, f).defense / 100) * curse,
+		);
+		// Jade Spire: the ward takes the hit first
+		const ward = f.skillFx?.ward;
+		const absorbed = ward ? Math.min(ward.hp, dealt) : 0;
+		if (ward) f.skillFx = { ...f.skillFx, ward: { ...ward, hp: ward.hp - absorbed } };
+		const amount = round1(dealt - absorbed);
 		c.hp = Math.max(0, c.hp - amount);
 		f.hurt = (f.hurt ?? 0) + amount;
 		pushEvent(ctx, t, 'hurt', { amount, crit });
