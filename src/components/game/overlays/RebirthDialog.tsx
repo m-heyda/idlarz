@@ -64,7 +64,7 @@ const levelText: Record<EmberUpgradeId, (levels: number) => string> = {
 	potion: () => 'Auto-potion: the hero drinks potions on their own in a fight (one-time)',
 	castlecap: (n) => `Castle level cap ${10 + n * EMBER_UPGRADES.castlecap.effectPerLevel}`,
 	buildcap: (n) => `Producers and Extractors go up to level ${5 + n * EMBER_UPGRADES.buildcap.effectPerLevel} (the castle level still gates each level)`,
-	idolcap: (n) => `Idols go up to level ${5 + n * EMBER_UPGRADES.idolcap.effectPerLevel}`,
+	idolcap: (n) => `Idols go up to level ${5 + n * EMBER_UPGRADES.idolcap.effectPerLevel} (the castle level gates each level)`,
 	decree: () => 'The castle bonus counts double (one-time)',
 	extrabuilder: (n) => `+${n * EMBER_UPGRADES.extrabuilder.effectPerLevel} builder`,
 	workbench: (n) => `+${n * EMBER_UPGRADES.workbench.effectPerLevel} crafting speed: batches finish faster`,
