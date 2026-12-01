@@ -64,3 +64,19 @@ test('a rock yields each tier chance times its average amount, weighted by how o
 	assert.equal(hoursByRocks('ing_blood', 1), Infinity);
 	assert.ok(Math.abs(hoursByRocks('ing_flint', 10) - 10 / (expected * ROCKS_PER_HOUR)) < 1e-9);
 });
+
+test('no ingredient is slow: the heaviest craft that needs it can be collected from rocks, monsters or bosses in reasonable time (IDL-410)', () => {
+	const slow = reachRows()
+		.filter((row) => row.slow)
+		.map(
+			(row) =>
+				`${row.ingredient.id} for ${row.heaviest.recipe.name}: ${Math.ceil(row.heaviest.qty)} units, rocks ${Math.round(row.rockHours)} h, monsters ${row.kills === null ? 'none' : Math.round(row.kills)} kills, bosses ${row.bossKills === null ? 'none' : Math.round(row.bossKills)} kills`,
+		);
+	assert.deepEqual(slow, []);
+});
+
+test('Gold Ore for the legendary weapons comes from the bosses, not only from rocks', () => {
+	const row = reachRows().find((r) => r.ingredient.id === 'ing_gold_ore')!;
+	assert.ok(row.sources.boss, 'a boss leaves Gold Ore');
+	assert.ok((row.bossKills ?? Infinity) <= 40, `${row.bossKills} boss kills for ${row.heaviest.qty} units`);
+});
