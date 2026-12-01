@@ -81,6 +81,8 @@ export const COMPONENTS: Record<string, ComponentDef> = {
  * pools, so nothing drops them. The value is set against the input value at merchant prices (`recipeCostGold`): at most 1.4x, so crafting a good pays a little
  * better than selling its raw inputs and never turns into the main income (tests/crafting/recipes.test.ts, `npm run craft-sim`).
  *
+ * **Decision (owner, IDL-410, 2026-12-01): they stay hidden in the crafting window** (`craftCategories.ts`). Recipes, items and ids are kept for saves and queued batches; they are not brought back or removed.
+ *
  * @category Economy/Crafting
  * @order 1
  */
