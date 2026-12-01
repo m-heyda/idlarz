@@ -292,7 +292,7 @@ const rollFixed = (ctx: Ctx, table: BonusTable, itemLevel: number): LootDrop | n
 		if (missing.length) candidates = missing;
 	}
 	// a unique item has no duplicate: what the player holds (and what this request already gave) is out, and a pool that is all held gives nothing (not a data problem, so no warning)
-	if (table.noDuplicates) {
+	if (table.noDuplicates && candidates.length > 0) {
 		candidates = candidates.filter((c) => !ctx.taken.has(c.def.id));
 		if (candidates.length === 0) {
 			trace.note = 'every item of the pool is already held';
