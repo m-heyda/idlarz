@@ -2,7 +2,7 @@ import type { SkillSchool } from './skillMaterials';
 import type { PlayerClassId } from '@/config/playerClasses';
 
 // The Skills v2 roster as data (IDL-415, decided 2026-12-01 in IDL-352/353/359): eleven skills, each with base numbers and a growth per level (1 to 10), the character levels the slots open at, and the breakthrough levels. Pure data: no server and no store imports.
-// Nothing here changes a fight yet: the fight engine still casts only Heal and Stun from `catalog/skills.ts` (the two ids that exist there keep their numbers at level 1). The effects of the new skills come with IDL-417, XP by use with IDL-416, the UI with IDL-420.
+// The fight engine casts the new skills at their level (IDL-417, `castRoster` in lib/offline/fightSteps.ts) but no player can cast them yet: the fight route takes Heal and Stun only, from `catalog/skills.ts` (which keep their numbers at level 1), until the slots and the UI (IDL-419, IDL-420).
 // Every number of a skill that does not exist in `SKILLS` yet is a placeholder for the skill sims (IDL-421).
 
 /** The eleven skills. The first two exist today and are never renamed; the rest are new (ids append-only: they name keys of the ledger). */

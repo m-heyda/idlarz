@@ -7,6 +7,7 @@ import { GRADE_INFO } from '@/catalog/items/grades';
 import { ARMOUR_SLOTS, LADDER, type Grade, type LadderCell } from '@/catalog/items/ladder';
 import type { StoredSave } from '@/lib/cloudSave/pipeline';
 import { COMBAT } from '@/config/combatConfig';
+import type { PlayerClassId } from '@/config/playerClasses';
 import { isBoss } from '@/lib/monsters';
 import { runCombat, type CombatEnv } from '@/lib/offline/fight';
 import { freshCombat, type FightEvent } from '@/lib/offline/fightTypes';
@@ -117,6 +118,8 @@ export interface SimSetup {
 	character?: CharacterStats;
 	potions?: { id: string; qty: number }[];
 	level?: number;
+	/** The hero's class (absent: none, as a save from before classes), for the class skills of Skills v2 */
+	playerClass?: PlayerClassId;
 	/** Paragon points spent, by upgrade id (`PARAGON_UPGRADES`): the combat ones reach the fight profile through the same `idolFx` record the save pipeline stamps; absent = none, the fight is exactly the one without */
 	paragon?: Partial<Record<ParagonId, number>>;
 	/** The monsters waiting on the map, placed (ticket numbers count up from 1) */
@@ -142,10 +145,17 @@ const paragonFx = (paragon: SimSetup['paragon']) => {
 };
 
 /** A player, a map with monsters on it and the server clock at `START`: what the fight engine runs on (for the sim and for engine tests). */
-export const simSetup = ({ equipment = {}, character = freshCharacter(), potions = [], level = 1, paragon, monsters, seed }: SimSetup) => {
+export const simSetup = ({ equipment = {}, character = freshCharacter(), potions = [], level = 1, playerClass, paragon, monsters, seed }: SimSetup) => {
 	const characterStats: Record<string, number> = { availablePoints: 0 };
 	for (const key of BASE_KEYS) characterStats[key] = character[key];
-	const core = { equipment, characterStats, level: { level, progress: 0 }, bag: potions.map((p) => ({ id: p.id, qty: p.qty })), ...paragonFx(paragon) };
+	const core = {
+		equipment,
+		characterStats,
+		level: { level, progress: 0 },
+		...(playerClass ? { playerClass } : {}),
+		bag: potions.map((p) => ({ id: p.id, qty: p.qty })),
+		...paragonFx(paragon),
+	};
 	const stored = { core, summary: { derived: { luck: 0, goldFind: 0 }, rates: { gold: 1, xp: 1 }, xpGainPct: 0 } } as unknown as StoredSave;
 	const base = newLedger(START * 1000, COMBAT.auto.minRebirths);
 	let n = 0;
