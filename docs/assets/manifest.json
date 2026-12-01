@@ -19271,6 +19271,7 @@
 	{
 		"usedBy": [
 			"src/catalog/skillMaterials.ts",
+			"src/catalog/skillRoster.ts",
 			"src/catalog/skills.ts"
 		],
 		"name": "skill_heal",
@@ -19287,6 +19288,7 @@
 	{
 		"usedBy": [
 			"src/catalog/skillMaterials.ts",
+			"src/catalog/skillRoster.ts",
 			"src/catalog/skills.ts"
 		],
 		"name": "skill_stun",
