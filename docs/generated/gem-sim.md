@@ -22,7 +22,7 @@ Chests: a chest ticket every 720 s at Luck 0 (faster with Luck, never below half
 
 ## One-off pools
 
-Achievement and deed tiers: **29,525** gems (the manual tester marks excluded). Deed milestones: **2,800**. Bestiary mastery (monster and boss ladders plus biome goals): **1,380**, but each tier needs hundreds to thousands of kills of one type, so it is left out of the horizons below. The share of the first two a player has claimed by a day is a guess (`CLAIMED_SHARE`): day 7: 5%, day 30: 20%, day 90: 45%, day 180: 70%.
+Achievement and deed tiers: **29,525** gems (the manual tester marks excluded). Deed milestones: **2,800**. Bestiary mastery (monster and boss ladders plus biome goals): **3,900**, but each tier needs hundreds to thousands of kills of one type, so it is left out of the horizons below. The share of the first two a player has claimed by a day is a guess (`CLAIMED_SHARE`): day 7: 5%, day 30: 20%, day 90: 45%, day 180: 70%.
 
 ## Gems earned by day
 
