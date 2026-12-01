@@ -89,7 +89,7 @@ export const deedViewOf = (deed: DeedDef, input: DeedsInput): DeedVM => {
 
 export const deedViewsOf = (input: DeedsInput): DeedVM[] => DEEDS.map((deed) => deedViewOf(deed, input));
 
-const bonusOf = (m: (typeof DEED_MILESTONES)[number]): string => (m.bonus ? `+${m.bonus.pct}% kill ${m.bonus.stat === 'gold' ? 'gold' : 'XP'}` : 'no bonus');
+const bonusOf = (m: (typeof DEED_MILESTONES)[number]): string => (m.bonus ? `+${m.bonus.pct}% kill ${m.bonus.stat === 'gold' ? 'gold' : 'XP'}` : 'gems only');
 
 export const milestoneViewsOf = (input: DeedsInput): MilestoneVM[] =>
 	milestoneStates(input.points, input.milestonesClaimed).map(({ milestone, reached, claimed }) => ({

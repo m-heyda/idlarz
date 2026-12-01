@@ -96,3 +96,14 @@ test('deed bonuses raise the kill gold and XP, and nothing else', () => {
 	assert.ok(Math.abs(bonus.xp - base.xp * 1.05) < 1e-6);
 	assert.equal(bonus.hide, base.hide);
 });
+
+test('above 6,000 points the milestones pay gems only, and the last one sits at about 85 % of all deed points (IDL-424)', () => {
+	const above = DEED_MILESTONES.filter((m) => m.points > 6000);
+	assert.ok(above.length >= 5);
+	assert.ok(
+		above.every((m) => !m.bonus && m.gems > 0),
+		'no new power: the bonus is at its cap',
+	);
+	const last = DEED_MILESTONES[DEED_MILESTONES.length - 1].points;
+	assert.ok(last / TOTAL_DEED_POINTS > 0.8 && last / TOTAL_DEED_POINTS <= 0.9, `${last} of ${TOTAL_DEED_POINTS}`);
+});
