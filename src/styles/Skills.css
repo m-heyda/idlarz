@@ -1,0 +1,147 @@
+/* The Skills tab of the Hero window: the three loadout slots on top, the list of every skill under them. */
+.px-skills {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 14px 16px;
+	min-height: 0;
+	overflow: auto;
+}
+
+.px-skills-head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-bottom: 8px;
+	border-bottom: 2px solid var(--ds-gold-dk, #7a5a14);
+	color: var(--ds-dim, #9a8f78);
+	font-size: 13px;
+}
+
+.px-skills-head strong {
+	font-size: 18px;
+	color: #f4d57e;
+}
+
+.px-skill-slots {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 10px;
+}
+
+.px-skill-slot {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	min-height: 132px;
+	padding: 10px;
+	text-align: center;
+	background: rgba(0, 0, 0, 0.35);
+	border: 2px solid var(--ds-gold-dk, #7a5a14);
+}
+
+.px-skill-slot[data-filled='true'] {
+	border-color: #f0c84a;
+	background: rgba(240, 200, 74, 0.08);
+}
+
+.px-skill-slot[data-open='false'] {
+	opacity: 0.55;
+}
+
+.px-skill-slot-no {
+	font-size: 12px;
+	color: var(--ds-dim, #9a8f78);
+}
+
+.px-skill-slot-note {
+	margin: auto 0;
+	font-size: 13px;
+	color: var(--ds-dim, #9a8f78);
+}
+
+.px-skill-slot-icon {
+	display: block;
+	padding: 0;
+	background: none;
+	border: none;
+	cursor: pointer;
+}
+
+.px-skill-slot-icon img {
+	display: block;
+	width: 48px;
+	height: 48px;
+	image-rendering: pixelated;
+}
+
+.px-skill-slot-name {
+	font-size: 15px;
+	color: #fff;
+}
+
+.px-skill-lv {
+	margin-left: 4px;
+	font-size: 12px;
+	color: #f4d57e;
+}
+
+.px-skill-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.px-skill-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 112px;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 10px;
+	background: rgba(0, 0, 0, 0.3);
+	border: 2px solid rgba(122, 90, 20, 0.6);
+}
+
+.px-skill-row[data-dim='true'] {
+	opacity: 0.6;
+}
+
+.px-skill-who {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.px-skill-icon {
+	flex: none;
+	display: block;
+	width: 40px;
+	height: 40px;
+	image-rendering: pixelated;
+}
+
+.px-skill-main {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.px-skill-name {
+	font-size: 15px;
+	color: #fff;
+}
+
+.px-skill-state {
+	font-size: 12px;
+	color: var(--ds-dim, #9a8f78);
+}
+
+.px-skill-actions {
+	display: flex;
+	gap: 4px;
+	min-width: 96px;
+	justify-content: flex-end;
+}

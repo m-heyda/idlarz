@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SKILL_LEVEL_XP, SKILL_ROSTER, ROSTER_IDS } from '../../src/catalog/skillRoster';
+import { skillMaterialName } from '../../src/catalog/skillMaterials';
+import type { SkillsReport } from '../../src/lib/offline/skillsTypes';
+import { clearSlot, placeInSlot, skillCost, skillRows, skillText, slotViews, toggleAuto } from '../../src/lib/skillsView';
+
+// IDL-420: the Skills tab's view logic. The tab shows what the server's report says and asks the server for every change.
+
+const report = (over: Partial<SkillsReport> = {}): SkillsReport => ({
+	xp: {},
+	stage: {},
+	unlocked: [],
+	slots: ['heal', 'stun', null],
+	auto: [true, true, true],
+	cores: {},
+	...over,
+});
+const rowOf = (r: SkillsReport, id: string, level = 50, playerClass: string = 'warrior') => skillRows(r, level, playerClass).find((row) => row.id === id)!;
+
+test('every skill of the roster has a row, the own class skill first and the other classes last', () => {
+	const rows = skillRows(report(), 50, 'mage');
+	assert.equal(rows.length, ROSTER_IDS.length);
+	assert.equal(rows[0].id, 'void_meteor', 'the Mage skill of a Mage');
+	assert.deepEqual(
+		rows.slice(-3).map((row) => row.status),
+		['otherClass', 'otherClass', 'otherClass'],
+	);
+	assert.deepEqual(
+		rows
+			.slice(-3)
+			.map((row) => row.id)
+			.sort(),
+		['chain_orbs', 'jade_spire', 'whirlwind'],
+	);
+});
+
+test('status: ready, waiting for a core, able to unlock, or too low a level', () => {
+	assert.equal(rowOf(report(), 'heal').status, 'ready');
+	assert.equal(rowOf(report(), 'flame_hand', 50).status, 'needsCore');
+	assert.equal(rowOf(report({ cores: { [`ing_${skillMaterialName('fire', 2)}`]: 2 } }), 'flame_hand', 50).status, 'canUnlock');
+	assert.equal(
+		rowOf(report({ cores: { [`ing_${skillMaterialName('poison', 2)}`]: 2 } }), 'flame_hand', 50).status,
+		'needsCore',
+		'a core of another school does not open it',
+	);
+	assert.equal(rowOf(report({ unlocked: ['flame_hand'] }), 'flame_hand', 50).status, 'ready');
+	assert.equal(rowOf(report(), 'flame_hand', 10).status, 'lowLevel');
+	assert.equal(rowOf(report(), 'whirlwind', 1, 'warrior').status, 'ready', 'a class skill is open from level 1');
+	assert.equal(rowOf(report(), 'whirlwind', 50, 'mage').status, 'otherClass');
+	assert.equal(rowOf(report(), 'flame_hand', 50).coresHave, 0);
+});
+
+test('level and the bar follow the XP; a full bar at a breakthrough level waits, the last level is Max', () => {
+	const fresh = rowOf(report(), 'heal');
+	assert.deepEqual([fresh.level, fresh.xpInto, fresh.xpStep, fresh.atWall, fresh.maxed], [1, 0, SKILL_LEVEL_XP[1], false, false]);
+	const mid = rowOf(report({ xp: { heal: SKILL_LEVEL_XP[1] + 100 } }), 'heal');
+	assert.deepEqual([mid.level, mid.xpInto, mid.xpStep], [2, 100, SKILL_LEVEL_XP[2] - SKILL_LEVEL_XP[1]]);
+	const wall = rowOf(report({ xp: { heal: SKILL_LEVEL_XP[4] - 1 } }), 'heal');
+	assert.equal(wall.level, 4);
+	assert.equal(wall.atWall, true, 'stage 0 holds a skill just under level 5');
+	const past = rowOf(report({ xp: { heal: SKILL_LEVEL_XP[4] - 1 }, stage: { heal: 1 } }), 'heal');
+	assert.equal(past.atWall, false, 'a breakthrough lifts the wall');
+	const max = rowOf(report({ xp: { heal: SKILL_LEVEL_XP[9] }, stage: { heal: 2 } }), 'heal');
+	assert.deepEqual([max.level, max.maxed, max.xpStep, max.atWall], [10, true, 0, false]);
+});
+
+test('the slots: open at the character levels 5, 10 and 30, with the skill and Auto of each', () => {
+	assert.deepEqual(
+		slotViews(report(), 4).map((slot) => slot.open),
+		[false, false, false],
+	);
+	assert.deepEqual(
+		slotViews(report(), 10).map((slot) => [slot.open, slot.opensAt, slot.id]),
+		[
+			[true, 5, 'heal'],
+			[true, 10, 'stun'],
+			[false, 30, null],
+		],
+	);
+	assert.deepEqual(
+		slotViews(report({ auto: [true, false, true] }), 30).map((slot) => slot.auto),
+		[true, false, true],
+	);
+});
+
+test('placing a skill moves it, a filled target swaps, and emptying and Auto change one slot only', () => {
+	assert.deepEqual(placeInSlot(['heal', 'stun', null], 'comet', 2), ['heal', 'stun', 'comet']);
+	assert.deepEqual(placeInSlot(['heal', 'stun', null], 'heal', 2), [null, 'stun', 'heal'], 'moved out of its slot');
+	assert.deepEqual(placeInSlot(['heal', 'stun', null], 'stun', 0), ['stun', 'heal', null], 'a swap');
+	assert.deepEqual(placeInSlot(['heal', 'stun', null], 'heal', 1), ['stun', 'heal', null]);
+	assert.deepEqual(placeInSlot(['heal'], 'comet', 1), ['heal', 'comet', null], 'a short list is padded');
+	assert.deepEqual(clearSlot(['heal', 'stun', 'comet'], 1), ['heal', null, 'comet']);
+	assert.deepEqual(toggleAuto([true, true, true], 2), [true, true, false]);
+	assert.deepEqual(toggleAuto([true, false, true], 1), [true, true, true]);
+});
+
+test('the texts come from the numbers: no skill is left without one, and a higher level reads stronger', () => {
+	for (const id of ROSTER_IDS) {
+		assert.ok(skillText(id, 1).length > 10, id);
+		assert.match(skillCost(id, 1), /mana, \d+ s cooldown/);
+	}
+	assert.match(skillText('flame_hand', 1), /35% of your hit every second for 8 s/);
+	assert.match(skillText('flame_hand', 10), /66% of your hit/);
+	assert.match(skillText('heal', 5), /does not change it yet/, 'the levels of Heal and Stun change nothing yet, and the text says so');
+	assert.match(skillCost('heal', 1), /20 mana, 12 s cooldown/);
+	assert.ok(SKILL_ROSTER.flame_hand.base.power === 0.35);
+});

@@ -15,13 +15,14 @@ import {
 	Stat,
 	Tabs,
 } from '../../../../packages/design-system/src/components/primitives';
-import { ComingSoon, EquipGroup, HeroIdentity, XpBar, type StashEntry } from '../../../../packages/design-system/src/components/composites';
+import { EquipGroup, HeroIdentity, XpBar, type StashEntry } from '../../../../packages/design-system/src/components/composites';
 import { HintTooltip, TipLine, TipRows, Tooltip } from '../../../../packages/design-system/src/components/tooltips';
 import { xpBarOf } from '@/lib/xpBar';
 import { useAchievementStore } from '@/stores/achievementStore';
 import { paragonBonusPoints, paragonFree } from '@/lib/offline/paragon';
 import HeroParagon from './HeroParagon';
 import HeroPets from './HeroPets';
+import HeroSkills from './HeroSkills';
 import { compact, toRarity } from '../../../../packages/design-system/src/logic';
 import { EQUIPMENT_LAYOUT, EQUIPMENT_SLOT_LABEL, ITEM_CATALOG } from '@/catalog';
 import { avatarArtUrl, resolveAvatar } from '@/catalog/avatars';
@@ -575,15 +576,6 @@ const BagTab: React.FC<{ onCraftWith: (query: string) => void }> = ({ onCraftWit
 
 type HeroTab = 'bag' | 'stats' | 'paragon' | 'pets' | 'skills' | 'craft';
 
-/** The Skills tab for now: a coming-soon screen (the two skills the hero has, Heal and Stun, are on the left under Skills). */
-const SkillsSoon: React.FC = () => (
-	<ComingSoon
-		title='Skills'
-		icon={SKILL_ICONS.heal}
-		text='New abilities and a place to learn and upgrade them are on the way. Heal and Stun, on the left, are what you have for now.'
-	/>
-);
-
 /**
  * The Hero window (design system `WindowShell`, window id `equipment`): Bag, Stats, Pets, Skills and Crafting tabs. The hero card and the worn gear are always on the left; the Bag tab is the full new bag. Stats and Crafting are the new tabs. A click on the avatar in the dock opens it on the Bag tab.
  */
@@ -631,7 +623,7 @@ const HeroWindow: React.FC = () => {
 					) : tab === 'pets' ? (
 						<HeroPets />
 					) : tab === 'skills' ? (
-						<SkillsSoon />
+						<HeroSkills />
 					) : (
 						<HeroCrafting key={craftQuery} initialQuery={craftQuery} />
 					)}
