@@ -33,15 +33,15 @@ const profile = (patch: Partial<RankingProfile> = {}): RankingProfile => ({
 });
 const entry = (patch: Partial<RankingEntry> = {}): RankingEntry => ({ userId: 'u1', rank: 1, previousRank: null, value: 50, xp: 0, ...patch });
 
-test('six boards are live and Quests is a coming-soon placeholder', () => {
+test('six boards are live and a retired Quests board is not served', () => {
 	assert.deepEqual(LIVE_BOARD_IDS, ['level', 'rebirths', 'crafting', 'tiles', 'kills', 'deeds']);
 	assert.deepEqual(
-		RANKING_BOARDS.filter((b) => b.soon).map((b) => b.id),
-		['quests'],
+		RANKING_BOARDS.map((b) => b.id),
+		['level', 'rebirths', 'crafting', 'tiles', 'kills', 'deeds'],
 	);
 	assert.equal(isLiveBoard('tiles'), true);
 	assert.equal(isLiveBoard('deeds'), true);
-	assert.equal(isLiveBoard('quests'), false, 'a placeholder is not served');
+	assert.equal(isLiveBoard('quests'), false, 'the quests board no longer exists');
 	assert.equal(isLiveBoard('gold'), false);
 	assert.equal(isLiveBoard(undefined), false);
 	assert.equal(RANKING_LIMIT, 50);

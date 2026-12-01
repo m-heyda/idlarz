@@ -462,5 +462,3 @@ Shop (cost in points of the next level, by current level):
 | Thrifty Hands | 3 | 5 | 10 | 18 | 33 | 59 | 189 | 1984 |
 | Battle Queue | 2 | 5 | 15 | 30 | 60 | 120 | 480 | 7680 |
 | Wild Growth | 60 | 10 | 4 | 6 | 8 | 11 | 22 | 83 |
-| Quest Rarity | 2 | 10 | 5 | 7 | 10 | 14 | 27 | 104 |
-| Quest Slots | 1 | 5 | 25 | 50 | 100 | 200 | 800 | 12800 |

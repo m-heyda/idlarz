@@ -14,7 +14,7 @@ import { LEVELING, CHARACTER_STAT_CONFIG, INITIAL_CHARACTER_STATS } from '../src
 import { BIOMES } from '../src/config/biomes';
 import { CASTLE_BASE_RATES, CASTLE_UPGRADE } from '../src/config/castle';
 import { MERCHANT_SHOP_ITEMS, MERCHANT_UPGRADES, type MerchantUpgradeId, MERCHANT_BUY_MULTIPLIER, MERCHANT_RESOURCE_PRICES } from '../src/config/merchant';
-import { EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../src/config/rebirth';
+import { EMBER_RETIRED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../src/config/rebirth';
 import { calculateAnimalCost, calculateAnimalProduction, farmUpgradeCost } from '../src/utils/game/farm';
 import { calculateCombatStats, calculateStatResourceModifiers, calculateXpGain, cumulativeXp, xpToNextLevel } from '../src/utils/game/character';
 import { calculateResourceRates } from '../src/utils/game/income';
@@ -319,7 +319,7 @@ line();
 		['castle level', ...tilesList.map((n) => `${n} tiles`)],
 		[6, 7, 8, 9, 10].map((c) => [c, ...tilesList.map((n) => emberGain(c, n))]),
 	);
-	const ids = Object.keys(EMBER_UPGRADES) as EmberUpgradeId[];
+	const ids = (Object.keys(EMBER_UPGRADES) as EmberUpgradeId[]).filter((id) => !EMBER_RETIRED.has(id));
 	line('Shop (cost in points of the next level, by current level):');
 	line();
 	table(

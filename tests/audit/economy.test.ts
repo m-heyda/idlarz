@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { castleWorld, character, near, oracle, pinEconomy, prestigeWith, worldWithTiles, PINNED_BASE, type Attr } from './helpers';
-import { EMBER_DISABLED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../../src/config/rebirth';
+import { EMBER_RETIRED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../../src/config/rebirth';
 import { TILE_RESOURCE_COST } from '../../src/config/economy';
 import { calculateTileCost } from '../../src/utils/game/costs';
 import { calculateResourceBreakdown } from '../../src/utils/game/income';
@@ -333,8 +333,8 @@ test('Ember shop: level N+1 costs ceil(base x growth^N) for every upgrade, ladde
 	assert.equal(EMBER_UPGRADES.castlecap.maxLevel, 5);
 	assert.equal(EMBER_UPGRADES.buildcap.maxLevel, 5);
 	assert.equal(EMBER_UPGRADES.idolcap.maxLevel, 10);
-	// the quest upgrades are disabled until quests exist
-	assert.deepEqual([...EMBER_DISABLED].sort(), ['questrarity', 'questslots']);
+	// the quest upgrades are retired (quests were dropped), their ids stay
+	assert.deepEqual([...EMBER_RETIRED].sort(), ['questrarity', 'questslots']);
 	assert.equal(REBIRTH.discountCapPercent, 45);
 	assert.equal(REBIRTH.discountMaxPercent, 80);
 	assert.equal(EMBER_UPGRADES.charter.effectPerLevel, 3);

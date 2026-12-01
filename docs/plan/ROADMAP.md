@@ -97,10 +97,10 @@ Notes from reading the code (not measured against the live project):
 
 1. **Item upgrading** is replaced by crafting (built: the enchanted craft behind Ichor and the War Medal legendary craft, [17](17-crafting.md)); rebirth salvage is IDL-151.
 2. 🚧 **Building rework** (L): **mostly shipped with the New chapter** (Producer, Extractor and Idol per home biome, levels 1-5, builder queue, Idols with levels that persist; [18](18-biome-buildings-and-material-tiers.md); Linear project R7). Open: building art (IDL-99, IDL-245), position bonus (IDL-95), Idol scaling (IDL-287), Monument (IDL-185).
-3. 🚧 **Quests** (L): the merchant's *Quests* tab is a placeholder. Early guidance, item rewards, tracking in the store. Brainstorm: IDL-203 (self-completing kill/gather quests plus rotating dailies).
+3. **Quests: dropped** (2026-12-01, owner). The Merchant tab, the Rankings board and the two Ember upgrades are removed or retired (IDL-422); the ids `questrarity` and `questslots` stay in saves. A comeback starts from a fresh brainstorm.
 4. 🚧 **Gambling** (M): the *Gambling* tab is a placeholder. Uses `luck`; every payout must be computed on the server side, limited by cooldown. Gold only, never gems (IDL-205).
 5. **Mobile layout: dropped** (2026-11-11, owner). Desktop only, screens 1240 px and wider; IDL-123 canceled, the phone-only CSS and plan lines were removed.
-6. **Monsters and combat depth**: rosters for hills, coast and lake are decided; monster discovery and the Bestiary with its kill tiers and claims are built ([22](22-glossary-and-mastery.md)); open: a skill tree (IDL-202), monster abilities, a daily bounty monster and elites (IDL-204). Monster chests are built (the rest is IDL-163).
+6. **Monsters and combat depth**: rosters for hills, coast and lake are decided; monster discovery and the Bestiary with its kill tiers and claims are built ([22](22-glossary-and-mastery.md)); open: Skills v2 (levelled skills, loadout, breakthroughs: IDL-352 and its build tickets), monster abilities, a daily bounty monster and elites (IDL-204). Monster chests are built (the rest is IDL-163).
 7. **Ambient life** (cheap, optional): weather (rain tint), day/night tint by real clock, castle flag animation. Each switchable in Settings and covered by `prefers-reduced-motion`.
 8. **Zoom 0.5** step for an overview (the minimap covers it today; the wheel zoom is four fixed steps).
 

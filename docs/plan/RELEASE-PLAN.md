@@ -128,7 +128,7 @@ Why these slots: G3 needs the server-run rebirth to enforce "kept through a rebi
 
 ### Not in this plan (parked, see the ROADMAP lists)
 
-Item upgrading (replaced by crafting's enchant), the Quests and Gambling merchant tabs, ambient weather, zoom 0.5, market saturation, caravans, second Ember currency, gem sockets, skill tree.
+Item upgrading (replaced by crafting's enchant), the Gambling merchant tab (quests were dropped 2026-12-01, IDL-422), ambient weather, zoom 0.5, market saturation, caravans, second Ember currency, gem sockets, skill tree.
 
 ## 4. Art still to make
 

@@ -61,9 +61,9 @@ let flashTimer: ReturnType<typeof setTimeout> | null = null;
 type MerchantAmount = number | 'max';
 const MERCHANT_PRESETS: readonly MerchantAmount[] = [1_000, 1_000_000, 1_000_000_000, 'max'];
 export const MERCHANT_CUSTOM_MAX = 12;
-const MERCHANT_TABS: readonly MerchantTab[] = ['resources', 'goods', 'upgrades', 'quests', 'gambling'];
+const MERCHANT_TABS: readonly MerchantTab[] = ['resources', 'goods', 'upgrades', 'gambling'];
 
-/** Stored values are checked on the way in: anything else (an old or edited entry) falls back to the default */
+/** Stored values are checked on the way in: anything else (an old or edited entry, such as the retired `quests` tab) falls back to the default */
 const readMerchantTab = (): MerchantTab => {
 	const saved = readStringPref('merchantTab');
 	return MERCHANT_TABS.find((tab) => tab === saved) ?? 'resources';
