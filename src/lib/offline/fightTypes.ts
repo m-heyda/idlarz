@@ -78,27 +78,36 @@ export interface FightRecord {
 	y: number;
 }
 
-/** A damage over time on the monster: `perSec` damage for `leftSec` more seconds */
+/** A damage over time on the monster: `perSec` damage (per stack) for `leftSec` more seconds. The breakthroughs add stacks, a share of extra damage the burning monster takes, and a cut of its armor while it is poisoned. */
 export interface SkillDot {
 	leftSec: number;
 	perSec: number;
+	stacks?: number;
+	exposePct?: number;
+	armorCutPct?: number;
 }
 
-/** The effects the hero's skills have on an open fight. Each is replaced, never stacked, by a new cast of the same skill. */
+/** The effects the hero's skills have on an open fight. Each is replaced, never stacked, by a new cast of the same skill (except a Poison with stacks). The breakthrough fields (IDL-418) are only there when the skill has reached the stage. */
 export interface SkillFx {
 	/** Flame Hand and Poison */
 	burn?: SkillDot;
 	poison?: SkillDot;
-	/** Evil Eye: the monster's hits do `pct` % less for `leftSec` more seconds */
-	curse?: { leftSec: number; pct: number };
-	/** Jade Spire: `hp` more damage is absorbed before the hero's HP, for `leftSec` more seconds */
-	ward?: { hp: number; leftSec: number };
-	/** Void Meteor: a hit of `mult` times the hero's hit lands in `inSec` seconds */
-	meteor?: { inSec: number; mult: number };
-	/** Whirlwind: `pct` % more swings per second for `leftSec` more seconds */
-	haste?: { leftSec: number; pct: number };
-	/** Starburst: `points` more crit chance points (0-100) for `leftSec` more seconds */
-	focus?: { leftSec: number; points: number };
+	/** Evil Eye: the monster's hits do `pct` % less for `leftSec` more seconds; `noCrit`: and it cannot crit */
+	curse?: { leftSec: number; pct: number; noCrit?: boolean };
+	/** Jade Spire: `hp` more damage is absorbed before the hero's HP, for `leftSec` more seconds; `reflectPct` of what it absorbs hits the monster; `renewHp` is the ward it renews into once when it breaks */
+	ward?: { hp: number; leftSec: number; reflectPct?: number; renewHp?: number };
+	/** Void Meteor: a hit of `mult` times the hero's hit lands in `inSec` seconds, leaving a burn of `burnShare` of a hit a second for `burnSec` */
+	meteor?: { inSec: number; mult: number; burnShare?: number; burnSec?: number };
+	/** Whirlwind: `pct` % more swings per second for `leftSec` more seconds; a second burst follows when `rebound`; `leechPct` % of the damage dealt heals the hero */
+	haste?: { leftSec: number; pct: number; rebound?: boolean; leechPct?: number };
+	/** Starburst: `points` more crit chance points (0 to 100) for `leftSec` more seconds, `critDmgPct` % more crit damage, `manaPerCrit` mana back on each crit */
+	focus?: { leftSec: number; points: number; critDmgPct?: number; manaPerCrit?: number };
+	/** Heal's regeneration tail: the hero gets `hpPerSec` for `leftSec` more seconds */
+	mend?: { leftSec: number; hpPerSec: number };
+	/** Stun's exposure: the monster takes `pct` % more damage for `leftSec` more seconds */
+	exposed?: { leftSec: number; pct: number };
+	/** Stun's daze and the orbs' slow: after `waitSec` seconds the monster's attacks are `pct` % slower for `leftSec` seconds */
+	slow?: { waitSec: number; leftSec: number; pct: number };
 }
 
 /** Heal, Stun and the potion always have a cooldown; a skill of Skills v2 has one once it has been cast (absent: ready). */

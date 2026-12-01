@@ -100,6 +100,9 @@ const SKILL_FX_NUMBERS: Record<string, readonly string[]> = {
 	meteor: ['inSec', 'mult'],
 	haste: ['leftSec', 'pct'],
 	focus: ['leftSec', 'points'],
+	mend: ['leftSec', 'hpPerSec'],
+	exposed: ['leftSec', 'pct'],
+	slow: ['waitSec', 'leftSec', 'pct'],
 };
 
 /** Whether the skill effects of a stored fight are what the engine writes: a record of the known effects, each with its finite numbers. */
