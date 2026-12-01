@@ -11,6 +11,7 @@ import GameModal from './GameModal';
 import { Button } from '../../../packages/design-system/src/components/primitives';
 import AvatarArt from './AvatarArt';
 import GemIcon from './GemIcon';
+import ClassSkillLine from './ClassSkillLine';
 
 /**
  * Four heroes to choose from, shown as their portraits. Changing class is a purchase of the gem shop (`class_change`, 500 gems): clicking a hero opens a confirmation that names the hero, its bonuses, the price and the gem balance before and after; the server charges, refuses it
@@ -82,6 +83,7 @@ const ClassPickerDialog: React.FC = () => {
 						<p className='text-sm text-[#f1e6c8]'>
 							{picked.race} {picked.label}: {bonuses.join(', ')}.
 						</p>
+						<ClassSkillLine playerClass={pick} />
 						<p className='text-sm text-[#d8c8a0]'>
 							This costs {price} <GemIcon />. You have {gems} <GemIcon />
 							{missing === 0 && (

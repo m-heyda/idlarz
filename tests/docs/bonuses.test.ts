@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PERK_CAPS } from '../../src/catalog/perkCaps';
 import { MASTERY_CAPS } from '../../src/catalog/mastery';
+import { SKILL_EXPOSE_CAP_PCT } from '../../src/catalog/skillBreakthrough';
 import { DEED_BONUS_CAP_PCT } from '../../src/catalog/deedMilestones';
 import { COMBAT, STAT_RULES } from '../../src/config/combatConfig';
 import { BUILDING_RULES, GENERAL_RULES, IDOL_RULES } from '../../src/config/buildings';
@@ -66,6 +67,7 @@ const LIVE: Record<string, number> = {
 	'luck.gemCap': LUCK.gem.cap,
 	'luck.goldenCap': LUCK.goldenMonster.cap,
 	'deed.capPct': DEED_BONUS_CAP_PCT,
+	'skill.exposeCap': SKILL_EXPOSE_CAP_PCT,
 	'craft.discountMax': CRAFT_DISCOUNT_MAX,
 };
 

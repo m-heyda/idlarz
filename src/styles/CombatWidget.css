@@ -614,6 +614,37 @@
 	color: #ff7a6a;
 }
 
+/* the level of the skill in the corner of its icon, the level a closed slot opens at, and the small Auto switch of a slot */
+.fight-skill-lv {
+	position: absolute;
+	left: 3px;
+	bottom: 1px;
+	font-size: 0.55rem;
+	line-height: 1;
+	color: #f4d57e;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+}
+
+.fight-skill[data-empty='true'] {
+	border-style: dashed;
+}
+
+.fight-skill-auto {
+	padding: 1px 5px;
+	font-size: 0.55rem;
+	line-height: 1.2;
+	letter-spacing: 0.04em;
+	color: #9a8f78;
+	background: rgba(0, 0, 0, 0.45);
+	border: 1px solid #6d5a2c;
+	cursor: pointer;
+}
+
+.fight-skill-auto[data-on='true'] {
+	color: #9be07a;
+	border-color: #5a9a3c;
+}
+
 /* ===== the biome landscape behind the scene (header and stage) at the top of the window (config/combatBackground.ts): dimmed, gliding slowly from side to side; the bars and slots below sit on the dark panel ===== */
 .combat-stack {
 	display: flex;

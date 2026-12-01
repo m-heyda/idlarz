@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { formatCompact } from '@/utils/formatters';
 import { useGameStore } from '@/stores/gameStore';
 import { useUiStore } from '@/stores/uiStore';
 import { monsterNameOf } from '@/stores/bestiaryStore';
 import { useRewardPendingStore } from '@/stores/rewardPendingStore';
 import { COMBAT } from '@/config/combatConfig';
-import { SKILL_IDS } from '@/catalog/skills';
+import { hotbarOf, toggleAuto } from '@/lib/skillsView';
+import { useSkillsStore } from '@/stores/skillsStore';
 import { ITEM_CATALOG } from '@/catalog';
 import { biomeOfType } from '@/catalog/mastery';
 import { quickHealOf } from '@/catalog/buffs';
@@ -190,6 +192,13 @@ const CombatWidget: React.FC = () => {
 		.filter(({ slot }) => slot && 'id' in slot && quickHealOf(ITEM_CATALOG[slot.id]) > 0)
 		.slice(0, potionSlots);
 
+	// The skill slots of the hotbar are the server's loadout (`useSkillsStore`, on every answer): the skill in each open slot with its level, cost and Auto
+	const skills = useSkillsStore(
+		useShallow((state) => ({ xp: state.xp, stage: state.stage, unlocked: state.unlocked, slots: state.slots, auto: state.auto, cores: state.cores })),
+	);
+	const hotbar = useMemo(() => hotbarOf(skills, level), [skills, level]);
+	const changeSkills = useSkillsStore((state) => state.change);
+
 	// Hotkeys: 1..N drink the potions, the next keys cast the skills (the server decides whether it goes through)
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
@@ -198,11 +207,14 @@ const CombatWidget: React.FC = () => {
 			if (!Number.isInteger(n) || n < 1) return;
 			const potion = potions[n - 1]?.slot;
 			if (n <= potionSlots && potion && 'id' in potion) requestPotion(potion.id);
-			else if (n > potionSlots && n <= potionSlots + SKILL_IDS.length) requestSkill(SKILL_IDS[n - potionSlots - 1]);
+			else if (n > potionSlots && n <= potionSlots + hotbar.length) {
+				const skill = hotbar[n - potionSlots - 1];
+				if (skill.id) requestSkill(skill.id);
+			}
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
-	}, [potions, potionSlots, requestPotion, requestSkill]);
+	}, [potions, potionSlots, requestPotion, requestSkill, hotbar]);
 
 	// The hero rests before the queue's next monster (it starts by itself): the queue and the rest stay on screen, as a small icon in either mode
 	if (combat.maxHp > 0 && !fight && !pending && !notice && combat.resting && combat.queue.length > 0) {
@@ -326,6 +338,8 @@ const CombatWidget: React.FC = () => {
 			restLabel={combat.queue[0] ? monsterNameOf(combat.queue[0].type, monsterDef(combat.queue[0].type).label) : undefined}
 			onUnqueue={unqueueMonster}
 			onSkill={requestSkill}
+			hotbar={hotbar}
+			onSlotAuto={(slot) => void changeSkills({ action: 'auto', auto: toggleAuto(skills.auto, slot) })}
 			onPotion={requestPotion}
 			onFlee={flee}
 			onCloseResult={clearNotice}

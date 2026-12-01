@@ -7,7 +7,7 @@ import type { EmberUpgradeId } from '@/config/rebirth';
 import type { MerchantUpgradeId } from '@/config/merchant';
 import type { PixelIconName } from '@/config/pixelIcons';
 import type { ItemStats } from '@/catalog/stats';
-import type { SkillId } from '@/catalog/skills';
+import type { RosterSkillId } from '@/catalog/skillRoster';
 import type { ConsumableEffect } from '@/catalog/buffs';
 import type { GemCraft } from '@/config/gemShop';
 import type { World } from '@/utils/world';
@@ -483,7 +483,7 @@ export interface GameState {
 	collectChest: (x: number, y: number) => boolean;
 	/** Hotkeys and switches: each is a request to the server, whose answer changes what is shown */
 	requestPotion: (id: string) => boolean;
-	requestSkill: (id: SkillId) => boolean;
+	requestSkill: (id: RosterSkillId) => boolean;
 	/** A click on a monster of the map: asks the server to start the fight against it (false when nothing was asked: no such monster, or a fight is open) */
 	startFight: (id: number) => boolean;
 	/** Takes a queued monster out of the line */

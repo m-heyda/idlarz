@@ -92,12 +92,35 @@ const PROFILE_NUMBERS = [
 	'heal',
 ] as const;
 
+const SKILL_FX_NUMBERS: Record<string, readonly string[]> = {
+	burn: ['leftSec', 'perSec'],
+	poison: ['leftSec', 'perSec'],
+	curse: ['leftSec', 'pct'],
+	ward: ['hp', 'leftSec'],
+	meteor: ['inSec', 'mult'],
+	haste: ['leftSec', 'pct'],
+	focus: ['leftSec', 'points'],
+	mend: ['leftSec', 'hpPerSec'],
+	exposed: ['leftSec', 'pct'],
+	slow: ['waitSec', 'leftSec', 'pct'],
+};
+
+/** Whether the skill effects of a stored fight are what the engine writes: a record of the known effects, each with its finite numbers. */
+const skillFxIsSound = (raw: unknown): boolean =>
+	isRecord(raw) &&
+	Object.entries(raw).every(([key, fx]) => {
+		const numbers = SKILL_FX_NUMBERS[key];
+		return !!numbers && isRecord(fx) && numbers.every((name) => finite(fx[name]));
+	});
+
 /** An open fight, only when it can be played on: a monster this version knows, its numbers and timers, and the frozen player profile (the next tick reads `profile.maxHp`). Anything damaged is closed (null); the optional profile fields stay as they are. */
 const readFight = (raw: unknown): CombatState['fight'] => {
 	if (!isRecord(raw) || typeof raw.type !== 'string' || !Object.prototype.hasOwnProperty.call(MONSTERS, raw.type)) return null;
 	if (!FIGHT_NUMBERS.every((key) => finite(raw[key]))) return null;
 	if (raw.timeLeftSec !== null && raw.timeLeftSec !== undefined && !finite(raw.timeLeftSec)) return null;
 	if (!isRecord(raw.profile) || !PROFILE_NUMBERS.every((key) => finite((raw.profile as Record<string, unknown>)[key]))) return null;
+	// the effects of the skills are optional: a damaged record (a number that is not one) is dropped, the fight goes on without them
+	if (raw.skillFx !== undefined && !skillFxIsSound(raw.skillFx)) return { ...(raw as unknown as NonNullable<CombatState['fight']>), skillFx: undefined };
 	return raw as unknown as CombatState['fight'];
 };
 

@@ -1,4 +1,5 @@
-import { SKILL_CORE_COST, skillMaterialName } from '@/catalog/skillMaterials';
+import { SKILL_CORE_COST, SKILL_MATERIALS, skillMaterialName } from '@/catalog/skillMaterials';
+import type { SkillsReport } from '@/lib/offline/skillsTypes';
 import {
 	GRANDFATHERED_SKILLS,
 	SKILL_BREAKTHROUGH_LEVELS,
@@ -140,6 +141,12 @@ export const setLoadout = (
 	return { ok: true, book: { ...b, loadout: next, auto: auto ? Array.from({ length: SKILL_SLOTS }, (_, i) => auto[i] !== false) : b.auto } };
 };
 
+/** Sets Auto per slot and nothing else: allowed in a fight too (it changes no loadout, XP, stage or cooldown). */
+export const setAuto = (b: Skillbook, auto: readonly boolean[]): Skillbook => ({
+	...b,
+	auto: Array.from({ length: SKILL_SLOTS }, (_, i) => auto[i] !== false),
+});
+
 /**
  * Adds skill XP: nothing for an unknown skill or a non-positive amount. XP stops filling at a breakthrough level (4, 8) until the breakthrough is paid, and never goes above the XP of the maximum level (`skillXpCeiling`).
  * Whole XP only, so a level is never decided on a fraction.
@@ -175,4 +182,43 @@ export const unlockSkill = (
 	const next = { ...stock, [key]: (stock[key] ?? 0) - 1 };
 	if (next[key] <= 0) delete next[key];
 	return { ok: true, book: { ...b, unlocked: [...b.unlocked, id] }, stock: next };
+};
+
+export type BreakRefusal = 'unknown' | 'complete' | 'not_ready' | 'no_core';
+
+/** The crafting bag key of the core the next breakthrough of a skill takes: a tier 3 core of its school for the first, a tier 4 core for the second (no substitution by a higher one) */
+export const breakthroughCoreKey = (id: RosterSkillId, stage: number): string =>
+	`ing_${skillMaterialName(SKILL_ROSTER[id].school, stage <= 0 ? SKILL_CORE_COST.breakthrough1 : SKILL_CORE_COST.breakthrough2)}`;
+
+/**
+ * A breakthrough (IDL-418): the skill's XP bar has to be full at its wall (level 4, then level 8: `skillXpCeiling` of its stage), and one core is spent from the crafting bag, a tier 3 core of its school for the first and a tier 4 core for the
+ * second. The stage goes up by one and the XP can fill again. A skill with both breakthroughs has none left ('complete').
+ */
+export const breakSkill = (
+	b: Skillbook,
+	stock: Readonly<Record<string, number>>,
+	id: string,
+): { ok: true; book: Skillbook; stock: Record<string, number> } | { ok: false; reason: BreakRefusal } => {
+	if (!isRosterSkillId(id)) return { ok: false, reason: 'unknown' };
+	const stage = b.stage[id] ?? 0;
+	if (stage >= SKILL_BREAKTHROUGH_LEVELS.length) return { ok: false, reason: 'complete' };
+	if ((b.xp[id] ?? 0) < skillXpCeiling(stage)) return { ok: false, reason: 'not_ready' };
+	const key = breakthroughCoreKey(id, stage);
+	if ((stock[key] ?? 0) < 1) return { ok: false, reason: 'no_core' };
+	const next = { ...stock, [key]: (stock[key] ?? 0) - 1 };
+	if (next[key] <= 0) delete next[key];
+	return { ok: true, book: { ...b, stage: { ...b.stage, [id]: stage + 1 } }, stock: next };
+};
+
+/**
+ * The skillbook as the browser is shown it (IDL-420): the XP and stages, the unlocks, the loadout the fight would read for this hero (`loadoutOf`), Auto per slot and the skill cores (tiers 2 to 4) in the crafting bag.
+ * Nothing the player did not earn is in it, and nothing in it is trusted back: every request is judged again.
+ */
+export const skillsReportOf = (b: Skillbook, stock: Readonly<Record<string, number>>, heroLevel: number, playerClass: unknown): SkillsReport => {
+	const cores: Record<string, number> = {};
+	for (const piece of SKILL_MATERIALS) {
+		const count = stock[`ing_${piece.name}`] ?? 0;
+		if (piece.tier >= 2 && count > 0) cores[`ing_${piece.name}`] = count;
+	}
+	return { xp: { ...b.xp }, stage: { ...b.stage }, unlocked: [...b.unlocked], slots: loadoutOf(b, heroLevel, playerClass), auto: autoOf(b), cores };
 };

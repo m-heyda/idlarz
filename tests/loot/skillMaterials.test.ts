@@ -25,7 +25,7 @@ test('sixteen pieces: four schools times four tiers, each an ingredient of the c
 	}
 });
 
-test('three pieces of a tier craft one of the next, so a tier 4 core is 27 fragments', () => {
+test('two pieces of a tier craft one of the next, so a tier 4 core is 8 fragments', () => {
 	for (const school of SKILL_SCHOOLS) {
 		for (const tier of [2, 3, 4] as const) {
 			const recipe = RECIPE_BY_ID[skillMaterialName(school, tier)];
@@ -33,7 +33,7 @@ test('three pieces of a tier craft one of the next, so a tier 4 core is 27 fragm
 			assert.deepEqual(recipe.inputs, [{ component: `ing_${skillMaterialName(school, (tier - 1) as 1 | 2 | 3)}`, qty: SKILL_CRAFT_RATIO }]);
 		}
 		const top = rawNeeds(RECIPE_BY_ID[skillMaterialName(school, 4)]).ingredients;
-		assert.deepEqual([...top], [[`ing_${skillMaterialName(school, 1)}`, 27]]);
+		assert.deepEqual([...top], [[`ing_${skillMaterialName(school, 1)}`, SKILL_CRAFT_RATIO ** 3]]);
 	}
 });
 

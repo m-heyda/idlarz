@@ -7,12 +7,12 @@ export type SkillSchool = (typeof SKILL_SCHOOLS)[number];
 
 export const SKILL_SCHOOL_LABEL: Readonly<Record<SkillSchool, string>> = { fire: 'Fire', poison: 'Poison', arcane: 'Arcane', body: 'Body' };
 
-/** Tiers of the material: 1 is the fragment, 2 to 4 are cores (3 pieces of a tier craft 1 piece of the next, so a tier 4 core is 27 fragments). Colours follow the other materials (T1 grey, T2 green, T3 blue, T4 purple). */
+/** Tiers of the material: 1 is the fragment, 2 to 4 are cores (2 pieces of a tier craft 1 piece of the next, so a tier 4 core is 8 fragments; IDL-421 lowered it from 3 so the unlock takes about 2 days). Colours follow the other materials (T1 grey, T2 green, T3 blue, T4 purple). */
 export const SKILL_MATERIAL_TIERS = [1, 2, 3, 4] as const;
 export type SkillMaterialTier = (typeof SKILL_MATERIAL_TIERS)[number];
 
 /** Pieces of one tier that make a piece of the next */
-export const SKILL_CRAFT_RATIO = 3;
+export const SKILL_CRAFT_RATIO = 2;
 
 /** What a skill costs in cores (owner decision): unlocking takes a tier 2 core, breakthrough 1 (skill level 4) a tier 3, breakthrough 2 (level 8) a tier 4. A higher core never stands in for a lower one. */
 export const SKILL_CORE_COST = { unlock: 2, breakthrough1: 3, breakthrough2: 4 } as const;

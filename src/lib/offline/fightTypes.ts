@@ -1,5 +1,5 @@
 import type { ActiveBuff } from '@/lib/buffs';
-import type { SkillId } from '@/catalog/skills';
+import type { RosterSkillId } from '@/catalog/skillRoster';
 import type { Drop, MonsterType } from '@/types/game';
 
 // The shapes of server-run combat: what the ledger keeps (CombatState), what the engine says happened (FightEvent) and what the browser
@@ -64,6 +64,8 @@ export interface FightRecord {
 	poison?: { stacks: number; leftSec: number; acc: number };
 	/** Burn (a legendary's handler): the monster is alight, taking `perSec` damage for `leftSec` more seconds. A new crit replaces it (never stacks). Absent: not burning. */
 	burn?: { leftSec: number; perSec: number };
+	/** What the hero's Skills v2 casts have set going in this fight (IDL-417; absent: nothing) */
+	skillFx?: SkillFx;
 	/** Seconds the fight has lasted, and what is left of a boss's clock (null: no clock) */
 	elapsed: number;
 	timeLeftSec: number | null;
@@ -76,11 +78,40 @@ export interface FightRecord {
 	y: number;
 }
 
-export interface Cooldowns {
-	heal: number;
-	stun: number;
-	potion: number;
+/** A damage over time on the monster: `perSec` damage (per stack) for `leftSec` more seconds. The breakthroughs add stacks, a share of extra damage the burning monster takes, and a cut of its armor while it is poisoned. */
+export interface SkillDot {
+	leftSec: number;
+	perSec: number;
+	stacks?: number;
+	exposePct?: number;
+	armorCutPct?: number;
 }
+
+/** The effects the hero's skills have on an open fight. Each is replaced, never stacked, by a new cast of the same skill (except a Poison with stacks). The breakthrough fields (IDL-418) are only there when the skill has reached the stage. */
+export interface SkillFx {
+	/** Flame Hand and Poison */
+	burn?: SkillDot;
+	poison?: SkillDot;
+	/** Evil Eye: the monster's hits do `pct` % less for `leftSec` more seconds; `noCrit`: and it cannot crit */
+	curse?: { leftSec: number; pct: number; noCrit?: boolean };
+	/** Jade Spire: `hp` more damage is absorbed before the hero's HP, for `leftSec` more seconds; `reflectPct` of what it absorbs hits the monster; `renewHp` is the ward it renews into once when it breaks */
+	ward?: { hp: number; leftSec: number; reflectPct?: number; renewHp?: number };
+	/** Void Meteor: a hit of `mult` times the hero's hit lands in `inSec` seconds, leaving a burn of `burnShare` of the hero's damage per second for `burnSec` */
+	meteor?: { inSec: number; mult: number; burnShare?: number; burnSec?: number };
+	/** Whirlwind: `pct` % more swings per second for `leftSec` more seconds; a second burst follows when `rebound`; `leechPct` % of the damage dealt heals the hero */
+	haste?: { leftSec: number; pct: number; rebound?: boolean; leechPct?: number };
+	/** Starburst: `points` more crit chance points (0 to 100) for `leftSec` more seconds, `critDmgPct` % more crit damage, `manaPerCrit` mana back on each crit */
+	focus?: { leftSec: number; points: number; critDmgPct?: number; manaPerCrit?: number };
+	/** Heal's regeneration tail: the hero gets `hpPerSec` for `leftSec` more seconds */
+	mend?: { leftSec: number; hpPerSec: number };
+	/** Stun's exposure: the monster takes `pct` % more damage for `leftSec` more seconds */
+	exposed?: { leftSec: number; pct: number };
+	/** Stun's daze and the orbs' slow: after `waitSec` seconds the monster's attacks are `pct` % slower for `leftSec` seconds */
+	slow?: { waitSec: number; leftSec: number; pct: number };
+}
+
+/** Heal, Stun and the potion always have a cooldown; a skill of Skills v2 has one once it has been cast (absent: ready). */
+export type Cooldowns = { heal: number; stun: number; potion: number } & Partial<Record<RosterSkillId, number>>;
 
 /** One thing that happened, numbered so a browser that asks "since 41" gets each one exactly once. */
 export interface FightEvent {
@@ -97,6 +128,7 @@ export interface FightEvent {
 		| 'heal'
 		| 'potion'
 		| 'stun'
+		| 'skill'
 		| 'resist'
 		| 'poison'
 		| 'won'
@@ -108,7 +140,7 @@ export interface FightEvent {
 	amount?: number;
 	/** `hurt` by a crit */
 	crit?: boolean;
-	/** The potion that was drunk */
+	/** The potion that was drunk, or the skill that was cast (`skill`) */
 	id?: string;
 	/** The monster's ticket and name (`engage`, `won`, `defeated`, `timeout`, `retreat`) */
 	n?: number;
@@ -179,7 +211,11 @@ export const freshCombat = (nowSec: number, hp: number, mp: number): CombatState
 });
 
 /** What the player asks for by hand: a hotkey, or a click on a monster (`n` is its ticket number). */
-export type CombatCommand = { kind: 'potion'; id: string } | { kind: 'skill'; id: SkillId } | { kind: 'fight'; n: number } | { kind: 'unqueue'; n: number };
+export type CombatCommand =
+	| { kind: 'potion'; id: string }
+	| { kind: 'skill'; id: RosterSkillId }
+	| { kind: 'fight'; n: number }
+	| { kind: 'unqueue'; n: number };
 
 /** What a click on a monster did while a fight was open: it joined the queue, left it again (a second click), or was refused. */
 export type QueueResult = 'queued' | 'removed' | 'full' | 'refused';

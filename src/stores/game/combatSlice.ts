@@ -2,7 +2,7 @@
 // Split out of gameStore.ts (IDL-14); the actions and their behaviour are unchanged.
 
 import { autoBattleUnlocked, autoUseUnlocked } from '@/lib/combat';
-import type { SkillId } from '@/catalog/skills';
+import type { RosterSkillId } from '@/catalog/skillRoster';
 import type { FightReply } from '@/lib/offline/types';
 import { newClaimId } from '@/lib/offlineClient';
 import { requestAuto, requestUse } from '@/lib/rewardsClient';
@@ -34,7 +34,7 @@ export const createCombatSlice = (set: GameSet, get: GameGet, inv: InventorySync
 			return true;
 		},
 
-		requestSkill: (id: SkillId) => {
+		requestSkill: (id: RosterSkillId) => {
 			void requestUse(newClaimId(), { kind: 'skill', id }, sinceNow()).then((reply) => {
 				settleFight(reply, 'The skill is not ready.');
 				// each skill cast has its own sound, only when the server took the cast
