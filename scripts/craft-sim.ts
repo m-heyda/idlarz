@@ -17,6 +17,7 @@ import type { Equipment, ItemInstance } from '../src/types/game';
 import { RESOURCES } from '../src/catalog/resources';
 import { CRAFTING } from '../src/config/crafting';
 import { HARD_LIMITS, LIMITS } from '../src/config/limits';
+import { REACH_SLOW, ROCKS_PER_HOUR, reachRows } from '../src/lib/craftReach';
 import { craftBatchLimit, craftCumulativeXp, craftLevelOf, craftLimit, craftTimeSec, recipeCostGold } from '../src/lib/crafting';
 
 // the gear recipes get their own section (one row per grade); the other tables are about potions, components and trade goods
@@ -373,6 +374,23 @@ for (const [name, visits] of [
 ] as const) {
 	const hit = earlyDays(visits, EARLY_MARKS);
 	out(`| ${name} | ${EARLY_MARKS.map((m) => (hit[m] === undefined ? 'over 120 d' : `${hit[m]} d`)).join(' | ')} |`);
+}
+
+out();
+out('## Where the ingredients come from');
+out();
+out(
+	`Every ingredient a recipe needs, traced back through the components it is made of, with the heaviest single craft that asks for it. Rocks: a new rock appears every ${3600 / ROCKS_PER_HOUR / 60} minutes of play (${g(ROCKS_PER_HOUR)} an hour), no Luck; the hours are what the heaviest craft needs collected from rocks alone. Monsters: units per kill of the best single family or monster table at the level the drop starts (the extra amount per level is left out), and the kills the heaviest craft needs. **Slow** = more than ${REACH_SLOW.rockHours} hours of rocks and more than ${REACH_SLOW.kills} kills (or no monster gives it). The numbers measure; whether a need is too heavy is a balance call (IDL-410).`,
+);
+out();
+out('| Ingredient | Tier | Per rock | Best monster (per kill) | Boss | Chest | Heaviest craft | Units | Hours by rocks | Kills | |');
+out('|---|---:|---:|---|:---:|:---:|---|---:|---:|---:|---|');
+const f = (n: number, digits = 4) => (n === 0 ? '-' : n.toFixed(digits).replace(/0+$/, '').replace(/\.$/, ''));
+for (const row of reachRows()) {
+	const s = row.sources;
+	out(
+		`| ${row.ingredient.id.replace(/^ing_/, '')} | ${row.ingredient.tier} | ${f(s.rock)} | ${s.monster ? `${s.monster.from} (${f(s.monster.perKill, 3)})` : '-'} | ${s.boss ? 'yes' : '-'} | ${s.chest ? 'yes' : '-'} | ${row.heaviest.recipe.name} | ${g(Math.ceil(row.heaviest.qty))} | ${Number.isFinite(row.rockHours) ? Math.round(row.rockHours).toLocaleString('en-US') : 'no rock'} | ${row.kills === null ? 'none' : Math.round(row.kills).toLocaleString('en-US')} | ${row.slow ? '**slow**' : ''} |`,
+	);
 }
 
 console.log(lines.join('\n'));

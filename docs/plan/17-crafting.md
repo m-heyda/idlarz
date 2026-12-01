@@ -10,9 +10,9 @@ Reviewed against the code on 2026-11-26; everything built was removed. **Built**
 
 Each unworn item gives its sell value / 4 in T0 and T1 materials (wood, stone, coal, hide; equal gold value at merchant prices) when the run restarts. The total is capped at 20 minutes of early-run income, tuned by the run-2 ratio (60 to 70 %); legendaries are never salvaged (the Vault or lost). **Order inside `/api/rebirth`:** the salvage is computed from the inventory as it is before the wipe, recorded in the ledger as one sealed grant keyed by the rebirth id, then applied on top of the new run's starting resources after the resource reset; a replayed call returns the same grant and never grants twice.
 
-### 2. The end-game costs (IDL-349, IDL-379)
+### 2. The end-game costs (IDL-410)
 
-The top tiers need recipe costs ten times higher or more, with a `craft-sim` retune (the Jewelry category shipped in 0.9.0); monster reward and cost tuning belong to IDL-379. The extract amounts per recipe, the XP per craft by tier and rarity (`xpScale` in `src/config/crafting.ts`, IDL-274), the rarity ceiling per tier and the pity curve (per-miss bonus and cap) are set with `craft-sim` and the Extractor rates, not from prose.
+The top tiers need recipe costs ten times higher or more, with a `craft-sim` retune (the Jewelry category shipped in 0.9.0); monster reward and cost tuning belong to IDL-410. **Re-decide the scale first:** IDL-396 already cut G4-G8 gear costs, and the "Days per level" table of `docs/generated/craft-sim.md` still puts crafting level 80 over two years out; set a target days per level, then tune in pallets and bales, not raw resources. The "Where the ingredients come from" table of the same file (`src/lib/craftReach.ts`) shows what the heaviest craft of each ingredient asks of rocks and kills: Gold Ore for the legendary weapons (100 units, about 2,000 hours of rocks) and the Obsidian, Heart Gem, Ruby and Sapphire of the G6+ gear are the slow ones, and Amethyst has no measurable rate (chests only). The extract amounts per recipe, the XP per craft by tier and rarity (`xpScale` in `src/config/crafting.ts`, IDL-274), the rarity ceiling per tier and the pity curve (per-miss bonus and cap) are set with `craft-sim` and the Extractor rates, not from prose.
 
 ### 3. Materials are still paid by the browser
 
