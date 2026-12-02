@@ -73,7 +73,7 @@ const SaveHub: React.FC<Props> = ({ mode, local, cloud, onEnter, onNewGame, onLo
 
 	const wipe = async () => {
 		if (!archiveForNewGame()) {
-			setProblem('The browser would not keep a copy of your current game, so it was not replaced. Export it from the save tools (Ctrl x5 in the game) first.');
+			setProblem('The browser would not keep a copy of your current game, so it was not replaced.');
 			return;
 		}
 		// the account's game is replaced on the server first (nothing of the old one may be paid or kept); if that fails nothing was changed
@@ -118,8 +118,7 @@ const SaveHub: React.FC<Props> = ({ mode, local, cloud, onEnter, onNewGame, onLo
 			<div className='fixed inset-0 bg-[#14100c]'>
 				<GameModal title='Save unreadable' size='sm' hideClose closeOnBackdrop={false} onClose={NOOP}>
 					<p className='text-sm text-center text-[#a89878] mb-4'>
-						A saved game is stored in this browser but could not be read. A copy of the damaged text is kept; you can copy it from the save tools (Ctrl x5 in
-						the game).
+						A saved game is stored in this browser but could not be read. A copy of the damaged text is kept.
 					</p>
 					{problem && (
 						<p role='alert' className='text-xs text-center text-[#e07a6a] mb-2'>

@@ -38,7 +38,7 @@ const Medallion: React.FC<{ u: ParagonUpgrade; points: number; full: boolean }> 
 				</span>
 			</span>
 			{!u.capped && <span className='px-paragon-inf'>∞</span>}
-			{full && <span className='px-paragon-check'>✓</span>}
+			{full && <span className='px-paragon-check' aria-hidden='true' />}
 		</span>
 	);
 };

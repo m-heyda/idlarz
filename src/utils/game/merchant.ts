@@ -46,6 +46,8 @@ export const SELL_BONUSES: ((ctx: SellContext) => number)[] = [
 	(ctx) => merchantEffect(ctx.merchantUpgrades, 'haggler'),
 	// Master Haggler (Ember shop): +10% per level, kept through every rebirth
 	(ctx) => emberEffect(ctx.prestige, 'haggler'),
+	// Merchant Prince (Ember shop, Ascension): +5% per level
+	(ctx) => emberEffect(ctx.prestige, 'merchantprince'),
 	// the Lighthouse: +2 % per level of the coast Idol on every sale
 	(ctx) => (ctx.idolSellPct ?? (ctx.tiles ? idolEconomy(ctx.tiles, ctx.idolLevels).merchantSellPct : 0)) / 100,
 ];
@@ -59,7 +61,7 @@ export const sellMultiplier = (ctx: SellContext | undefined): number => 1 + SELL
  * @category Economy/Merchant
  * @order 4
  * @formula
- * payout = floor(units x unit price x (1 + 0.03 x Haggler level + 0.1 x Master Haggler level + Lighthouse %))
+ * payout = floor(units x unit price x (1 + 0.03 x Haggler level + 0.1 x Master Haggler level + 0.05 x Merchant Prince level + Lighthouse %))
  * @see sellMultiplier (src/utils/game/merchant.ts)
  */
 export const sellPayout = (unit: number, qty: number, ctx: SellContext | undefined): number => Math.floor(unit * qty * sellMultiplier(ctx));
@@ -75,28 +77,34 @@ export const sellPayout = (unit: number, qty: number, ctx: SellContext | undefin
 export const buyCost = (resource: keyof typeof MERCHANT_RESOURCE_PRICES, units: number): number =>
 	Math.ceil(units * MERCHANT_RESOURCE_PRICES[resource] * MERCHANT_BUY_MULTIPLIER);
 
-/** Luck from the Lucky Charm (merchant) and Fortune (Ember shop), added to the character's Luck for chests and kills. */
+/** Luck from the Lucky Charm (merchant), Fortune and Golden Age (Ember shop), added to the character's Luck for chests and kills. */
 export const merchantLuck = (upgrades: MerchantUpgrades | undefined, prestige?: PrestigeState): number =>
-	merchantEffect(upgrades, 'charm') + emberEffect(prestige, 'fortune');
+	merchantEffect(upgrades, 'charm') + emberEffect(prestige, 'fortune') + emberEffect(prestige, 'goldenage');
 
-/** Luck that counts for crafted gear only: the Artisan's Eye (Ember shop), a better chance of the higher rarities on top of the character's Luck. */
-export const craftLuckBonus = (prestige: PrestigeState | undefined): number => emberEffect(prestige, 'artisan');
+/** Luck that counts for crafted gear only: the Artisan's Eye and Grand Artisan (Ember shop), a better chance of the higher rarities on top of the character's Luck. */
+export const craftLuckBonus = (prestige: PrestigeState | undefined): number => emberEffect(prestige, 'artisan') + emberEffect(prestige, 'grandartisan');
 
-/** The multiplier on the income of every resource but XP (1 = none): the Foreman (merchant, +1% per level) and the Overseer (Ember shop, +3% per level) added. */
+/** The common and uncommon shares the Ember shop takes out of gear crafts (Clean Forge, Masterwork), for the server's roll and the odds panel. */
+export const craftForge = (prestige: PrestigeState | undefined): { common: number; uncommon: number } => ({
+	common: emberEffect(prestige, 'cleanforge'),
+	uncommon: emberEffect(prestige, 'masterwork'),
+});
+
+/** The multiplier on the income of every resource but XP (1 = none): the Foreman (merchant, +1% per level) the Overseer (Ember shop, +3% per level) and the Royal Treasury (Ember shop, +2% per level) added. */
 export const merchantIncomeMultiplier = (upgrades: MerchantUpgrades | undefined, prestige?: PrestigeState): number =>
-	1 + merchantEffect(upgrades, 'foreman') + emberEffect(prestige, 'overseer');
+	1 + merchantEffect(upgrades, 'foreman') + emberEffect(prestige, 'overseer') + emberEffect(prestige, 'treasury');
 
 /** The meat and hide multiplier of the animals: the Skinner (merchant, +5% per level) and the Master Skinner (Ember shop, +15% per level) added. */
 export const skinnerMultiplier = (upgrades: MerchantUpgrades | undefined, prestige?: PrestigeState): number =>
 	1 + merchantEffect(upgrades, 'skinner') + emberEffect(prestige, 'skinner');
 
-/** What the merchant's combat upgrades (and their Ember twins: Battle Tempo, Precision, Execution, Brawn, Sorcery, Bloodthirst, Vigor) add to the fight: one place, read by the readouts (effectiveStats), the server's fights and the regeneration. */
+/** What the merchant's combat upgrades (and their Ember twins: Battle Tempo, Precision, Execution, Brawn, Sorcery, Bloodthirst, Vigor, and Warlord on both damage kinds) add to the fight: one place, read by the readouts (effectiveStats), the server's fights and the regeneration. */
 export const merchantCombat = (upgrades: MerchantUpgrades | undefined, prestige?: PrestigeState): CombatBonus => ({
 	atkSpeedPct: merchantEffect(upgrades, 'swift') + emberEffect(prestige, 'tempo'),
 	critPct: merchantEffect(upgrades, 'keen') + emberEffect(prestige, 'precision'),
 	superCritPct: merchantEffect(upgrades, 'deadly') + emberEffect(prestige, 'execution'),
-	physPct: merchantEffect(upgrades, 'might') + emberEffect(prestige, 'brawn'),
-	magicPct: merchantEffect(upgrades, 'arcana') + emberEffect(prestige, 'sorcery'),
+	physPct: merchantEffect(upgrades, 'might') + emberEffect(prestige, 'brawn') + emberEffect(prestige, 'warlord'),
+	magicPct: merchantEffect(upgrades, 'arcana') + emberEffect(prestige, 'sorcery') + emberEffect(prestige, 'warlord'),
 	leechPct: merchantEffect(upgrades, 'fang') + emberEffect(prestige, 'bloodthirst'),
 	regen: merchantEffect(upgrades, 'wind') + emberEffect(prestige, 'vigor'),
 });

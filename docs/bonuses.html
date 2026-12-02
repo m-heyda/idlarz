@@ -86,7 +86,7 @@ button.f.on{background:var(--ink);color:var(--bg)}
   <div class="op">x</div>
   <div class="stage MULT"><div class="k">MULT buckets</div><ul>
     <li><b>Ember</b>: 1 + 0.12 x earned^0.6</li>
-    <li><b>Foreman</b>: 1 + 1%/lvl + Overseer 3%/lvl (not XP)</li>
+    <li><b>Foreman</b>: 1 + 1%/lvl + Overseer 3%/lvl + Royal Treasury 2%/lvl (not XP)</li>
     <li><b>Gear income</b> (cap 50) x <b>Paragon income</b> (0.8%/pt, 25 pts) (not XP)</li></ul></div>
   <div class="op">&rarr;</div>
   <div class="stage CAP"><div class="k">CAP</div><ul><li>Stockpile 1e63</li><li>Offline: 72 h, 100% efficiency</li></ul></div>
@@ -98,7 +98,7 @@ button.f.on{background:var(--ink);color:var(--bg)}
 <div class="pipe">
   <div class="stage BASE"><div class="k">BASE</div><ul><li>Weapon / gear damage (level scale x quality x rarity)</li></ul></div>
   <div class="op">x</div>
-  <div class="stage ADD"><div class="k">ADD% bracket</div><ul><li>STR 2%/pt (INT 2.4%/pt for staff/wand), above 5</li><li>Merchant: Might / Arcana</li><li>Ember: Brawn / Sorcery</li></ul></div>
+  <div class="stage ADD"><div class="k">ADD% bracket</div><ul><li>STR 2%/pt (INT 2.4%/pt for staff/wand), above 5</li><li>Merchant: Might / Arcana</li><li>Ember: Brawn / Sorcery / Warlord</li></ul></div>
   <div class="op">x</div>
   <div class="stage MULT"><div class="k">gear damage %</div><ul><li>Sets + legendary perks, summed then <b>capped 50</b></li></ul></div>
   <div class="op">x</div>
@@ -131,7 +131,7 @@ button.f.on{background:var(--ink);color:var(--bg)}
   <div class="card"><h3>Buildings and Idols</h3><p class="note"><code>src/config/buildings.ts</code>, <code>src/lib/idolEconomy.ts</code></p><ul class="note"><li>Producer/Extractor: <span class="pill BASE">BASE</span> into income</li><li>Idols 2%/level, general buildings 1%/level/copy: fields of <code>IdolEconomy</code> (XP, damage, HP/armor, kill rewards, offline, click, sell, luck, chest speed, build time)</li><li>Build time total cap 60%</li></ul></div>
   <div class="card"><h3>Paragon</h3><p class="note"><code>src/config/paragon.ts</code></p><ul class="note"><li>Capped: rate x min(points, 25)</li><li>Uncapped: rate x sqrt(points) (100 pts at k=2: +20%, 1000 pts: +63%)</li><li>Combat: critDamage, bossTimer, lifeLeech (capped), damage, maxLife</li><li>Economy: income, xpGain, tileDiscount (capped), clickGold, killRewards</li><li>Fortune: luck, goldFind, goldenChance (capped), chestDrop, epicFind</li><li>Realm: offlineEff, buildSpeed, potionPower (capped), paragonXp, craftXp</li></ul></div>
   <div class="card"><h3>Merchant (gold shop)</h3><p class="note"><code>src/config/merchant.ts</code></p><ul class="note"><li>Economy: Haggler 3% sell, Foreman 1% income, Skinner 5% meat/hide, Charm 2 luck, Bulk 1pt tile discount</li><li>Combat: Quick Hands, Keen Eye, Deadly Aim, Might, Arcana, Vampiric Fang, Second Wind</li><li>Costs: ceil(base x growth^level); levels 6-10</li></ul></div>
-  <div class="card"><h3>Ember shop (rebirth)</h3><p class="note"><code>src/config/rebirth.ts</code></p><ul class="note"><li>Permanent twins of merchant upgrades plus cap-raisers: Castle Expansion (10 to 15), Treasury Charter (+3 discount cap/lvl), Imperial Decree (castle x2), Master Masonry, Idol Mastery</li><li>Ember income multiplier is global and never lowered by spending</li></ul></div>
+  <div class="card"><h3>Ember shop (rebirth)</h3><p class="note"><code>src/config/rebirth.ts</code></p><ul class="note"><li>Permanent twins of merchant upgrades plus cap-raisers: Castle Expansion (10 to 15), Treasury Charter (+3 discount cap/lvl), Imperial Decree (castle x2), Master Masonry, Idol Mastery</li><li>Ascension (end game): Royal Treasury, Warlord, Golden Age, Merchant Prince, Grand Artisan, Deep Vein; each in its twin's bracket</li><li>Clean Forge / Masterwork: -20%/lvl common / uncommon gear-craft weight (Masterwork needs Clean Forge full)</li><li>Ember income multiplier is global and never lowered by spending</li></ul></div>
   <div class="card"><h3>Gem store</h3><p class="note"><code>src/config/gemShop.ts</code></p><ul class="note"><li>No production or combat stat</li><li>Additional Builder (max 3), Master Workbench +0.5 craft speed, Overnight Orders +24 h, Bulk Discount -10% craft cost, Building Slot +1 copy</li><li>Cosmetics and respecs only otherwise</li></ul></div>
   <div class="card"><h3>Gear, sets, attributes</h3><p class="note"><code>src/catalog/perkCaps.ts</code>, <code>src/lib/inventory.ts</code></p><ul class="note"><li>Items + affixes + legendary perks + set bonuses summed, then <code>capPerks</code></li><li>Attributes: base 5, bonuses above it; budget per level + 20 per rebirth</li><li>Classes: small flat passives</li></ul></div>
 </div>

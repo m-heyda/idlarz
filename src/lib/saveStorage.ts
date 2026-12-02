@@ -1,5 +1,5 @@
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
-import { decodeSave, encodeSave, type DecodeResult } from '@/lib/saveFormat';
+import { decodeSave, encodeSave } from '@/lib/saveFormat';
 import type { PersistedGame } from '@/lib/sanitizeSave';
 import { GAME_EPOCH } from '@/config/epoch';
 import { epochScoped, scoped } from '@/lib/storageScope';
@@ -15,8 +15,8 @@ import { epochScoped, scoped } from '@/lib/storageScope';
  *     be read the game starts from the backup and the damaged text is kept under `damaged`, never overwritten
  *     silently.
  *   - The browser is asked to mark the storage as persistent, so it is not cleared when disk space runs low.
- *   - If the browser refuses to store (full, blocked, private mode) the game keeps running from memory and the
- *     save dialog says so, so the player can export instead.
+ *   - If the browser refuses to store (full, blocked, private mode) the game keeps running from memory;
+ *     the account's cloud copy still gets the uploads.
  */
 
 export const PERSIST_VERSION = 1; // for the zustand persist option only; the real schema lives in saveFormat.ts
@@ -179,7 +179,7 @@ export const createSaveStorage = (options: Options) => {
 
 		lastRotation = now();
 		if (current || backup) {
-			loadProblem = 'Your save could not be read. The damaged text was kept; you can copy it from the save dialog.';
+			loadProblem = 'Your save could not be read. The damaged text was kept.';
 		}
 		return null;
 	};
@@ -237,21 +237,6 @@ export const createSaveStorage = (options: Options) => {
 	const freeze = () => {
 		frozen = true;
 		dropPending();
-	};
-
-	/** Parses pasted / uploaded save text. */
-	const parse = async (text: string): Promise<DecodeResult> => decodeSave(text);
-
-	/** Replaces the stored save with an imported one. The caller reloads the page afterwards. */
-	const commitImport = (state: PersistedGame) => {
-		freeze();
-		const previous = load(KEY_CURRENT);
-		if (previous) store(KEY_BACKUP, previous);
-		const text = encodeSave(state, now());
-		if (!store(KEY_CURRENT, text) || !decodeSave(load(KEY_CURRENT) ?? '').ok) {
-			throw new Error('The browser would not store the imported save.');
-		}
-		drop(KEY_DAMAGED);
 	};
 
 	const reset = async () => {
@@ -332,8 +317,6 @@ export const createSaveStorage = (options: Options) => {
 		peek,
 		archiveForNewGame,
 		install,
-		parse,
-		commitImport,
 		reset,
 		info,
 		/** The text of the save that could not be read, if one was kept. */
@@ -375,14 +358,10 @@ export const markSaveReady = saves.markReady;
 export const setSavePaused = saves.setPaused;
 /** Writes what is pending to localStorage right now (a milestone should not wait for the 2 s autosave delay). */
 export const flushSaves = saves.flush;
-export const parseSaveText = saves.parse;
-export const commitImport = saves.commitImport;
 export const resetSave = saves.reset;
 export const peekSave = saves.peek;
 export const archiveForNewGame = saves.archiveForNewGame;
 export const installSave = saves.install;
-export const getSaveInfo = saves.info;
-export const getDamagedSave = saves.damagedCopy;
 
 /** Writes the given state right now instead of waiting for the autosave delay ("Save game"); false when the browser or tab would not take it. */
 export const saveNow = async (state: PersistedGame): Promise<boolean> => {
@@ -393,5 +372,5 @@ export const saveNow = async (state: PersistedGame): Promise<boolean> => {
 	return !after.error && after.savedAt !== null && after.savedAt !== before;
 };
 
-/** The text a player can copy or download to back up (or move) their game. */
+/** The game as the one line of text the cloud upload sends. */
 export const exportSaveText = (state: PersistedGame): string => encodeSave(state);

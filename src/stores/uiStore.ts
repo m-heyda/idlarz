@@ -143,9 +143,6 @@ interface UiState {
 	toggleGemShop: () => void;
 	closeGemShop: () => void;
 	closeRebirth: () => void;
-	saveMenuOpen: boolean;
-	toggleSaveMenu: () => void;
-	closeSaveMenu: () => void;
 	/** The welcome-back window after an absence (what the server paid); null when there is none to show */
 	offlineReport: OfflineReport | null;
 	/** True once the start-of-game windows are done: the welcome-back window closed and the daily bonus window answered (claimed, left, hidden for today or nothing to claim). The tutorial guide waits for it, so it never opens on top of them. */
@@ -256,9 +253,6 @@ export const useUiStore = create<UiState>((set, get) => ({
 	closeGemShop: () => useWindowStore.getState().closeWindow('gems'),
 	toggleRebirth: () => useWindowStore.getState().toggleWindow('rebirth'),
 	closeRebirth: () => useWindowStore.getState().closeWindow('rebirth'),
-	saveMenuOpen: false,
-	toggleSaveMenu: () => set((state) => ({ saveMenuOpen: !state.saveMenuOpen })),
-	closeSaveMenu: () => set({ saveMenuOpen: false }),
 	offlineReport: null,
 	dailySettled: false,
 	setDailySettled: (settled) => set({ dailySettled: settled }),

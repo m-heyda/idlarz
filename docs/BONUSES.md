@@ -35,7 +35,7 @@ base[r]     = realm base                    BASE_GENERATION_RATES (gold 0.1, xp 
 
 modifier[r] = (1 + castleMod + plainsMeat + attributeMod)      <- ONE additive bracket
               x emberMult                                       <- MULT  1 + 0.12 x EmbersEverEarned^0.6
-              x foreman[r]                                      <- MULT  1 + Foreman 1%/lvl + Overseer 3%/lvl (not xp)
+              x foreman[r]                                      <- MULT  1 + Foreman 1%/lvl + Overseer 3%/lvl + Royal Treasury 2%/lvl (not xp)
               x gearIncome[r]                                   <- MULT  (1 + gear income%) x (1 + Paragon Income%)  (not xp)
               - 1
 total[r]    = base[r] x (1 + modifier[r])         then clamp to RESOURCE_CAP at the tick/offline grant
@@ -54,7 +54,7 @@ total[r]    = base[r] x (1 + modifier[r])         then clamp to RESOURCE_CAP at 
 | Plains meat | ADD% (meat only) | `CHARACTER_STAT_CONFIG.plainsMeatModifier` 5 % per owned plains tile | `src/config/character.ts` | none |
 | Attributes | ADD% | `resourceModifierPerPoint` 2.5 % per point (STR → stone/coal, DEX → wood/food, INT → gold, VIT → food/wood, CHA → gold/coal) | `src/config/character.ts` | points budget |
 | Ember income | MULT | `REBIRTH.incomePerPoint` <!-- cap:ember.incomePerPoint=0.12 --> x earned^`incomeExponent` <!-- cap:ember.incomeExponent=0.6 --> | `src/config/rebirth.ts` | none (diminishing exponent) |
-| Foreman / Overseer | MULT bucket, ADD inside | Foreman 1 %/lvl (max 10, merchant), Overseer 3 %/lvl (max 10, Ember shop) | `src/config/merchant.ts`, `rebirth.ts` | level caps |
+| Foreman / Overseer / Royal Treasury | MULT bucket, ADD inside | Foreman 1 %/lvl (max 10, merchant), Overseer 3 %/lvl (max 10, Ember shop), Royal Treasury 2 %/lvl (max 20, Ember shop) | `src/config/merchant.ts`, `rebirth.ts` | level caps |
 | Gear income % | MULT | `aggregateStats` → `capPerks` | `src/lib/inventory.ts` | `PERK_CAPS.incomePct` <!-- cap:perk.incomePct=50 --> |
 | Paragon Income | MULT (own bucket, on top of gear) | `rate x min(points, PARAGON_CAP_POINTS)` = 0.8 %/pt → max 20 % | `src/config/paragon.ts`, `src/lib/gearEconomy.ts` | 25 points |
 | Producer | BASE | `15 x biome rate x 1.3 x (1 + 0.5 x (lvl-1)) x (1 + sizeBonus + milestones)`; sizeBonus `min(bonusCap, 0.02 x ownedOfBiome)` <!-- cap:producer.bonusCap=1 -->; biome milestones +0.25 each | `src/config/buildings.ts` (`BUILDING_RULES`, `BIOME_MILESTONES`), `src/lib/buildingOutput.ts` | building level <!-- cap:building.maxLevel=5 --> (hard 15), +100 % size bonus |
@@ -64,7 +64,7 @@ total[r]    = base[r] x (1 + modifier[r])         then clamp to RESOURCE_CAP at 
 | Scarecrow + gear Farm Yield | ADD% inside one MULT on all farm products | Harvest Idol, `STAT_RULES.farmYieldCap` <!-- cap:gear.farmYield=25 --> | `src/lib/idolEconomy.ts`, `src/config/combatConfig.ts` | gear 25 % |
 | XP: attributes + gear + class + Idol + Paragon | ADD% (one sum) | `xpGainPct`: INT 0.2 + CHA 0.25 per point, gear/class `xpPct` (capped), Forest Idol/Training Yard, Paragon XP (counts from level 100) | `src/lib/gearEconomy.ts`, `idolEconomy.ts` | gear+class `PERK_CAPS.xpPct` <!-- cap:perk.xpPct=50 -->; Idol/Paragon part uncapped |
 | Click gold | three MULT buckets | `(1 + Click Mastery 50 %/lvl) x (1 + gear clickPct) x (1 + Scarecrow King + Paragon clickGold 3 x sqrt(pts))`; gear `PERK_CAPS.clickPct` <!-- cap:perk.clickPct=40 --> | `src/stores/game/economySlice.ts`, `src/config/economy.ts` (`CLICK_LADDER`, `CLICK_LIMIT`) | gear 40 |
-| Merchant sell price | ADD% bracket | `1 + Haggler 3 %/lvl + Master Haggler 10 %/lvl + Lighthouse/Marketplace` → `floor(unit x qty x mult)` | `src/utils/game/merchant.ts` (`SELL_BONUSES`) | level caps |
+| Merchant sell price | ADD% bracket | `1 + Haggler 3 %/lvl + Master Haggler 10 %/lvl + Merchant Prince 5 %/lvl + Lighthouse/Marketplace` → `floor(unit x qty x mult)` | `src/utils/game/merchant.ts` (`SELL_BONUSES`) | level caps |
 | Tile price discount | ADD% sum, then clamp | Charisma `0.5/pt` (cap <!-- cap:tile.charismaDiscountCap=25 -->) + Thrift 2 %/lvl + Bulk 1 %/lvl + class + gear (cap <!-- cap:gear.tileDiscount=10 -->) + Paragon 0.4 %/pt (max 10) | `src/utils/game/rebirth.ts` (`effectiveTileDiscount`) | **total** `discountCapPercent` <!-- cap:tile.discountBaseCap=45 --> + 3 x Treasury Charter lvl, hard `discountMaxPercent` <!-- cap:tile.discountMax=80 --> |
 | Build time | ADD% sum, then clamp | Master Builders / Mason's Guild / Shrine Keepers 5 %/lvl + Dwarf Statue + gear Build Speed (cap <!-- cap:gear.buildSpeed=15 -->) + Paragon buildSpeed 0.4 %/pt | `src/lib/buildings.ts` (`buildTimeReduction`) | `IDOL_RULES.buildTimeCap` <!-- cap:build.timeCap=60 --> |
 | Idols (10 biomes) | ADD% per field, folded into `IdolEconomy` | `IDOL_RULES.perLevel` <!-- cap:idol.perLevel=2 --> % per level; Swamp Idol Luck `luckPerLevel` 4 | `src/config/buildings.ts`, `src/lib/idolEconomy.ts` | level 5 (hard 100) |
@@ -113,7 +113,7 @@ Defence  = armor (gear + 0.5/DEX + 0.5/VIT + 0.25/STR + class) x (1 + idol hp/ar
 | Dodge | CAP | `COMBAT.maxDodge` <!-- cap:dodge.max=40 --> (gear only) | same | |
 | Armor reduction | CAP (soft) | `armorK` 40, `armorSoftCap` 0.5, `armorSoftSlope` 0.5 → ceiling 75 % | same, `src/lib/combat.ts` | 75 % |
 | Potions | CAP | power `potionPowerMaxPct` <!-- cap:potion.powerMaxPct=50 -->, slots <!-- cap:potion.maxSlots=5 -->, cooldown floor <!-- cap:potion.cooldownMinSec=4 --> s | same, `src/lib/potionBelt.ts` | max 5 buffs at once |
-| Merchant combat (7) and Ember combat (7) | ADD% / FLAT into the attribute bracket | Quick Hands, Keen Eye, Deadly Aim, Might, Arcana, Vampiric Fang, Second Wind; Battle Tempo, Precision, Execution, Brawn, Sorcery, Bloodthirst, Vigor | `src/config/merchant.ts`, `src/config/rebirth.ts`, `src/utils/game/merchant.ts` (`merchantCombat`) | merchant 6-8 lvl, Ember 10 lvl |
+| Merchant combat (7) and Ember combat (7) | ADD% / FLAT into the attribute bracket | Quick Hands, Keen Eye, Deadly Aim, Might, Arcana, Vampiric Fang, Second Wind; Battle Tempo, Precision, Execution, Brawn, Sorcery, Bloodthirst, Vigor; Warlord (+3 %/lvl, both damage kinds) | `src/config/merchant.ts`, `src/config/rebirth.ts`, `src/utils/game/merchant.ts` (`merchantCombat`) | merchant 6-8 lvl, Ember 10 lvl (Warlord 20) |
 | Class passives | FLAT | `CLASS_PASSIVES` (warrior armor, paladin regen, ranger crit, mage mana + spell power) | `src/config/playerClasses.ts` | |
 | Idols / buildings (Blight, Watchtower, Battlefield, Garrison) | MULT, uncapped | `IDOL_RULES`, `GENERAL_RULES`, folded by `idolEconomy` | `src/lib/idolEconomy.ts` | level only |
 | Paragon (combat) | MULT / FLAT | capped: `rate x min(pts, 25)` critDamage 2, bossTimer 0.6, lifeLeech 0.12; uncapped: `k x sqrt(pts)` damage 2, maxLife 2 | `src/config/paragon.ts` | <!-- cap:paragon.capPoints=25 --> points; hard `PARAGON_ADD_MAX` per upgrade |
@@ -133,7 +133,7 @@ rarity      = weights of rare+ x min(1.6, 1 + 0.004 x Luck) x (1 + epicFind%) , 
 
 | Source | Kind | Constant | File | Cap |
 |---|---|---|---|---|
-| Luck | FLAT points | CHA + Lucky Charm + Ember Fortune + gear luck + Swamp Idol + Paragon luck (1.2/pt, 25 pts) | `src/lib/effectiveStats.ts`, `src/lib/cloudSave/summary.ts` | none on points |
+| Luck | FLAT points | CHA + Lucky Charm + Ember Fortune + Golden Age (4/lvl, 15) + gear luck + Swamp Idol + Paragon luck (1.2/pt, 25 pts) | `src/lib/effectiveStats.ts`, `src/lib/cloudSave/summary.ts` | none on points |
 | Luck effects | various | `LUCK`: spawn speed 0.6 %/pt floor <!-- cap:luck.spawnFloor=0.5 -->, rarity <!-- cap:luck.rarityCap=1.6 -->, drop chance 0.2 %/pt, chest gem chance <!-- cap:luck.gemCap=0.15 -->, golden monster <!-- cap:luck.goldenCap=0.1 --> | `src/config/spawns.ts` | as marked |
 | Gold Find | ADD% | gear `goldFind` + Paragon 0.4 %/pt (25 pts); kills and chests only, not sell prices | `src/lib/loot/kill.ts` | gear part **uncapped** |
 | Kill Rewards | MULT | gear `killRewardPct` (cap 60) + Jungle Idol/Garrison + Paragon 1.5 x sqrt(pts) | `src/lib/cloudSave/summary.ts` | Idol and Paragon part uncapped |
@@ -147,7 +147,7 @@ rarity      = weights of rare+ x min(1.6, 1 + 0.004 x Luck) x (1 + epicFind%) , 
 
 - **Paragon** `src/config/paragon.ts`. 20 upgrades in 4 categories, 3 capped + 2 uncapped each. `capped: rate x min(points, 25)`, `uncapped: rate x sqrt(points)`. Folded into the economy by `PARAGON_IDOL_FIELD` (`src/lib/idolEconomy.ts`) and into the fight by the `idolFx` stamp (`src/lib/offline/pipeline.ts`). Table: Combat (critDamage 2 %, bossTimer 0.6 s, lifeLeech 0.12 %; damage 2, maxLife 2), Economy (income 0.8, xpGain 0.8, tileDiscount 0.4; clickGold 3, killRewards 1.5), Fortune (luck 1.2, goldFind 0.4, goldenChance 0.1; chestDrop 0.2, epicFind 1), Realm (offlineEff 0.8, buildSpeed 0.4, potionPower 0.6; paragonXp 2, craftXp 2). Sim gate: economy at most +25 % around Paragon 400.
 - **Castle** `src/config/castle.ts` + `src/utils/game/castle.ts` + `src/lib/castleWard.ts`: modifier (ADD%), area bonus (BASE), range, ward, upgrade timers.
-- **Merchant** `src/config/merchant.ts` (14 upgrades, cost `ceil(base x growth^N)`), **Ember shop** `src/config/rebirth.ts` (`EMBER_UPGRADES`, permanent twins plus cap-raisers: Castle Expansion, Treasury Charter, Master Masonry, Idol Mastery, Imperial Decree).
+- **Merchant** `src/config/merchant.ts` (14 upgrades, cost `ceil(base x growth^N)`), **Ember shop** `src/config/rebirth.ts` (`EMBER_UPGRADES`, permanent twins plus cap-raisers: Castle Expansion, Treasury Charter, Master Masonry, Idol Mastery, Imperial Decree) and the end-game Ascension set (Royal Treasury, Warlord, Golden Age, Merchant Prince, Grand Artisan: +3 crafted-gear Luck/lvl, Deep Vein: +1 hit per rock click/lvl), each in its cheaper twin's bracket; Clean Forge (-20 % common weight/lvl) and Masterwork (-20 % uncommon weight/lvl, adds rare; needs Clean Forge full) scale the gear-craft rarity weights of Hide, Iron and Steel (`src/lib/craftGear.ts`, `craftRaritiesOf`; at most: never common or uncommon).
 - **Gem store** `src/config/gemShop.ts`: no production or combat stat. Economy-adjacent only: Additional Builder (3 levels), Master Workbench (+0.5 craft speed), Overnight Orders (+24 h batch), Bulk Discount (-10 % craft cost), Building Slot (+1 copy).
 
 ## 5. Master cap register

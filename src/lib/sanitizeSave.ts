@@ -574,8 +574,8 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 	if (raw.prestige !== undefined) {
 		if (!isRecord(raw.prestige)) return fail('prestige');
 		const rebirths = int(raw.prestige.rebirths, 0, 10000);
-		const legacyPoints = int(raw.prestige.legacyPoints, 0, 1_000_000);
-		const legacyEarned = int(raw.prestige.legacyEarned, 0, 1_000_000);
+		const legacyPoints = int(raw.prestige.legacyPoints, 0, 1_000_000_000);
+		const legacyEarned = int(raw.prestige.legacyEarned, 0, 1_000_000_000);
 		if (rebirths === null || legacyPoints === null || legacyEarned === null) return fail('prestige numbers');
 		const upgrades: PrestigeState['upgrades'] = {};
 		if (!isRecord(raw.prestige.upgrades)) return fail('prestige upgrades');

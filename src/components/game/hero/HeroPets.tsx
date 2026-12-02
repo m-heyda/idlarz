@@ -28,24 +28,33 @@ const HeroPets: React.FC = () => {
 			<div className='px-pets-head'>
 				<strong>Pets</strong>
 				<span>Earn pets with deeds. Choose one to walk your castle (and, for a helper pet, to work while you play).</span>
+				<span className='px-pets-one'>Only one pet can walk with you at a time, and only that pet&apos;s bonus works.</span>
 			</div>
 			<div className='px-pets-grid'>
 				{shown.map((pet) => {
 					const mine = owned.includes(pet.id);
+					const walking = mine && active === pet.id;
 					return (
-						<div className='px-pet-card' data-owned={mine ? 'true' : 'false'} key={pet.id}>
+						<div className='px-pet-card' data-owned={mine ? 'true' : 'false'} data-active={walking ? 'true' : 'false'} key={pet.id}>
 							<PetPicture pet={pet} size={SHOWN_PX} grey={!mine} />
 							<span className='px-pet-name'>{pet.name}</span>
+							{pet.automation ? (
+								<span className='px-pet-bonus'>
+									<b>{walking ? 'Active bonus' : 'Bonus'}</b>
+									{pet.about}
+								</span>
+							) : (
+								<span className='px-pet-note'>{pet.about}</span>
+							)}
 							{mine ? (
 								<>
-									<span className='px-pet-note'>{pet.about}</span>
-									{pet.automation && (
+									{walking && pet.automation && (
 										<label className='px-pet-note'>
 											<input type='checkbox' checked={helps} onChange={(e) => usePetStore.getState().setHelps(e.target.checked)} /> Pet helps
 										</label>
 									)}
-									<button className='px-pet-pick' disabled={active === pet.id} onClick={() => void usePetStore.getState().select(pet.id)}>
-										{active === pet.id ? 'Walking with you' : 'Choose'}
+									<button className='px-pet-pick' disabled={walking} onClick={() => void usePetStore.getState().select(pet.id)}>
+										{walking ? 'Walking with you' : 'Choose'}
 									</button>
 								</>
 							) : (

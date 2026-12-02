@@ -124,11 +124,11 @@ export const rollRockLoot = (tier: RockTier, ctx: { rates: { stone: number; coal
 };
 
 /**
- * How many hits one click on a rock counts for: 1, or 2 with the Ember shop's Mining Power. The server applies it to the clicks it lets in (the click-rate cap counts real clicks), and the browser shows it at once.
+ * How many hits one click on a rock counts for: 1, 2 with the Ember shop's Mining Power, and one more per level of Deep Vein (5 at most). The server applies it to the clicks it lets in (the click-rate cap counts real clicks), and the browser shows it at once.
  *
  * @category Economy/Rocks and Mining
  * @order 10
  * @formula
- * hits per click = 1 + Mining Power effect (0 or 1)
+ * hits per click = 1 + Mining Power effect (0 or 1) + Deep Vein level (0 to 3)
  */
-export const miningPower = (prestige: PrestigeState | undefined): number => 1 + emberEffect(prestige, 'miningpower');
+export const miningPower = (prestige: PrestigeState | undefined): number => 1 + emberEffect(prestige, 'miningpower') + emberEffect(prestige, 'deepvein');
