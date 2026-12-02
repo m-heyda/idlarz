@@ -261,6 +261,7 @@ export const useLabStore = create<LabState>((set, get) => {
 		buildingUpgrades: [],
 		// the game's own actions never run in the lab: a click goes to `clickTile`
 		buyTile: () => false,
+		buyTileRegion: () => 0,
 		collectChest: () => false,
 		startFight: () => false,
 

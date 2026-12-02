@@ -48,6 +48,7 @@ import MapMarkers, { MapMarkerRings } from './MapMarkers';
 import MapLoadingOverlay from './MapLoadingOverlay';
 import RockLayer from './RockLayer';
 import PetLayer from './pets/PetLayer';
+import BulkPreviewLayer from './BulkPreviewLayer';
 import { reportCuriosity } from '@/lib/curiosityClient';
 import { useUiStore } from '@/stores/uiStore';
 import '@/styles/MapLoading.css';
@@ -372,6 +373,7 @@ const Grid: React.FC = () => {
 				<CastleRange radius={rangeRadius} />
 				<RockLayer />
 				<PetLayer />
+				<BulkPreviewLayer />
 				<MapMarkerRings />
 				<div ref={setTipLayer} className='map-tip-layer' />
 			</div>

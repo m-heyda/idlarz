@@ -442,6 +442,8 @@ export interface GameState {
 	// Methods
 	setAutoSell: (rarity: string | null) => void;
 	buyTile: (x: number, y: number) => boolean;
+	/** Bulk buying: the size x size region from the clicked tile, all or nothing; returns how many tiles were bought (0 = refused) */
+	buyTileRegion: (x: number, y: number, size: number) => number;
 	buyClickUpgrade: () => boolean;
 	buyResource: (resource: keyof Resources, amount: number) => boolean;
 	clickForGold: (input: ClickInput) => number;
