@@ -70,7 +70,7 @@ Open numbers: the frontier bonus values; the combined build-time cut stays at 60
 
 ### P8 · Jungle (rebirth 1)
 
-The unlock rule, the roster (placeholder art) and the intro screen are live; Jungle is still data and art. The pattern for every biome release: **rules exist, so a biome release is art + catalog data + its three buildings + Guide text.**
+The unlock rule, the roster (all monsters have their art) and the intro screen are live; Jungle is still data and art. The pattern for every biome release: **rules exist, so a biome release is art + catalog data + its three buildings + Guide text.**
 
 | Step | What |
 |---|---|
@@ -139,7 +139,6 @@ Placeholders are catalog keys, so art swaps in without a code change. New pictur
 | Buildings: 3 per biome, 36 in all (21 home biomes, 15 new), 2 looks each | the old sprites |
 | New biomes: Jungle, Fields, Orchard, Blight, Battlefield (ground, rim, props, decor, pads, critters, minimap colour) | flat-colour dev palettes |
 | Icons: Ichor, War Medals and the T4 relics (Hardwood, Cloth and Honey are dropped) | tinted existing icons, a generic crate |
-| Monsters: the 20 stand-in monsters of roster v2 and the later biomes | stand-in pictures (IDL-373) |
 | Equipment pass 3: the starter families, chest, shoulders, gloves, capes, charms, tomes and the three special sets | the old `item_*` icons; the old icons and gear scripts go when the pass ends (IDL-218, IDL-33 to IDL-36, IDL-41) |
 | Landing v2 | the current landing image |
 
