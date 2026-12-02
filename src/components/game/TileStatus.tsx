@@ -13,7 +13,6 @@ import { BiomeTooltip } from './BiomeTooltip';
 import { useMapGame } from './mapSource';
 import { useBulkTileStore } from '@/stores/bulkTileStore';
 import { missingText } from '@/lib/bulkTileQuote';
-import { formatCompact } from '@/utils/formatters';
 
 export const TileStatus = memo(
 	({
@@ -61,7 +60,9 @@ export const TileStatus = memo(
 		}
 
 		if (isAdjacent) {
-			const bundle = tileCostAsResources(cost);
+			// bulk buying on: the card is the whole square (its total price, what you have, what is missing); otherwise the one tile
+			const whole = bulk > 0 && bulkPreview ? bulkPreview : null;
+			const bundle = whole ? whole.bundle : tileCostAsResources(cost);
 			const costs = (Object.keys(bundle) as (keyof typeof bundle)[])
 				.filter((key) => (bundle[key] ?? 0) > 0)
 				.map((key) => ({
@@ -70,20 +71,26 @@ export const TileStatus = memo(
 					have: resources[key] ?? 0,
 					cost: bundle[key] ?? 0,
 					text: formatNumber(bundle[key] ?? 0),
-					discount: discount > 0 ? `-${tidy(discount.toFixed(2))}%` : undefined,
+					discount: !whole && discount > 0 ? `-${tidy(discount.toFixed(2))}%` : undefined,
 				}));
+			const affordable = canAffordBundle(resources, bundle);
 			return (
-				<Tooltip title='Unexplored Land' subtitle={canAffordBundle(resources, bundle) ? 'You can afford it' : 'Not enough resources'} className='map-ds-tip'>
+				<Tooltip
+					title={whole ? `Unexplored Land: ${bulk}x${bulk} square` : 'Unexplored Land'}
+					subtitle={
+						whole
+							? `${whole.count} tiles, all or nothing, ${affordable ? 'you can afford it' : 'you cannot afford it yet'}`
+							: affordable
+								? 'You can afford it'
+								: 'Not enough resources'
+					}
+					className='map-ds-tip'
+				>
 					<TipCostList costs={costs} />
-					{bulk > 0 && bulkPreview && (
-						<>
-							<TipLine tone='gold'>
-								{bulk}x{bulk}: {bulkPreview.count} tiles, {formatCompact(bulkPreview.bundle.gold ?? 0)} gold in all
-							</TipLine>
-							{bulkPreview.missing && <TipLine tone='red'>Need {missingText(bulkPreview.missing)} more</TipLine>}
-						</>
-					)}
-					<TipLine>{bulk > 0 && bulkPreview ? `Click to explore ${bulkPreview.count} tiles` : 'Click to explore'}</TipLine>
+					{whole?.missing && <TipLine tone='red'>Missing: {missingText(whole.missing)}</TipLine>}
+					<TipLine tone={whole && affordable ? 'gold' : 'muted'}>
+						{whole ? (affordable ? `Click to explore ${whole.count} tiles` : 'Not enough to explore the square') : 'Click to explore'}
+					</TipLine>
 				</Tooltip>
 			);
 		}
