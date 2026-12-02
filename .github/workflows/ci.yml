@@ -38,7 +38,7 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
@@ -50,7 +50,7 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
@@ -60,12 +60,12 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
       # the Next.js build cache: a build that only changed a few files reuses the rest
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
@@ -90,7 +90,7 @@ jobs:
     outputs:
       fresh: ${{ steps.hash.outputs.fresh }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
@@ -134,7 +134,7 @@ jobs:
             command: npm run docs:gen:rest:loot
     name: generate (${{ matrix.shard }})
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
@@ -144,7 +144,7 @@ jobs:
       - name: Pack what a generator shard wrote (only the files that differ from the checkout, so shards cannot overwrite each other)
         if: startsWith(matrix.shard, 'docs-')
         run: git ls-files --modified --others --exclude-standard docs/generated | tar -cf shard/docs.tar -T -
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: shard-${{ matrix.shard }}
           path: shard/
@@ -162,11 +162,11 @@ jobs:
         run: |
           echo '::error::a generate shard or the hash job failed, see above'
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: needs.generate.result == 'success'
         with:
           pattern: shard-*
