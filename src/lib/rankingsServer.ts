@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ADMIN_UNLOCK } from '@/catalog/avatars';
+import { readStats } from '@/lib/offline/stats';
 import {
 	RANKING_LIMIT,
 	RANKING_REFRESH_MS,
@@ -64,7 +65,7 @@ const loadPeople = async (db: SupabaseClient, ids: readonly string[]) => {
 	const profiles = new Map<string, RankingProfile>();
 	const earned = new Map<string, string[]>();
 	if (ids.length === 0) return { profiles, earned };
-	const [profileRows, achievementRows] = await Promise.all([
+	const [profileRows, achievementRows, ledgerRows] = await Promise.all([
 		db
 			.from('profiles')
 			.select('id, character_name, player_class, avatar_id, badge_id, title_id, name_color, is_admin')
@@ -73,9 +74,14 @@ const loadPeople = async (db: SupabaseClient, ids: readonly string[]) => {
 			.from('player_achievements')
 			.select('user_id, achievement_id')
 			.in('user_id', ids as string[]),
+		db
+			.from('player_ledger')
+			.select('user_id, stats')
+			.in('user_id', ids as string[]),
 	]);
 	if (profileRows.error) throw new Error(profileRows.error.message);
 	if (achievementRows.error) throw new Error(achievementRows.error.message);
+	if (ledgerRows.error) throw new Error(ledgerRows.error.message);
 	for (const row of profileRows.data ?? []) {
 		const admin = row.is_admin === true;
 		profiles.set(String(row.id), {
@@ -91,6 +97,8 @@ const loadPeople = async (db: SupabaseClient, ids: readonly string[]) => {
 		earned.set(String(row.id), admin ? [ADMIN_UNLOCK] : []);
 	}
 	for (const row of achievementRows.data ?? []) earned.get(String(row.user_id))?.push(String(row.achievement_id));
+	// claimed deed milestones unlock titles (same rule as `loadEarnedAchievements`)
+	for (const row of ledgerRows.data ?? []) earned.get(String(row.user_id))?.push(...readStats(row.stats).milestonesClaimed);
 	return { profiles, earned };
 };
 
