@@ -260,8 +260,10 @@ export const createGuestTransport = (getGame: () => GameState): GuestTransport =
 						? { action: 'sync' }
 						: body.action === 'ack' && typeof body.id === 'string' && ID.test(body.id)
 							? { action: 'ack', id: body.id }
-							: null;
-				// no pet is granted to a guest (the gift belongs to one account)
+							: body.action === 'select' && typeof body.id === 'string' && ID.test(body.id)
+								? { action: 'select', id: body.id }
+								: null;
+				// the special gift is never granted to a guest (it belongs to one account); a guest earns the deed pets like anyone
 				return request ? answered(await petsStep(deps, userId, k, request, '', nowMs)) : bad();
 			}
 			case '/api/rebirths':

@@ -144,6 +144,9 @@ export const conditionProgress = (when: AchievementCondition, f: DeedFacts): { c
 			return { cur: f.stats.skillCores, goal: when.min };
 		case 'skillFragments':
 			return { cur: f.stats.skillFragments, goal: when.min };
+		case 'deedsClaimed':
+			// a row from before claiming existed (`claimed` null) paid everything earned at once
+			return { cur: (f.stats.claimed ?? f.stats.achievements).length, goal: when.min };
 		case 'manual':
 			return { cur: 0, goal: 1 };
 	}

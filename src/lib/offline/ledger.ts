@@ -28,11 +28,13 @@ export interface Legacy {
 	pets?: string[];
 	/** The pets whose welcome letter the player has closed: it is shown once, then never again. Absent until one was. */
 	letters?: string[];
+	/** The pet the player chose to walk the map (and to do its chore): one of `pets`. Absent = the first pet owned. Kept through a New Game with the pets. */
+	activePet?: string;
 }
 
 export const emptyLegacy = (): Legacy => ({ idols: {} });
 
-export const isEmptyLegacy = (l: Legacy): boolean => Object.keys(l.idols).length === 0 && !l.pets?.length && !l.letters?.length;
+export const isEmptyLegacy = (l: Legacy): boolean => Object.keys(l.idols).length === 0 && !l.pets?.length && !l.letters?.length && !l.activePet;
 
 /** A stored list of pet ids: strings only, short, no repeats, a small cap (a tolerant reader: anything else reads as nothing). */
 const idListFromJson = (raw: unknown): string[] =>
@@ -46,6 +48,8 @@ export const legacyFromJson = (raw: unknown): Legacy => {
 	const letters = idListFromJson((raw as Record<string, unknown>).letters);
 	if (pets.length > 0) out.pets = pets;
 	if (letters.length > 0) out.letters = letters;
+	const active = (raw as Record<string, unknown>).activePet;
+	if (typeof active === 'string' && active.length > 0 && active.length <= 40) out.activePet = active;
 	const idols = (raw as Record<string, unknown>).idols;
 	if (typeof idols === 'object' && idols !== null && !Array.isArray(idols))
 		for (const [biome, level] of Object.entries(idols))
@@ -264,7 +268,12 @@ export const resetLedger = (old: Ledger | null, nowMs: number, gems?: number): L
 	runId: (old?.runId ?? 0) + 1,
 	gems: gems ?? old?.gems ?? STARTING_GEMS,
 	// a gifted pet (and its letter) belongs to the account, not to the run: a New Game does not take it away or send the letter again
-	legacy: { ...emptyLegacy(), ...(old?.legacy.pets ? { pets: old.legacy.pets } : {}), ...(old?.legacy.letters ? { letters: old.legacy.letters } : {}) },
+	legacy: {
+		...emptyLegacy(),
+		...(old?.legacy.pets ? { pets: old.legacy.pets } : {}),
+		...(old?.legacy.letters ? { letters: old.legacy.letters } : {}),
+		...(old?.legacy.activePet ? { activePet: old.legacy.activePet } : {}),
+	},
 });
 
 /** Storage of the ledger: Supabase in the app, a Map in tests. */

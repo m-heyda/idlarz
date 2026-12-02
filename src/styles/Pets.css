@@ -76,3 +76,43 @@
 	font-size: 12px;
 	color: var(--ds-dim, #9a8f78);
 }
+
+/* A pet drawn from its walking sheet: the frames run along the top row and `steps()` flips through them. --pet-end is the distance of the whole row (negative), set inline. */
+@keyframes px-pet-walk {
+	from {
+		background-position-x: 0;
+	}
+	to {
+		background-position-x: var(--pet-end);
+	}
+}
+
+.px-pet-walking {
+	animation: px-pet-walk 0.8s steps(var(--pet-frames)) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.px-pet-walking {
+		animation: none;
+	}
+}
+
+.px-pet-note b {
+	color: #f4d57e;
+}
+
+.px-pet-pick {
+	margin-top: 4px;
+	padding: 4px 10px;
+	font-size: 12px;
+	color: #f4d57e;
+	background: rgba(0, 0, 0, 0.5);
+	border: 2px solid var(--ds-gold-dk, #7a5a14);
+	cursor: pointer;
+}
+
+.px-pet-pick[disabled] {
+	cursor: default;
+	color: #9fd39a;
+	border-color: #4a7a44;
+}
