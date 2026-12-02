@@ -1,7 +1,7 @@
 import { slotlessItemLabel } from '@/lib/itemCategory';
 import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { ItemTooltip, TipLine, TipSection } from '../../../../packages/design-system/src/components/tooltips';
+import { ItemTooltip, TipLine } from '../../../../packages/design-system/src/components/tooltips';
 import type { TipRow } from '../../../../packages/design-system/src/components/tooltips';
 import { toRarity } from '../../../../packages/design-system/src/logic';
 import {
@@ -16,7 +16,6 @@ import {
 	type StatKey,
 	formatStat,
 	formatStatChange,
-	formatStatDelta,
 	formatStatValue,
 	formatStats,
 	qualityMultiplier,
@@ -38,19 +37,6 @@ import { itemIconName, setPieceSlotNote } from '../itemUi';
 
 const slotName = (slot: string): string => (slot === 'ring' ? 'Ring' : ((EQUIPMENT_SLOT_LABEL as Record<string, string>)[slot] ?? slot));
 
-/** A stat value with its change against the worn piece in the design system's green / red brackets. */
-const WithChange: React.FC<{ text: string; delta: number; change: string }> = ({ text, delta, change }) => (
-	<>
-		{text}
-		{delta ? (
-			<span className='ds-tip-diff' data-tone={delta > 0 ? 'green' : 'red'}>
-				{' '}
-				({change})
-			</span>
-		) : null}
-	</>
-);
-
 interface TipProps {
 	/** A piece of gear (an instance) ... */
 	item?: ItemInstance;
@@ -69,13 +55,18 @@ interface TipProps {
 	compareLabel?: string;
 	/** A ring card: the hint line says Ctrl compares with the other ring */
 	ringHint?: boolean;
+	/** Two cards side by side: no flavour or lore, to keep them short */
+	compact?: boolean;
+	/** The set already drawn on the card next to this one, so it is not drawn twice */
+	shownSet?: string;
 }
 
 /**
  * One item card drawn by the design system's `ItemTooltip` from the game's own data: the same lines the game's card always had (kind line, item level and quality, the headline stat with its change, attack speed and DPS, stats by
- * colour group with their changes, affixes, lost properties, set changes and the set block, effects, Drink button, flavour and lore, price, key hints), only drawn in the new style.
+ * colour group, the Difference list (gains left, losses right), set block (progress, the missing pieces, one row per bonus), effects, Drink button, flavour and lore, price, key hints), only drawn in the new style. Nothing is written twice: an affix colours its own stat row blue and names itself in brackets after the stat (a line of
+ * its own only when its stat has no row), the "Difference" list is the one list of changes (the whole character, set bonuses included), and a set the swap changes shows it in the set block itself ("8 → 9/13", the switched tiers marked).
  */
-const GameItemCard: React.FC<TipProps> = ({ item, itemId, comparison, wornLabel, buyPrice, hints, banner, compareLabel, ringHint }) => {
+const GameItemCard: React.FC<TipProps> = ({ item, itemId, comparison, wornLabel, buyPrice, hints, banner, compareLabel, ringHint, compact, shownSet }) => {
 	const equipment = useGameStore((state) => state.equipment);
 	// what the merchant really pays: the same inputs a sale uses (Haggler, Idols, the Lighthouse)
 	const sellCtx = useGameStore(
@@ -99,72 +90,62 @@ const GameItemCard: React.FC<TipProps> = ({ item, itemId, comparison, wornLabel,
 	const emptySlot = !!comparison && !comparison.equipped;
 	const withDiff = !!comparison && !emptySlot;
 	const tierChanges = comparison ? comparison.setChanges.filter((change) => change.gained.length || change.lost.length) : [];
-	const netChanged = comparison ? STAT_KEYS.filter((key) => comparison.net[key]) : [];
+	const ownChange = tierChanges.find((change) => change.setId === set?.id) ?? comparison?.setChanges.find((change) => change.setId === set?.id);
+	const otherChanges = tierChanges.filter((change) => change.setId !== set?.id);
 
 	const primaryKey = primaryKeyOf({ kind: def.kind, stats });
-	const primaryDelta = comparison?.primary?.delta ?? 0;
 	const rows: StatRow[] = comparison
 		? comparison.rows.filter((row) => row.status !== 'lost' && row.key !== primaryKey)
 		: STAT_KEYS.filter((key) => stats[key] && key !== primaryKey).map((key) => ({ key, was: 0, now: stats[key]!, delta: 0, status: 'same' as const }));
-	const lost = comparison ? comparison.rows.filter((row) => row.status === 'lost' && row.key !== primaryKey) : [];
 	const swing = comparison?.swing;
 
 	// a legendary's perks have their own gold block, so the stat groups show only what is left without them (the Difference list keeps the full change)
 	const perkValues = (resolved?.perks ?? {}) as Partial<Record<StatKey, number>>;
 	const groupRows = rows.map((row) => ({ ...row, now: Math.round((row.now - (perkValues[row.key] ?? 0)) * 100) / 100 })).filter((row) => row.now > 0);
 
+	// an affix is named on the row of its stat instead of repeating the number on a line below
+	const affixNames: Partial<Record<StatKey, string[]>> = {};
+	for (const affix of resolved?.affixes ?? []) (affixNames[affix.stat as StatKey] ??= []).push(affix.name);
+
 	const groups = STAT_CATEGORIES.flatMap((category) => {
 		const catRows = groupRows.filter((row) => STAT_CATEGORY[row.key] === category.id);
 		if (catRows.length === 0) return [];
 		const tipRows: TipRow[] = catRows.map((row) => {
-			const change = row.status === 'new' ? row.now : row.delta; // a stat the worn piece lacks is all gain
+			const names = affixNames[row.key];
 			return {
 				label: statLabel(row.key),
-				value: <WithChange text={formatStatValue(row.key, row.now).replace(/^/, '+')} delta={0} change={formatStatChange(row.key, change)} />,
+				note: names ? `(${names.join(', ')})` : undefined,
+				tone: names ? ('blue' as const) : undefined,
+				value: `+${formatStatValue(row.key, row.now)}`,
 			};
 		});
 		return [{ heading: category.label, rows: tipRows }];
 	});
-	const affixes = [...(resolved?.affixes ?? []).map((affix) => ({ text: formatStat(affix.stat as StatKey, affix.value), name: affix.name }))];
+	// only the affixes with no stat row to sit on (the headline stat's own affix)
+	const affixes = (resolved?.affixes ?? [])
+		.filter((affix) => !groupRows.some((row) => row.key === affix.stat))
+		.map((affix) => ({ text: formatStat(affix.stat as StatKey, affix.value), name: affix.name }));
 	// a legendary's fixed perks (IDL-143) in their own gold block under the affixes (IDL-147)
 	const perks = Object.entries(resolved?.perks ?? {}).map(([stat, value]) => ({ text: formatStat(stat as StatKey, value as number) }));
 
-	// what changes against the worn piece, one line each: green for a gain, red for a loss
+	// what changes for the whole character, one line each: green for a gain, red for a loss. An empty slot lists it only when a set changes (otherwise it is the item's own stats again)
 	const gain = (n: number) => (n > 0 ? ('green' as const) : ('red' as const));
-	const differences: TipRow[] = !withDiff
-		? []
-		: [
-				...(primaryKey && primaryDelta
-					? [{ label: statLabel(primaryKey), value: `${primaryDelta > 0 ? '+' : '-'}${formatCompact(Math.abs(primaryDelta), 2)}`, tone: gain(primaryDelta) }]
-					: []),
-				...(swing && swing.speed.delta
-					? [
-							{
-								label: COMBAT_NAMES.attackSpeed,
-								value: `${swing.speed.delta > 0 ? '+' : '-'}${formatCompact(Math.abs(swing.speed.delta), 2)}`,
-								tone: gain(swing.speed.delta),
-							},
-						]
-					: []),
-				...(swing && swing.dps.delta
-					? [
-							{
-								label: COMBAT_NAMES.dps,
-								value: `${swing.dps.delta > 0 ? '+' : '-'}${formatCompact(Math.abs(swing.dps.delta), 2)}`,
-								tone: gain(swing.dps.delta),
-							},
-						]
-					: []),
-				...rows
-					.filter((row) => row.status !== 'same')
-					.map((row) => {
-						const change = row.status === 'new' ? row.now : row.delta;
-						return { label: statLabel(row.key), value: formatStatChange(row.key, change), tone: gain(change) };
-					}),
-				...lost.map((row) => ({ label: statLabel(row.key), value: formatStatChange(row.key, -row.was), tone: 'red' as const })),
-			]
-				// gains first, then losses (a stable sort keeps the stat order inside each group), IDL-340
-				.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === 'green' ? -1 : 1));
+	const swingRow = (label: string, delta: number): TipRow[] =>
+		delta ? [{ label, value: `${delta > 0 ? '+' : '-'}${formatCompact(Math.abs(delta), 2)}`, tone: gain(delta) }] : [];
+	const differences: TipRow[] =
+		!comparison || (!withDiff && tierChanges.length === 0)
+			? []
+			: [
+					...swingRow(COMBAT_NAMES.attackSpeed, swing?.speed.delta ?? 0),
+					...swingRow(COMBAT_NAMES.dps, swing?.dps.delta ?? 0),
+					...STAT_KEYS.filter((key) => comparison.net[key]).map((key) => ({
+						label: statLabel(key),
+						value: formatStatChange(key, comparison.net[key]!),
+						tone: gain(comparison.net[key]!),
+					})),
+				]
+					// gains first, then losses (a stable sort keeps the stat order inside each group), IDL-340
+					.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === 'green' ? -1 : 1));
 
 	const effectRows: TipRow[] = (def.effects ?? []).map((effect) => ({ label: describeEffect(effect), value: '', tone: 'green' as const }));
 	const hintText: { key: string; text: string }[] =
@@ -219,58 +200,41 @@ const GameItemCard: React.FC<TipProps> = ({ item, itemId, comparison, wornLabel,
 			affixes={affixes}
 			perks={perks}
 			extra={
-				comparison && tierChanges.length > 0 ? (
-					<>
-						<TipSection>Set changes</TipSection>
-						{tierChanges.map((change) => (
-							<div key={change.setId}>
-								<TipLine tone='muted'>
-									{change.label} {change.from} → {change.to}/{change.size}
-								</TipLine>
-								{change.gained.map((tier) => (
-									<TipLine key={`g${tier.count}`} tone='green'>
-										+ ({tier.count}) {formatStats(tier.stats)}
-									</TipLine>
-								))}
-								{change.lost.map((tier) => (
-									<TipLine key={`l${tier.count}`} tone='red'>
-										− ({tier.count}) {formatStats(tier.stats)}
-									</TipLine>
-								))}
-							</div>
-						))}
-						{netChanged.length > 0 ? <TipSection>Net change</TipSection> : null}
-						{netChanged.map((key) => {
-							const delta = comparison.net[key] as number;
-							return (
-								<TipLine key={key} tone={delta > 0 ? 'green' : 'red'}>
-									{formatStatDelta(key, delta)}
-								</TipLine>
-							);
-						})}
-					</>
-				) : undefined
+				// the sets of other pieces the swap touches; this item's own set says it in its block
+				otherChanges.length > 0
+					? otherChanges.map((change) => (
+							<TipLine key={change.setId} tone={change.to > change.from ? 'green' : 'red'}>
+								{change.label} {change.from} → {change.to}/{change.size}
+								{[...change.gained.map((tier) => ` · +(${tier.count})`), ...change.lost.map((tier) => ` · −(${tier.count})`)].join('')}
+							</TipLine>
+						))
+					: undefined
 			}
 			set={
-				set
+				set && set.id !== shownSet
 					? {
-							title: `${set.label} (${setCount}/${set.size})`,
+							title: `${set.label} (${ownChange ? `${ownChange.from} → ` : ''}${setCount}/${set.size})`,
 							pieces: set.pieces.map((id) => ({
-								name: `${ITEM_CATALOG[id].name}${ITEM_CATALOG[id].slot ? ` (${setPieceSlotNote(slotName(ITEM_CATALOG[id].slot), ITEM_CATALOG[id].slot)})` : ''}`,
+								name: ITEM_CATALOG[id].slot ? setPieceSlotNote(slotName(ITEM_CATALOG[id].slot), ITEM_CATALOG[id].slot) : ITEM_CATALOG[id].name,
 								worn: equippedIds.includes(id),
 							})),
 							bonuses: Object.entries(set.bonuses).map(([count, bonus]) => ({
 								count: Number(count),
 								text: formatStats(bonus),
 								active: setCount >= Number(count),
+								change: ownChange?.gained.some((tier) => tier.count === Number(count))
+									? ('gained' as const)
+									: ownChange?.lost.some((tier) => tier.count === Number(count))
+										? ('lost' as const)
+										: undefined,
 							})),
 						}
 					: undefined
 			}
 			compare={differences.length > 0 ? differences : undefined}
 			compareWith={compareLabel ?? 'Difference'}
-			flavor={def.description}
-			lore={def.lore}
+			flavor={compact ? undefined : def.description}
+			lore={compact ? undefined : def.lore}
 			hints={showHints && hintText.length > 1 ? hintText : undefined}
 			footer={[
 				`${buyPrice !== undefined ? 'Costs' : 'Sells for'} ${formatNumber(buyPrice ?? sellPrice)} gold${buyPrice === undefined && sellPrice !== baseSell ? ` (base ${formatNumber(baseSell)})` : ''}`,
@@ -320,8 +284,11 @@ export const GameItemTip: React.FC<Omit<TipProps, 'comparison' | 'wornLabel'> & 
 				banner={comparison?.equipped ? 'comparing' : undefined}
 				compareLabel={ringLabel}
 				ringHint={isRing && !!comparison}
+				compact={!!comparison?.equipped}
 			/>
-			{comparison?.equipped ? <GameItemCard item={comparison.equipped} wornLabel banner='equipped' /> : null}
+			{comparison?.equipped ? (
+				<GameItemCard item={comparison.equipped} wornLabel banner='equipped' compact shownSet={rest.item ? ITEM_CATALOG[rest.item.base]?.set : undefined} />
+			) : null}
 		</div>
 	);
 };
