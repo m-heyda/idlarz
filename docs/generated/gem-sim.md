@@ -22,15 +22,15 @@ Chests: a chest ticket every 720 s at Luck 0 (faster with Luck, never below half
 
 ## One-off pools
 
-Achievement and deed tiers: **32,625** gems (the manual tester marks excluded). Deed milestones: **6,350**. Bestiary mastery (monster and boss ladders plus biome goals): **3,900**, but each tier needs hundreds to thousands of kills of one type, so it is left out of the horizons below. The share of the first two a player has claimed by a day is a guess (`CLAIMED_SHARE`): day 7: 5%, day 30: 20%, day 90: 45%, day 180: 70%.
+Achievement and deed tiers: **34,475** gems (the manual tester marks excluded). Deed milestones: **8,250**. Bestiary mastery (monster and boss ladders plus biome goals): **3,900**, but each tier needs hundreds to thousands of kills of one type, so it is left out of the horizons below. The share of the first two a player has claimed by a day is a guess (`CLAIMED_SHARE`): day 7: 5%, day 30: 20%, day 90: 45%, day 180: 70%.
 
 ## Gems earned by day
 
 | Profile | Day 7 | Day 30 | Day 90 | Day 180 |
 |---|---:|---:|---:|---:|
-| Casual | 2,269 | 9,168 | 21,657 | 35,518 |
-| Regular | 3,395 | 13,994 | 36,134 | 64,474 |
-| Dedicated | 7,199 | 30,297 | 85,045 | 162,295 |
+| Casual | 2,457 | 9,918 | 23,344 | 38,143 |
+| Regular | 3,583 | 14,744 | 37,822 | 67,099 |
+| Dedicated | 7,387 | 31,047 | 86,733 | 164,920 |
 
 ## The price book against the faucets
 
@@ -38,42 +38,42 @@ The day a player has earned the price (alone, with nothing else bought first). *
 
 | Item | Tab | Price | Casual | Regular | Dedicated |
 |---|---|---:|---:|---:|---:|
-| Change class | identity | 500 | 2 | 2 | 1 |
+| Change class | identity | 500 | 2 | 1 | 1 |
 | Change name | identity | 200 | 1 | 1 | 1 |
 | Respec attributes | identity | 300 | 1 | 1 | 1 |
-| Respec paragon | identity | 500 | 2 | 2 | 1 |
+| Respec paragon | identity | 500 | 2 | 1 | 1 |
 | Name colours | identity | 750 | 3 | 2 | 1 |
-| Rainbow name | once | 500 | 2 | 2 | 1 |
-| Aurora name | once | 500 | 2 | 2 | 1 |
-| Ember name | once | 500 | 2 | 2 | 1 |
-| Frost name | once | 500 | 2 | 2 | 1 |
-| Void name | once | 500 | 2 | 2 | 1 |
-| Galaxy name | once | 500 | 2 | 2 | 1 |
-| Ice Lotus | once | 2,500 | 8 | 6 | 3 |
-| Ring Fortress | once | 2,500 | 8 | 6 | 3 |
-| Crimson Gothic | once | 2,500 | 8 | 6 | 3 |
-| Red Pagoda | once | 2,500 | 8 | 6 | 3 |
-| Stone Keep | once | 2,500 | 8 | 6 | 3 |
-| Golden Palace | once | 2,500 | 8 | 6 | 3 |
-| Crystal Citadel | once | 2,500 | 8 | 6 | 3 |
-| Jewel Palace | once | 2,500 | 8 | 6 | 3 |
-| Ember Fortress | once | 2,500 | 8 | 6 | 3 |
-| Prism Spire | once | 2,500 | 8 | 6 | 3 |
-| Emerald Keep | once | 2,500 | 8 | 6 | 3 |
-| Tidal Keep | once | 2,500 | 8 | 6 | 3 |
-| Moonlit Cathedral | once | 2,500 | 8 | 6 | 3 |
-| Additional builder 1 | upgrades | 2,000 | 7 | 5 | 2 |
-| Additional builder 2 | upgrades | 6,000 | 20 | 13 | 6 |
-| Additional builder 3 | upgrades | 12,000 | 44 | 26 | 12 |
-| Master Workbench | upgrades | 1,500 | 5 | 4 | 2 |
+| Rainbow name | once | 500 | 2 | 1 | 1 |
+| Aurora name | once | 500 | 2 | 1 | 1 |
+| Ember name | once | 500 | 2 | 1 | 1 |
+| Frost name | once | 500 | 2 | 1 | 1 |
+| Void name | once | 500 | 2 | 1 | 1 |
+| Galaxy name | once | 500 | 2 | 1 | 1 |
+| Ice Lotus | once | 2,500 | 8 | 5 | 3 |
+| Ring Fortress | once | 2,500 | 8 | 5 | 3 |
+| Crimson Gothic | once | 2,500 | 8 | 5 | 3 |
+| Red Pagoda | once | 2,500 | 8 | 5 | 3 |
+| Stone Keep | once | 2,500 | 8 | 5 | 3 |
+| Golden Palace | once | 2,500 | 8 | 5 | 3 |
+| Crystal Citadel | once | 2,500 | 8 | 5 | 3 |
+| Jewel Palace | once | 2,500 | 8 | 5 | 3 |
+| Ember Fortress | once | 2,500 | 8 | 5 | 3 |
+| Prism Spire | once | 2,500 | 8 | 5 | 3 |
+| Emerald Keep | once | 2,500 | 8 | 5 | 3 |
+| Tidal Keep | once | 2,500 | 8 | 5 | 3 |
+| Moonlit Cathedral | once | 2,500 | 8 | 5 | 3 |
+| Additional builder 1 | upgrades | 2,000 | 6 | 4 | 2 |
+| Additional builder 2 | upgrades | 6,000 | 18 | 12 | 6 |
+| Additional builder 3 | upgrades | 12,000 | 40 | 25 | 12 |
+| Master Workbench | upgrades | 1,500 | 5 | 3 | 2 |
 | Overnight Orders | upgrades | 750 | 3 | 2 | 1 |
-| Building Slot | upgrades | 6,000 | 20 | 13 | 6 |
-| Bulk Discount | upgrades | 1,500 | 5 | 4 | 2 |
+| Building Slot | upgrades | 6,000 | 18 | 12 | 6 |
+| Bulk Discount | upgrades | 1,500 | 5 | 3 | 2 |
 | Cap Break 1 (per ladder, x5 ladders) (planned) | planned | 300 | 1 | 1 | 1 |
 | Cap Break 2 (per ladder, x5 ladders) (planned) | planned | 750 | 3 | 2 | 1 |
 | Cap Break 3 (per ladder, x5 ladders) (planned) | planned | 1,875 | 6 | 4 | 2 |
 
-**Whole shop today: 67,500 gems** = day 880 (Casual), 195 (Regular), 71 (Dedicated). Planned Cap Breaks on every ladder add 14,625 gems.
+**Whole shop today: 67,500 gems** = day 822 (Casual), 182 (Regular), 70 (Dedicated). Planned Cap Breaks on every ladder add 14,625 gems.
 
 ## Targets (docs/plan/30 section 9)
 
@@ -82,6 +82,6 @@ The day a player has earned the price (alone, with nothing else bought first). *
 | An identity item is affordable in the first week (earnings only, Regular) | ok | Change name (200 gems) on day 1 |
 | The first upgrade (QoL) is affordable in week 2 (Regular) | ok | Overnight Orders (750 gems) on day 2 |
 | A first Cap Break is not out of reach before week 8 (the rebirth gate decides the day; planned, Regular) | ok | 300 gems on day 1 |
-| The whole shop is a multi-month goal for Regular (90+ days) and still finite for Dedicated | ok | 67,500 gems: Regular day 195, Dedicated day 71 |
+| The whole shop is a multi-month goal for Regular (90+ days) and still finite for Dedicated | ok | 67,500 gems: Regular day 182, Dedicated day 70 |
 | No item takes the whole 1000-gem start purse on day 1 (price within 80-100% of it) | ok | none |
 

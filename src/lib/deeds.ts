@@ -3,6 +3,7 @@ import { ROSTER_IDS, skillLevelOfXp } from '@/catalog/skillRoster';
 import { ACHIEVEMENTS, achievementById, type AchievementCondition, type DeedDef } from '@/catalog/achievements';
 import { DEED_BONUS_CAP_PCT, DEED_MILESTONES, milestoneById, type DeedMilestone } from '@/catalog/deedMilestones';
 import { RARITIES } from '@/catalog';
+import { META } from '@/catalog/monsterMeta';
 import { TUTORIAL_PATH } from '@/catalog/tutorial';
 import type { LifetimeStats } from '@/lib/offline/stats';
 import type { WorldFacts } from '@/lib/worldFacts';
@@ -32,6 +33,8 @@ export interface DeedFacts {
 	embers?: number;
 	/** The paragon level (absent on a row from before: 0) */
 	paragon?: number;
+	/** Pets the account owns (absent: 0) */
+	pets?: number;
 	/** Buildings built, lifetime. The building system has no counter yet, so this is 0 until it reports one. */
 	buildings: number;
 }
@@ -147,6 +150,12 @@ export const conditionProgress = (when: AchievementCondition, f: DeedFacts): { c
 		case 'deedsClaimed':
 			// a row from before claiming existed (`claimed` null) paid everything earned at once
 			return { cur: (f.stats.claimed ?? f.stats.achievements).length, goal: when.min };
+		case 'skillsAtLevel':
+			return { cur: ROSTER_IDS.filter((id) => skillLevelOfXp(f.stats.skillbook.xp[id] ?? 0) >= when.level).length, goal: when.min };
+		case 'bossTypes':
+			return { cur: Object.entries(f.stats.kills).filter(([id, kills]) => kills > 0 && META[id]?.tags.includes('Boss')).length, goal: when.min };
+		case 'pets':
+			return { cur: f.pets ?? 0, goal: when.min };
 		case 'manual':
 			return { cur: 0, goal: 1 };
 	}
