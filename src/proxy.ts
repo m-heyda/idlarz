@@ -7,7 +7,7 @@ import { loginRedirectPath } from '@/lib/playRoute';
  * A convenience, not the security boundary: every API route still answers 401 itself. It fails open: no Supabase variables or an auth outage lets the request
  * through, so the `/play` page's own gate can show "accounts unavailable" (an outage is never treated as "logged out").
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
 	const url = process.env.SUPABASE_URL;
 	const key = process.env.SUPABASE_ANON_KEY;
 	if (!url || !key) return NextResponse.next();

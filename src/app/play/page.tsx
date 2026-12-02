@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import LoadingView from '@/components/game/overlays/LoadingView';
 import StartDialog from '@/components/auth/StartDialog';
@@ -107,7 +107,7 @@ export default function PlayPage() {
 		async (quiet = false) => {
 			if (!quiet) setPhase({ name: 'checking' });
 			const result = await fetchMe({ game: true }); // one request: who, epoch and the bag + crafting snapshot the game opens with
-			if (result.status === 'guest') return leaveToLanding(true); // the middleware sends guests away already; this covers a session that ended while the tab was open
+			if (result.status === 'guest') return leaveToLanding(true); // the proxy sends guests away already; this covers a session that ended while the tab was open
 			if (result.status !== 'ok') return setPhase({ name: 'unavailable', reason: result.status === 'unavailable' ? result.reason : 'outage' });
 			if (!(await guardEpoch(result))) return;
 			if (!result.profile) return setPhase({ name: 'profile' });
