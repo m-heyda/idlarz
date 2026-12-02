@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
 	outputFileTracingRoot: root,
 	// Lets the browser bundle know which Vercel environment it was built for (the tutorial guide shows on previews, see src/lib/tutorial/live.ts)
 	env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '' },
+	// Next 16 writes an AGENTS.md into the repo on every `next dev`; this project's agent instructions are CLAUDE.md
+	agentRules: false,
 };
 
 export default nextConfig;

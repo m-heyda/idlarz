@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { BiomeType, Resources } from '@/types/game';
 import { BIOMES } from '@/config/biomes';
 import { RESOURCES } from '@/catalog';
