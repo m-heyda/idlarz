@@ -17,6 +17,8 @@ const GuestChip: React.FC = () => {
 	const register = () => {
 		setSavePaused(true);
 		wipeGuestStorage();
+		// a full page load on purpose: the guest storage was just wiped and no client state may survive into the landing
+		// eslint-disable-next-line @next/next/no-location-assign-relative-destination
 		window.location.assign(REGISTER_PATH);
 	};
 	return (

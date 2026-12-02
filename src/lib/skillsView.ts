@@ -14,7 +14,6 @@ import {
 	skillXpCeiling,
 	type RosterSkillId,
 } from '@/catalog/skillRoster';
-import { SKILLS, skillDescription } from '@/catalog/skills';
 import { PLAYER_CLASSES } from '@/config/playerClasses';
 import { breakthroughCoreKey, isUnlocked, unlockCoreKey, type Skillbook } from '@/lib/offline/skillbook';
 import type { SkillsReport } from '@/lib/offline/skillsTypes';
@@ -70,11 +69,14 @@ const bookOf = (report: SkillsReport): Skillbook => ({ xp: report.xp, stage: rep
 const pct = (x: number): string => `${Math.round(x * 100)}%`;
 const tenths = (x: number): number => Math.round(x * 10) / 10;
 
-/** What a skill's effect does at a level, in words built from the roster and effect numbers, so the text cannot drift from the rules. Heal and Stun read their own catalog numbers (their levels change nothing yet). */
+/** What a skill's effect does at a level, in words built from the roster and effect numbers, so the text cannot drift from the rules. Heal and Stun grow with their level like the others (IDL-425). */
 export const skillText = (id: RosterSkillId, level: number): string => {
-	if (id === 'heal' || id === 'stun') return `${skillDescription(SKILLS[id])} Its level does not change it yet.`;
 	const n = skillAtLevel(id, level);
 	switch (SKILL_ROSTER[id].effect) {
+		case 'heal':
+			return `Restores ${pct(n.power)} of your max HP, more with Intelligence and Spell Power. Works in and out of fights.`;
+		case 'stun':
+			return `Freezes the monster's attacks for ${tenths(n.power)} s. Fights only.`;
 		case 'burn':
 			return `Sets the monster alight: ${pct(n.power)} of your damage every second for ${SKILL_EFFECT_SEC.burnSec} s. Ignores armor.`;
 		case 'poison':
@@ -100,7 +102,6 @@ export const skillText = (id: RosterSkillId, level: number): string => {
 
 /** The cost line of a skill at a level: mana and cooldown (Heal and Stun keep their own numbers) */
 export const skillCost = (id: RosterSkillId, level: number): string => {
-	if (id === 'heal' || id === 'stun') return `${SKILLS[id].manaCost} mana, ${SKILLS[id].cooldownSec} s cooldown`;
 	const n = skillAtLevel(id, level);
 	return `${Math.round(n.manaCost)} mana, ${Math.round(n.cooldownSec)} s cooldown`;
 };
@@ -206,11 +207,7 @@ export const hotbarOf = (report: SkillsReport, heroLevel: number): HotbarSlot[] 
 	slotViews(report, heroLevel).map((view, slot): HotbarSlot => {
 		const id = view.open ? view.id : null;
 		const level = id ? skillLevelOfXp(report.xp[id] ?? 0) : 1;
-		const numbers = id
-			? id === 'heal' || id === 'stun'
-				? { manaCost: SKILLS[id].manaCost, cooldownSec: SKILLS[id].cooldownSec }
-				: skillAtLevel(id, level)
-			: { manaCost: 0, cooldownSec: 0 };
+		const numbers = id ? skillAtLevel(id, level) : { manaCost: 0, cooldownSec: 0 };
 		return {
 			slot,
 			open: view.open,

@@ -325,11 +325,12 @@ out(
 );
 out();
 const MAX_XP = SKILL_LEVEL_XP[9];
-const maxedBook = (loadout: RosterSkillId[]): Skillbook =>
+/** The loadout, with the skills in `maxed` (default: all of them) at level 10 with both breakthroughs and the others at level 1 */
+const maxedBook = (loadout: RosterSkillId[], maxed: RosterSkillId[] = loadout): Skillbook =>
 	book({
 		unlocked: SHARED,
-		xp: Object.fromEntries(loadout.map((id) => [id, MAX_XP])),
-		stage: Object.fromEntries(loadout.map((id) => [id, 2])),
+		xp: Object.fromEntries(maxed.map((id) => [id, MAX_XP])),
+		stage: Object.fromEntries(maxed.map((id) => [id, 2])),
 		loadout: [...loadout, null, null].slice(0, 3) as (string | null)[],
 	});
 const extra = (b: number, sk: number): number => (b / sk - 1) * 100;
@@ -338,7 +339,7 @@ let worstAll = 0;
 const oneRows: string[] = [];
 for (const c of cases.filter((x) => x.stage.heroLevel >= 42)) {
 	for (const id of [CLASS_SKILL[c.cls], ...SHARED]) {
-		const sb = maxedBook(['heal', 'stun', id]);
+		const sb = maxedBook(['heal', 'stun', id], [id]);
 		const boss = measure(c.stage, { type: BOSS, level: c.bossLevel }, c.cls, sb, 12);
 		const normal = measure(c.stage, { type: NORMAL, level: c.normalLevel }, c.cls, sb, 12);
 		const bossExtra = extra(c.baseBoss.timeSec, boss.timeSec);
@@ -372,6 +373,47 @@ out(
 out();
 out(
 	`The breakthroughs are \`SKILL_BREAKTHROUGHS\` (${Object.values(SKILL_BREAKTHROUGHS).length} skills, 2 each); what Stun's exposure and Flame Hand's burn add to the damage a monster takes is cut at \`SKILL_EXPOSE_CAP_PCT\` (docs/BONUSES.md). Skill levels at 10: Comet hits ${fmt(skillAtLevel('comet', 10).power)} hits, Flame Hand burns ${fmt(skillAtLevel('flame_hand', 10).power * 100, 0)} % of a hit a second.`,
+);
+
+// ---- 4. Heal and Stun by level ----------------------------------------------------------------------------------------------------------------------
+out();
+out('## 4. Heal and Stun by level');
+out();
+out(
+	`Heal and Stun are cast at their level like the other skills (IDL-425): at level 10 Heal restores ${fmt(skillAtLevel('heal', 10).power * 100, 0)} % of max HP (level 1: 25 %) and costs ${fmt(skillAtLevel('heal', 10).manaCost, 0)} mana every ${fmt(skillAtLevel('heal', 10).cooldownSec)} s, Stun freezes for ${fmt(skillAtLevel('stun', 10).power)} s (level 1: 10 s) every ${fmt(skillAtLevel('stun', 10).cooldownSec)} s. The fights below are the boss of the stage with Heal and Stun alone, at level 1, at level 10 and at level 10 with both breakthroughs (36 runs each); "HP left" is the share of max HP the hero has when the boss falls. The limit: a levelled Heal and Stun may not raise the boss win rate by more than ${SKILL_DAMAGE_LIMITS.healStunWinPct} points.`,
+);
+out();
+out('| Stage | Class | Level 1: win, s, HP left | Level 10, no breakthrough | Level 10 + both breakthroughs | Win rate gained (levels, then all) |');
+out('|---|---|---|---|---|---|');
+let worstWin = 0;
+const healStunBook = (stage: 0 | 2): Skillbook =>
+	book({ xp: { heal: MAX_XP, stun: MAX_XP }, stage: stage ? { heal: 2, stun: 2 } : {}, loadout: ['heal', 'stun', null] });
+for (const c of cases.filter((x) => x.stage.heroLevel >= 42)) {
+	const at = (sb: Skillbook | undefined) =>
+		simulateMany(
+			{
+				equipment: c.stage.equipment,
+				character: characterFor(c.stage.heroLevel),
+				level: c.stage.heroLevel,
+				playerClass: c.cls,
+				skillbook: sb,
+				monster: { type: BOSS, level: c.bossLevel },
+			},
+			36,
+			`heal-stun-${c.cls}`,
+		);
+	const low = at(undefined);
+	const levels = at(healStunBook(0));
+	const high = at(healStunBook(2));
+	const cell = (m: ReturnType<typeof at>) => `${fmt(m.winRate * 100, 0)} %, ${fmt(m.meanTimeSec)} s, ${fmt(m.meanHpLeft * 100, 0)} %`;
+	const gainedLevels = (levels.winRate - low.winRate) * 100;
+	const gained = (high.winRate - low.winRate) * 100;
+	worstWin = Math.max(worstWin, gained);
+	out(`| ${c.stage.label} | ${c.cls} | ${cell(low)} | ${cell(levels)} | ${cell(high)} | ${fmt(gainedLevels, 0)}, ${fmt(gained, 0)} points |`);
+}
+out();
+out(
+	`Worst gain: ${fmt(worstWin, 0)} points (limit ${SKILL_DAMAGE_LIMITS.healStunWinPct}): ${worstWin <= SKILL_DAMAGE_LIMITS.healStunWinPct ? 'inside' : 'OUTSIDE'}.`,
 );
 
 if (process.argv.includes('--md')) {
