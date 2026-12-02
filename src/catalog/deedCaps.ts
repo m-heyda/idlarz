@@ -1,4 +1,4 @@
-import type { AchievementCondition } from './achievements';
+import { ACHIEVEMENTS, type AchievementCondition } from './achievements';
 import { FARM, FARM_PEN, FARM_UPGRADES, ANIMALS } from '@/config/farm';
 import { LEVELING } from '@/config/character';
 import { MONSTER_CATALOG } from './monsters';
@@ -84,6 +84,8 @@ export const deedCap = (when: AchievementCondition): number => {
 			return 110; // 11 skills x 10 levels
 		case 'breakthroughs':
 			return 22;
+		case 'deedsClaimed':
+			return ACHIEVEMENTS.length;
 		case 'skillCores':
 		case 'skillFragments':
 			return 2_000;
