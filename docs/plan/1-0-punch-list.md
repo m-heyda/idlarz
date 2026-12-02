@@ -19,7 +19,7 @@ Written 2026-11-26 from the Linear backlog (about 60 open tickets, all read), th
 | 7 | **Turn on `EMBER_MODEL.requireServerRebirth`** after `check-live-saves` | IDL-211 | S + checks | Today a client can still rebirth through a plain save; the Ember bound clamps it |
 | 8 | **Walk-through of the unchecked cases** (3-defeats auto-battle pause, stale second tab, second browser, `/reset` from an emailed link) | IDL-300, IDL-384 item 1 | S | Owner testing, no code unless a bug shows |
 | 9 | **Landing v2** with the new art and the Open Graph image | IDL-122 | M | Ships with the art |
-| 10 | **New art in the game**: biome art for jungle, fields, orchard, blight, battlefield; the building sprites; item pass 3; stand-in monsters; castle 11-15 | IDL-106, 108, 110, 99, 245, 218, 373, 362 | L (art) | The reason for the 1.0 date; placeholders are catalog keys, so art swaps in without code |
+| 10 | **New art in the game**: biome art for jungle, fields, orchard, blight, battlefield; the building sprites; item pass 3; castle 11-15 | IDL-106, 108, 110, 99, 245, 218, 373, 362 | L (art) | The reason for the 1.0 date; placeholders are catalog keys, so art swaps in without code |
 | 11 | **Re-read the 1.0 numbers once the art is in**: the changelog 1.0 file, the Guide and glossary text for the new biomes | none yet | S | |
 
 ## 2. Should ship (polish and safety, each small)

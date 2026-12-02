@@ -99,14 +99,14 @@ const ROSTER: readonly RosterRow[] = [
 	normal('thistleBoar', 'Thistle Boar', 'plains', true),
 	normal('burrowBadger', 'Burrow Badger', 'plains', true),
 	normal('dustStrider', 'Dust Strider', 'plains', true),
-	normal('gravelQuail', 'Gravel Quail', 'plains', false, PLACEHOLDER),
-	normal('stonehornBison', 'Stonehorn Bison', 'plains', false, PLACEHOLDER),
+	normal('gravelQuail', 'Gravel Quail', 'plains', true),
+	normal('stonehornBison', 'Stonehorn Bison', 'plains', true),
 	boss('bossGreatAuroch', 'The Great Auroch', 'plains', true),
 
 	normal('mossbackWolf', 'Mossback Wolf', 'forest', true),
 	normal('brambleImp', 'Bramble Imp', 'forest', true),
 	normal('rotcapStag', 'Rotcap Stag', 'forest', true),
-	normal('emberSquirrel', 'Ember Squirrel', 'forest', false, PLACEHOLDER),
+	normal('emberSquirrel', 'Ember Squirrel', 'forest', true),
 	normal('pineconeWarden', 'Pinecone Warden', 'forest', true),
 	boss('bossElderStag', 'The Elder Stag', 'forest', true),
 
@@ -119,10 +119,10 @@ const ROSTER: readonly RosterRow[] = [
 	normal('magmaKnight', 'Magma Knight', 'hills', false, PLACEHOLDER),
 	normal('magmaCrab', 'Magma Crab', 'hills', false, PLACEHOLDER),
 	normal('mawhornBrute', 'Mawhorn Brute', 'hills', true),
-	normal('quarryDrake', 'Quarry Drake', 'hills', false, PLACEHOLDER),
+	normal('quarryDrake', 'Quarry Drake', 'hills', true),
 	normal('cairnSentinel', 'Cairn Sentinel', 'hills', true),
 	normal('quarryRatKnight', 'Quarry Rat Knight', 'hills', true),
-	normal('highlandGnoll', 'Highland Gnoll', 'hills', false, PLACEHOLDER),
+	normal('highlandGnoll', 'Highland Gnoll', 'hills', true),
 	boss('bossIronhorn', 'The Ironhorn', 'hills', true),
 
 	// a duplicate of the Mawhorn Brute's look: retired, the Toxic Zombie takes its place
@@ -139,31 +139,31 @@ const ROSTER: readonly RosterRow[] = [
 	normal('icetuskCalf', 'Icetusk Calf', 'tundra', true),
 	normal('rimeWraith', 'Rime Wraith', 'tundra', true),
 	normal('frostMoth', 'Frost Moth', 'tundra', true),
-	normal('glacierYeti', 'Glacier Yeti', 'tundra', false, PLACEHOLDER),
+	normal('glacierYeti', 'Glacier Yeti', 'tundra', true),
 	boss('bossWinterWyrm', 'The Winter Wyrm', 'tundra', true),
 
 	// Water biomes (IDL-58): monsters stand on coast and lake tiles themselves
 	normal('wreckCrab', 'Wreck Crab', 'coast', true),
 	normal('netGull', 'Net Gull', 'coast', true),
 	normal('drownedSailor', 'Drowned Sailor', 'coast', true),
-	normal('tideglassJelly', 'Tideglass Jelly', 'coast', false, PLACEHOLDER),
-	normal('barnacleBrute', 'Barnacle Brute', 'coast', false, PLACEHOLDER),
+	normal('tideglassJelly', 'Tideglass Jelly', 'coast', true),
+	normal('barnacleBrute', 'Barnacle Brute', 'coast', true),
 	boss('bossReefLeviathan', 'The Reef Leviathan', 'coast', true),
 
 	normal('mossSnapper', 'Moss Snapper', 'lake', true),
 	normal('reedNymph', 'Reed Nymph', 'lake', true),
 	normal('pikeLurker', 'Pike Lurker', 'lake', false, PLACEHOLDER),
 	normal('tidepoolGolem', 'Tidepool Golem', 'lake', true),
-	normal('siltEel', 'Silt Eel', 'lake', false, PLACEHOLDER),
-	normal('lilypadWarden', 'Lilypad Warden', 'lake', false, PLACEHOLDER),
+	normal('siltEel', 'Silt Eel', 'lake', true),
+	normal('lilypadWarden', 'Lilypad Warden', 'lake', true),
 	boss('bossLakeHydra', 'The Lake Hydra', 'lake', true),
 
 	// Rebirth biomes (`BIOME_RULES.unlockAfterRebirths`): all five rosters are live. The jungle monsters take the names of the supplied sprites (owner decision 2026-11-10)
 	normal('skullVine', 'Skull Vine', 'jungle', true),
 	normal('eyeHorror', 'Eye Horror', 'jungle', true),
 	normal('zombieTriceratops', 'Zombie Triceratops', 'jungle', true),
-	normal('vinewhipPanther', 'Vinewhip Panther', 'jungle', false, PLACEHOLDER),
-	normal('mossbackIdol', 'Mossback Idol', 'jungle', false, PLACEHOLDER),
+	normal('vinewhipPanther', 'Vinewhip Panther', 'jungle', true),
+	normal('mossbackIdol', 'Mossback Idol', 'jungle', true),
 	boss('bossHardwoodColossus', 'The Hardwood Colossus', 'jungle', false, PLACEHOLDER),
 	boss('bossBrainstorm', 'The Brainstorm', 'jungle', true),
 
@@ -171,7 +171,7 @@ const ROSTER: readonly RosterRow[] = [
 	normal('barnGargoyle', 'Barn Gargoyle', 'fields', true),
 	normal('bucketKnight', 'Bucket Knight', 'fields', true),
 	normal('hedgeBandit', 'Hedge Bandit', 'fields', true),
-	normal('crowMarshal', 'Crow Marshal', 'fields', false, PLACEHOLDER),
+	normal('crowMarshal', 'Crow Marshal', 'fields', true),
 	normal('millstoneGolem', 'Millstone Golem', 'fields', true),
 	boss('bossHarvestMatron', 'The Harvest Matron', 'fields', true),
 
@@ -179,7 +179,7 @@ const ROSTER: readonly RosterRow[] = [
 	normal('blossomRonin', 'Blossom Ronin', 'orchard', true),
 	normal('grayGleaner', 'Gray Gleaner', 'orchard', true),
 	normal('mushroomWizard', 'Mushroom Wizard', 'orchard', true),
-	normal('rootboundGardener', 'Rootbound Gardener', 'orchard', false, PLACEHOLDER),
+	normal('rootboundGardener', 'Rootbound Gardener', 'orchard', true),
 	boss('bossBlossomReaper', 'The Blossom Reaper', 'orchard', true),
 
 	normal('gasketGoblin', 'Gasket Goblin', 'blight', true),
@@ -188,13 +188,13 @@ const ROSTER: readonly RosterRow[] = [
 	normal('mothwingHexer', 'Mothwing Hexer', 'blight', true),
 	normal('gloomCerberus', 'Gloom Cerberus', 'blight', true),
 	normal('sporebackOgre', 'Sporeback Ogre', 'blight', true),
-	normal('sporeHound', 'Spore Hound', 'blight', false, PLACEHOLDER),
+	normal('sporeHound', 'Spore Hound', 'blight', true),
 	boss('bossEyedMaw', 'The Eyed Maw', 'blight', true),
 
 	normal('boneCleaver', 'Bone Cleaver', 'battlefield', true),
 	normal('frostguardKnight', 'Frostguard Knight', 'battlefield', true),
 	normal('gildedChampion', 'Gilded Champion', 'battlefield', true),
-	normal('bannerWraith', 'Banner Wraith', 'battlefield', false, PLACEHOLDER),
+	normal('bannerWraith', 'Banner Wraith', 'battlefield', true),
 	normal('frostFlameKnight', 'Frost-Flame Knight', 'battlefield', true),
 	boss('bossCinderWarlord', 'The Cinder Warlord', 'battlefield', true),
 ];

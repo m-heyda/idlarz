@@ -6,6 +6,7 @@ import { SKILL_ACHIEVEMENTS, SKILL_DEEDS } from '@/catalog/achievementsSkills';
 import { PET_ACHIEVEMENTS, PET_DEEDS } from '@/catalog/achievementsPets';
 import { BATCH5_ACHIEVEMENTS, BATCH5_DEEDS } from '@/catalog/achievementsBatch5';
 import { AVATAR_UNLOCKS } from '@/catalog/avatarUnlocks';
+import { withFixedGoal } from '@/catalog/deedGoalFixes';
 import { MASTERY_ENTRY_KILLS, TOTAL_MASTERY_TIERS } from '@/catalog/mastery';
 
 // The launch achievements as data (IDL-73, gem amounts IDL-194, decided 2026-11-07). Order is the order of the list in the game. A condition is a plain tag that
@@ -601,7 +602,8 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
  * @category Progression/Avatars
  * @order 6
  */
-export const ACHIEVEMENTS: readonly AchievementDef[] = BASE_ACHIEVEMENTS.map((def) => {
+export const ACHIEVEMENTS: readonly AchievementDef[] = BASE_ACHIEVEMENTS.map((base) => {
+	const def = withFixedGoal(base);
 	const unlock = AVATAR_UNLOCKS.find((u) => u.achievement === def.id);
 	if (!unlock) return def;
 	const title = !def.rewards.titleId && unlock.title ? { titleId: unlock.title.id, titleName: unlock.title.name } : {};
