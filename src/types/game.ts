@@ -74,20 +74,7 @@ export interface Tile {
 }
 
 export type EquipmentSlot =
-	| 'head'
-	| 'shoulder'
-	| 'chest'
-	| 'hands'
-	| 'legs'
-	| 'feet'
-	| 'neck'
-	| 'cape'
-	| 'ring1'
-	| 'ring2'
-	| 'charm'
-	| 'belt'
-	| 'mainHand'
-	| 'offHand';
+	'head' | 'shoulder' | 'chest' | 'hands' | 'legs' | 'feet' | 'neck' | 'cape' | 'ring1' | 'ring2' | 'charm' | 'belt' | 'mainHand' | 'offHand';
 
 export type EquipmentRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'unique';
 

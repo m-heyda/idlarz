@@ -30,9 +30,8 @@ import type { BiomeType, Tile } from '../../src/types/game';
 const NAMES: Record<string, BiomeType> = { P: 'plains', S: 'swamp', L: 'lake', T: 'tundra', H: 'hills', F: 'forest', B: 'coast', C: 'castle' };
 const rows = (lines: string[]): Tile[][] =>
 	lines.map((row) =>
-		[...row].map(
-			(c): Tile =>
-				c === 'Y' ? { biome: 'plains', isOwned: true, building: 'tavern' } : NAMES[c] ? { biome: NAMES[c], isOwned: true } : { biome: 'empty', isOwned: false },
+		[...row].map((c): Tile =>
+			c === 'Y' ? { biome: 'plains', isOwned: true, building: 'tavern' } : NAMES[c] ? { biome: NAMES[c], isOwned: true } : { biome: 'empty', isOwned: false },
 		),
 	);
 

@@ -26,19 +26,17 @@ const DESCRIPTION: Record<MonsterChestTier, string> = {
 	arcane: 'It hums when a golden monster is near. Open it from the bag.',
 };
 
-export const CHEST_ITEMS: ItemDef[] = MONSTER_CHEST_TIERS.map(
-	(tier): ItemDef => ({
-		id: monsterChestItemId(tier),
-		name: MONSTER_CHEST.tiers[tier].label,
-		kind: 'consumable',
-		rarity: RARITY_OF_TIER[tier],
-		tier: 0,
-		stackMax: 99,
-		sellValue: MONSTER_CHEST.tiers[tier].sellValue,
-		icon: tier === 'wooden' ? 'bonus_chest' : `chest_${tier}`,
-		description: DESCRIPTION[tier],
-	}),
-);
+export const CHEST_ITEMS: ItemDef[] = MONSTER_CHEST_TIERS.map((tier): ItemDef => ({
+	id: monsterChestItemId(tier),
+	name: MONSTER_CHEST.tiers[tier].label,
+	kind: 'consumable',
+	rarity: RARITY_OF_TIER[tier],
+	tier: 0,
+	stackMax: 99,
+	sellValue: MONSTER_CHEST.tiers[tier].sellValue,
+	icon: tier === 'wooden' ? 'bonus_chest' : `chest_${tier}`,
+	description: DESCRIPTION[tier],
+}));
 
 /** The tier of a bag item id, or undefined when it is not a monster chest. */
 export const monsterChestTierOf = (id: string | undefined): MonsterChestTier | undefined => MONSTER_CHEST_TIERS.find((tier) => monsterChestItemId(tier) === id);
