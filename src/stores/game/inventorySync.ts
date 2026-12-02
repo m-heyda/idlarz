@@ -94,7 +94,7 @@ export const createInventorySync = (set: GameSet, get: GameGet) => {
 
 	/**
 	 * The merchant's shelf is the server's (IDL-121): it rolls the offers, keeps the refresh clocks and prices a refresh. This asks for it (`rotate`: the shelf, rolled again when its time is up; `refresh`: a free or paid refresh) and takes the answer: the offers, the
-	 * server's refresh record (its seconds are moved onto this browser's play-time clock, so the screens that count down keep working) and the gold a paid refresh cost. One request at a time; false when one is already on its way.
+	 * server's refresh record (its seconds are moved onto this browser's play-time clock, so the screens that count down keep working; the shelf's time never goes below zero, which a young game would for a shelf rolled before it began) and the gold a paid refresh cost. One request at a time; false when one is already on its way.
 	 */
 	let shelfPending = false;
 	let shelfSynced = false;
@@ -112,7 +112,7 @@ export const createInventorySync = (set: GameSet, get: GameGet) => {
 			const shift = get().playSeconds - reply.serverNowSec;
 			const onPlayClock = (t: number) => (t > 0 ? Math.max(0.001, t + shift) : 0);
 			set((state) => ({
-				merchantStock: { at: Math.min(shelf.at + shift, state.playSeconds), offers: shelf.offers },
+				merchantStock: { at: Math.max(0, Math.min(shelf.at + shift, state.playSeconds)), offers: shelf.offers },
 				merchantRefreshes: shelf.paid,
 				merchantRefresh: {
 					windowAt: onPlayClock(shelf.refresh.windowAt),

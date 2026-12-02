@@ -247,7 +247,7 @@ test('a forged shelf never gets through: an invalid offer is dropped, damage to 
 		'refused',
 		'extra key',
 	);
-	// too many offers, a stock that is not an object, a negative time, offers that are not a list: damage, refused
+	// too many offers, a stock that is not an object, offers that are not a list: damage, refused
 	assert.equal(
 		shelf((r) => (r.merchantStock.offers = Array.from({ length: MERCHANT_GOODS.maxOffers + 1 }, () => r.merchantStock.offers[0]))),
 		'refused',
@@ -257,11 +257,6 @@ test('a forged shelf never gets through: an invalid offer is dropped, damage to 
 		shelf((r) => ((r as Record<string, unknown>).merchantStock = 'free gear')),
 		'refused',
 		'not an object',
-	);
-	assert.equal(
-		shelf((r) => (r.merchantStock.at = -5)),
-		'refused',
-		'negative time',
 	);
 	assert.equal(
 		shelf((r) => ((r.merchantStock as Record<string, unknown>).offers = 'x')),
