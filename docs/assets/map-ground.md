@@ -40,7 +40,7 @@ Ground textures, shape atlases and shores that TerrainLayer draws, the cracked-s
 | `ground_icons_water_fall` | <img src="../../public/pixel/icons/water_fall.png" width="96" alt="ground_icons_water_fall"> | 64x24 | used | components/game/WaterLayer.tsx | `pixel/icons/water_fall.png` |
 | `ground_icons_water_ripple` | <img src="../../public/pixel/icons/water_ripple.png" width="96" alt="ground_icons_water_ripple"> | 128x6 | used | components/game/WaterLayer.tsx | `pixel/icons/water_ripple.png` |
 | `ground_icons_water_ripple_swamp` | <img src="../../public/pixel/icons/water_ripple_swamp.png" width="96" alt="ground_icons_water_ripple_swamp"> | 96x5 | used | components/game/WaterLayer.tsx | `pixel/icons/water_ripple_swamp.png` |
-| `ground_icons_water_shimmer` | <img src="../../public/pixel/icons/water_shimmer.png" width="96" alt="ground_icons_water_shimmer"> | 192x48 | used | components/game/WaterLayer.tsx, utils/water.ts | `pixel/icons/water_shimmer.png` |
+| `ground_icons_water_shimmer` | <img src="../../public/pixel/icons/water_shimmer.png" width="96" alt="ground_icons_water_shimmer"> | 192x48 | used | components/game/WaterLayer.tsx | `pixel/icons/water_shimmer.png` |
 | `ground_icons_water_splash` | <img src="../../public/pixel/icons/water_splash.png" width="96" alt="ground_icons_water_splash"> | 80x8 | used | components/game/WaterLayer.tsx | `pixel/icons/water_splash.png` |
 
 ## pixel/terrain

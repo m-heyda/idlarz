@@ -1,4 +1,4 @@
-"""Builds the terrain atlas the game loads (called by build.py; or run `python terrain_build.py`).
+"""Builds the terrain atlas the game loads (run `python terrain_build.py`).
 
   public/pixel/terrain/tex_<style>.png     seamless 192x192 fill per style (plains, lake_d1, castle, ...)
   public/pixel/terrain/shapes_<style>.png  16 columns (shape mask 0..15) x 4 rows: body v0, rim v0, body v1, rim v1

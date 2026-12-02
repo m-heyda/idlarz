@@ -35332,8 +35332,7 @@
 	},
 	{
 		"usedBy": [
-			"components/game/WaterLayer.tsx",
-			"utils/water.ts"
+			"components/game/WaterLayer.tsx"
 		],
 		"name": "ground_icons_water_shimmer",
 		"category": "map-ground",
