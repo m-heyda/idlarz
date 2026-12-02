@@ -52,6 +52,8 @@ export interface LootRequest {
 	onlyRarities?: readonly string[];
 	/** No rarity above this one is rolled (the crafting level's rarity ceiling) */
 	maxRarity?: string;
+	/** Multiplier on a rarity's weight, 0 takes it out (the Ember shop's Clean Forge and Masterwork, crafting only) */
+	rarityScale?: Readonly<Record<string, number>>;
 	/** 0 and up: rolls toward the top of the quality and of every affix magnitude (Intelligence, crafting only). 0 changes nothing, not even the random numbers drawn. */
 	qualityBias?: number;
 	/** Multiplies the weight of one rarity (a crafting pity counter makes the tier's best rarity likelier) */
@@ -241,6 +243,8 @@ const rollRarityGear = (ctx: Ctx, table: string, poolId: string, itemLevel: numb
 		if (ctx.req.onlyRarities && !ctx.req.onlyRarities.includes(id)) continue;
 		const ceiling = ctx.req.maxRarity ? data.rarities[ctx.req.maxRarity] : undefined;
 		if (ceiling && rarity.order > ceiling.order) continue;
+		const scale = ctx.req.rarityScale?.[id] ?? 1;
+		if (!(scale > 0)) continue;
 		// Luck moves the odds toward rare and better; the weights are normalised after, so the other rarities lose share, not weight
 		const lucky = rarity.order >= LUCK.rarityFromOrder ? rarityLuckMultiplier(ctx.req.luck ?? 0) * (1 + (ctx.req.epicFindPct ?? 0) / 100) : 1;
 		const candidates = all.filter(
@@ -257,7 +261,7 @@ const rollRarityGear = (ctx: Ctx, table: string, poolId: string, itemLevel: numb
 		const missing = preferMissing ? candidates.filter((c) => !ctx.taken.has(c.def.id)) : [];
 		byRarity[id] = missing.length ? missing : candidates;
 		const boost = ctx.req.rarityBoost?.rarity === id ? Math.max(0, ctx.req.rarityBoost.multiplier) : 1;
-		weights.push({ id, weight: weight * lucky * boost * rarityPityBoost(ctx, id) });
+		weights.push({ id, weight: weight * scale * lucky * boost * rarityPityBoost(ctx, id) });
 	}
 	const total = weights.reduce((sum, w) => sum + w.weight, 0);
 	for (const w of weights) trace.rarityChances[w.id] = w.weight / total;

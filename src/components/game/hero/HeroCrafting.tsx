@@ -5,7 +5,7 @@ import { Tooltip, TipLine, TipRows } from '../../../../packages/design-system/sr
 import { ITEM_CATALOG, RARITIES, formatStatValue, statLabel } from '@/catalog';
 import { COMPONENTS, RECIPES, RECIPE_BY_ID, type Recipe, type RecipeKind } from '@/catalog/recipes';
 import { gearBaseStats, gearItemLevels, gearOdds } from '@/lib/craftGear';
-import { craftLuckBonus } from '@/utils/game/merchant';
+import { craftForge, craftLuckBonus } from '@/utils/game/merchant';
 import { craftGroups } from '@/lib/craftCategories';
 import {
 	craftBlock,
@@ -102,7 +102,7 @@ const GearOddsPanel: React.FC<{ recipe: Recipe; craftLevel: number }> = ({ recip
 	const target = recipe.output.gear;
 	const luck = effectiveStats({ characterStats, equipment, prestige, merchantUpgrades }).luck + craftLuckBonus(prestige); // Artisan's Eye counts for crafted gear only
 	const intelligence = attributesWithGear(characterStats, equipment).intelligence;
-	const odds = gearOdds(target, { craftLevel, luck, intelligence, pity: pity?.[target.grade] ?? 0 });
+	const odds = gearOdds(target, { craftLevel, luck, intelligence, pity: pity?.[target.grade] ?? 0, forge: craftForge(prestige) });
 	const levels = odds.itemLevel.min === odds.itemLevel.max ? `${odds.itemLevel.min}` : `${odds.itemLevel.min}-${odds.itemLevel.max}`;
 	const best = odds.rarities[odds.rarities.length - 1];
 	const baseRows = baseStatRows(recipe, craftLevel);

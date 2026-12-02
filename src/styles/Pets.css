@@ -23,9 +23,13 @@
 	color: #f4d57e;
 }
 
+.px-pets-head .px-pets-one {
+	color: #f4d57e;
+}
+
 .px-pets-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 	gap: 12px;
 }
 
@@ -43,6 +47,39 @@
 .px-pet-card[data-owned='true'] {
 	border-color: #f0c84a;
 	background: rgba(240, 200, 74, 0.1);
+}
+
+/* the one pet that walks and whose bonus works */
+.px-pet-card[data-active='true'] {
+	border-color: #6fd36a;
+	box-shadow: 0 0 12px rgba(111, 211, 106, 0.45);
+}
+
+/* what the pet does for you, the thing to compare when choosing */
+.px-pet-bonus {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	align-self: stretch;
+	padding: 6px 8px;
+	font-size: 13px;
+	color: #fff;
+	background: rgba(0, 0, 0, 0.45);
+	border: 1px solid var(--ds-gold-dk, #7a5a14);
+}
+
+.px-pet-bonus b {
+	font-size: 11px;
+	text-transform: uppercase;
+	color: #f4d57e;
+}
+
+.px-pet-card[data-active='true'] .px-pet-bonus {
+	border-color: #6fd36a;
+}
+
+.px-pet-card[data-active='true'] .px-pet-bonus b {
+	color: #8fe38a;
 }
 
 .px-pet-card[data-owned='false'] .px-pet-frame {

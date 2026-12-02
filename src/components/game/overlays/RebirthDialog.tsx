@@ -7,6 +7,7 @@ import { EMBER_UPGRADES, REBIRTH, type LiveEmberUpgradeId } from '@/config/rebir
 import { limitOf } from '@/lib/limits';
 import { castleModifier } from '@/utils/game/castle';
 import { economyTiles } from '@/utils/game/tiles';
+import { emberLockedBy } from '@/utils/game/emberEffects';
 import { emberIncomeBonus, emberIncomeMultiplier, emberUpgradeCost, rebirthStatus } from '@/utils/game/rebirth';
 import { biomeArtUrl } from '@/config/biomeArt';
 import { castleLevelOf } from '@/lib/castleWard';
@@ -51,6 +52,14 @@ const levelText: Record<LiveEmberUpgradeId, (levels: number) => string> = {
 	haggler: (n) => `+${pct(n * EMBER_UPGRADES.haggler.effectPerLevel)} gold from everything you sell`,
 	fortune: (n) => `+${n * EMBER_UPGRADES.fortune.effectPerLevel} Luck for chests and kills`,
 	artisan: (n) => `+${n * EMBER_UPGRADES.artisan.effectPerLevel} Luck on crafted gear: a better chance of the higher rarities`,
+	treasury: (n) => `+${pct(n * EMBER_UPGRADES.treasury.effectPerLevel)} income from every resource, gold included`,
+	warlord: (n) => `+${n * EMBER_UPGRADES.warlord.effectPerLevel}% damage with every weapon`,
+	goldenage: (n) => `+${n * EMBER_UPGRADES.goldenage.effectPerLevel} Luck for chests and kills`,
+	merchantprince: (n) => `+${pct(n * EMBER_UPGRADES.merchantprince.effectPerLevel)} gold from everything you sell`,
+	grandartisan: (n) => `+${n * EMBER_UPGRADES.grandartisan.effectPerLevel} Luck on crafted gear`,
+	deepvein: (n) => `+${n * EMBER_UPGRADES.deepvein.effectPerLevel} hit${n === 1 ? '' : 's'} per click on a rock`,
+	cleanforge: (n) => `-${pct(n * EMBER_UPGRADES.cleanforge.effectPerLevel)} chance of common pieces from Hide gear crafts (Starter gear stays common)`,
+	masterwork: (n) => `-${pct(n * EMBER_UPGRADES.masterwork.effectPerLevel)} chance of uncommon pieces: Hide, Iron and Steel crafts can come out rare (blue)`,
 	overseer: (n) => `+${pct(n * EMBER_UPGRADES.overseer.effectPerLevel)} income from every resource, gold included`,
 	skinner: (n) => `+${pct(n * EMBER_UPGRADES.skinner.effectPerLevel)} meat and hide from your animals`,
 	tithe: (n) => `+${pct(n * EMBER_UPGRADES.tithe.effectPerLevel)} Embers from every rebirth`,
@@ -93,6 +102,11 @@ const EMBER_CATEGORIES: readonly { id: string; label: string; ids: readonly Live
 	{ id: 'caps', label: 'Caps and builders', ids: ['castlecap', 'buildcap', 'idolcap', 'extrabuilder', 'buildslots', 'craftslots', 'decree'] },
 	{ id: 'battle', label: 'Battle', ids: ['tempo', 'precision', 'execution', 'brawn', 'sorcery', 'bloodthirst', 'vigor', 'potion', 'battlequeue'] },
 	{ id: 'utility', label: 'Utility', ids: ['deeppockets', 'workbench', 'nightshift', 'thrifty'] },
+	{
+		id: 'ascension',
+		label: 'Ascension (end game)',
+		ids: ['treasury', 'warlord', 'goldenage', 'merchantprince', 'grandartisan', 'deepvein', 'cleanforge', 'masterwork'],
+	},
 ];
 
 /**
@@ -339,6 +353,7 @@ const RebirthDialog: React.FC = () => {
 									const level = prestige.upgrades[id] ?? (prestige.grants?.includes(id) ? 1 : 0);
 									const maxed = level >= def.maxLevel;
 									const cost = emberUpgradeCost(id, level);
+									const lockedBy = maxed ? null : emberLockedBy(prestige, id);
 									return (
 										<UpgradeTile
 											key={id}
@@ -355,7 +370,10 @@ const RebirthDialog: React.FC = () => {
 												</span>
 											}
 											have={prestige.legacyPoints}
-											shortText={`Need ${formatHeaderAmount(Math.max(0, cost - prestige.legacyPoints))} more`}
+											state={lockedBy ? 'short' : undefined}
+											shortText={
+												lockedBy ? `Max ${EMBER_UPGRADES[lockedBy].label} first` : `Need ${formatHeaderAmount(Math.max(0, cost - prestige.legacyPoints))} more`
+											}
 											maxLabel='Max level'
 											onBuy={() => {
 												buyEmberUpgrade(id);

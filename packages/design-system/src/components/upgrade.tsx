@@ -31,6 +31,9 @@ export interface UpgradeTileProps {
 	onBuy?: () => void;
 }
 
+/** The most levels shown as a row of gems; a longer ladder reads "3 / 20", so the name keeps one line */
+const MAX_GEMS = 10;
+
 /**
  * One upgrade (merchant perks, building levels): name with diamond level gems, a Now line and a Next line, then the cost and a Buy button.
  * Three states: ready (gold rim, Buy enabled), short (greyed button saying how much is missing), maxed (purple gems and rim, no cost and no text).
@@ -62,7 +65,13 @@ export const UpgradeTile: React.FC<UpgradeTileProps> = ({
 			<div className='ds-upgrade-head'>
 				{icon ? <img className='ds-upgrade-icon' src={icon} alt='' /> : null}
 				<span className='ds-upgrade-name'>{name}</span>
-				<DiamondLevel level={level} max={maxLevel} />
+				{maxLevel > MAX_GEMS ? (
+					<span className='ds-upgrade-count'>
+						{level} / {maxLevel}
+					</span>
+				) : (
+					<DiamondLevel level={level} max={maxLevel} />
+				)}
 			</div>
 			<div className='ds-upgrade-line'>
 				<b className='ds-good'>{nowLabel}</b>

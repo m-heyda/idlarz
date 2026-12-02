@@ -9,6 +9,7 @@ import { eligibleCandidates } from '@/lib/loot/pools';
 import { baseStatsAt } from '@/lib/itemInstance';
 import { STAT_KEYS, type StatKey } from '@/catalog/stats';
 import { LOOT_DATA, type LootData } from '@/lib/loot/data';
+import type { EquipmentRarity } from '@/types/game';
 import type { Rng } from '@/lib/rng';
 import type { ItemInstance } from '@/types/game';
 
@@ -18,7 +19,32 @@ export interface GearEnv {
 	luck: number;
 	intelligence: number;
 	pity?: number;
+	/** The Ember shop's Clean Forge and Masterwork (`craftForge`) */
+	forge?: CraftForge;
 }
+
+/** The shares (0 to 1) of the common and the uncommon chance the Ember shop takes out of gear crafts */
+export interface CraftForge {
+	common: number;
+	uncommon: number;
+}
+
+/**
+ * The rarities a craft of a grade can roll and how their weights are scaled. Without the Ember upgrades: the grade's own rarities. Clean Forge scales common down and Masterwork scales uncommon down, adding rare to the grades whose pieces may be rare
+ * (Hide, Iron, Steel), so with both full Hide, Iron and Steel craft rare only. Starter gear can only be common and is never changed; Knight and above never roll common or uncommon.
+ *
+ * @category Progression/Crafting
+ * @order 4
+ * @formula
+ * weight of common   x (1 - 0.2 x Clean Forge level)
+ * weight of uncommon x (1 - 0.2 x Masterwork level), rare joins the roll from Masterwork level 1
+ */
+export const craftRaritiesOf = (grade: CraftGrade, forge?: CraftForge): { allowed: readonly EquipmentRarity[]; scale?: Record<string, number> } => {
+	const info = GRADE_INFO[grade];
+	if (!forge || (forge.common <= 0 && forge.uncommon <= 0) || !info.dropRarities?.includes('rare')) return { allowed: info.rarities };
+	const allowed: readonly EquipmentRarity[] = forge.uncommon > 0 && !info.rarities.includes('rare') ? [...info.rarities, 'rare'] : info.rarities;
+	return { allowed, scale: { common: 1 - forge.common, uncommon: 1 - forge.uncommon } };
+};
 
 const GRADES: readonly CraftGrade[] = Object.keys(GEAR_UNLOCK) as CraftGrade[];
 
@@ -62,11 +88,12 @@ export const qualityBiasOf = (intelligence: number): number =>
 	Number.isFinite(intelligence) ? Math.min(CRAFT_GEAR.qualityBiasCap, Math.max(0, (intelligence - CRAFT_GEAR.baseIntelligence) * CRAFT_GEAR.qualityPerInt)) : 0;
 
 /** The rarity the pity counter of a grade chases: the best one the grade carries under the ceiling that the craft profile weights. Undefined when the grade can only roll one rarity. */
-export const pityRarityOf = (grade: CraftGrade, craftLevel: number, data: LootData = LOOT_DATA): string | undefined => {
+export const pityRarityOf = (grade: CraftGrade, craftLevel: number, data: LootData = LOOT_DATA, forge?: CraftForge): string | undefined => {
+	const { allowed, scale } = craftRaritiesOf(grade, forge);
 	const profile = data.profiles.craft;
 	const ceiling = data.rarities[rarityCeilingAt(craftLevel)];
-	const rolls = GRADE_INFO[grade].rarities
-		.filter((id) => (profile.rarityWeights[id] ?? 0) > 0 && data.rarities[id] && data.rarities[id].order <= ceiling.order)
+	const rolls = allowed
+		.filter((id) => (profile.rarityWeights[id] ?? 0) * (scale?.[id] ?? 1) > 0 && data.rarities[id] && data.rarities[id].order <= ceiling.order)
 		.sort((a, b) => data.rarities[a].order - data.rarities[b].order);
 	return rolls.length > 1 ? rolls[rolls.length - 1] : undefined;
 };
@@ -84,7 +111,8 @@ export const pityMultiplier = (misses: number): number => Math.min(CRAFT_GEAR.pi
 /** The loot request of one craft of `target`: the same object the roll and the odds panel use. */
 export const gearRequest = (target: GearTarget, env: GearEnv, data: LootData = LOOT_DATA): LootRequest => {
 	const levels = gearItemLevels(target.grade as CraftGrade, env.craftLevel);
-	const chase = pityRarityOf(target.grade as CraftGrade, env.craftLevel, data);
+	const chase = pityRarityOf(target.grade as CraftGrade, env.craftLevel, data, env.forge);
+	const { allowed, scale } = craftRaritiesOf(target.grade as CraftGrade, env.forge);
 	return {
 		sourceId: 'craft',
 		level: Math.round((levels.min + levels.max) / 2),
@@ -93,7 +121,8 @@ export const gearRequest = (target: GearTarget, env: GearEnv, data: LootData = L
 		slot: target.slot === 'ring' ? 'ring' : target.slot,
 		...(target.type ? { weaponType: target.type } : {}),
 		grade: target.grade,
-		onlyRarities: GRADE_INFO[target.grade].rarities,
+		onlyRarities: allowed,
+		...(scale ? { rarityScale: scale } : {}),
 		luck: env.luck,
 		maxRarity: rarityCeilingAt(env.craftLevel),
 		qualityBias: qualityBiasOf(env.intelligence),
@@ -122,7 +151,7 @@ export const rollGear = (target: GearTarget, env: GearEnv, rng: Rng, data: LootD
 	const result = generateLoot(gearRequest(target, env, data), rng, data);
 	const drop = result.drops.find((d) => d.kind === 'gear');
 	if (!drop || drop.kind !== 'gear') return null;
-	const chase = pityRarityOf(target.grade as CraftGrade, env.craftLevel, data);
+	const chase = pityRarityOf(target.grade as CraftGrade, env.craftLevel, data, env.forge);
 	const pity = chase && drop.item.rarity !== chase ? (env.pity ?? 0) + 1 : 0;
 	return { item: { ...drop.item, crafted: true }, pity };
 };

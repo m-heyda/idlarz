@@ -26,11 +26,10 @@ const Toggle: React.FC<{ on: boolean; onChange: (on: boolean) => void }> = ({ on
 	</Button>
 );
 
-/** Settings: sound, volume, ambient map life and Brother Alder, plus a shortcut to the save tools. Drawn with the design system. */
+/** Settings: sound, volume, ambient map life and Brother Alder. Drawn with the design system. */
 const SettingsDialog: React.FC = () => {
 	const open = useUiStore((state) => state.settingsOpen);
 	const close = useUiStore((state) => state.closeSettings);
-	const toggleSaveMenu = useUiStore((state) => state.toggleSaveMenu);
 	const { soundEnabled, volume, ambientLife, guideEnabled, numberNotation, setSoundEnabled, setVolume, setAmbientLife, setGuideEnabled, setNumberNotation } =
 		useSettingsStore();
 
@@ -73,17 +72,8 @@ const SettingsDialog: React.FC = () => {
 					<Toggle on={guideEnabled} onChange={setGuideEnabled} />
 				</Row>
 
-				<Button
-					onClick={() => {
-						close();
-						toggleSaveMenu();
-					}}
-				>
-					Save & backup (export / import)
-				</Button>
-
 				<p className='ds-dim' style={{ fontSize: 12, textAlign: 'center', margin: '4px 0 0' }}>
-					Progress saves automatically in this browser. Export a copy to keep it safe.
+					Progress saves automatically.
 				</p>
 			</div>
 		</GameModal>

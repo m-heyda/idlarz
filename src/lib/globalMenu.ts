@@ -1,19 +1,13 @@
 import { useGameStore } from '@/stores/gameStore';
 import { useUiStore, type ContextMenuItem } from '@/stores/uiStore';
 import { pickPersisted } from '@/lib/sanitizeSave';
-import { exportSaveText, saveNow } from '@/lib/saveStorage';
-import { copyText } from '@/lib/clipboard';
+import { saveNow } from '@/lib/saveStorage';
 import { cloudHint, manualSaveMessage, saveGameEverywhere } from '@/lib/manualCloudSave';
 
 /** Saves to this browser and, with an account signed in, to the cloud copy too (once every 10 minutes: the entry's hint counts it down). */
 const saveGame = async () => {
 	const result = await saveGameEverywhere({ saveLocal: () => saveNow(pickPersisted(useGameStore.getState())), now: () => Date.now() });
 	useUiStore.getState().showToast(manualSaveMessage(result));
-};
-
-const exportGame = async () => {
-	const ok = await copyText(exportSaveText(pickPersisted(useGameStore.getState())));
-	useUiStore.getState().showToast(ok ? 'Save copied to the clipboard' : 'Could not copy: open Import / export and copy it by hand');
 };
 
 /**
@@ -30,8 +24,6 @@ export const globalMenuItems = (full = false): ContextMenuItem[] => {
 			onSelect: () => useUiStore.getState().showToast(useGameStore.getState().organizeBag() ? 'Bag organized' : 'Finish the fight first'),
 		},
 		{ id: 'save', label: 'Save game', separator: full, liveHint: () => cloudHint(Date.now()), onSelect: () => void saveGame() },
-		{ id: 'export', label: 'Export game save', onSelect: () => void exportGame() },
-		{ id: 'import', label: 'Import / backup...', onSelect: ui.toggleSaveMenu },
 		{
 			id: 'minimap',
 			label: 'Show minimap',
