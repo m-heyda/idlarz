@@ -115,7 +115,7 @@ const TutorialGuide: React.FC<{ ready: boolean }> = ({ ready }) => {
 	}, [live, ready, introPage, enabled]);
 
 	const rects = useTargetRects(beat?.target);
-	const numbers = useMemo(buildNumbers, []);
+	const numbers = useMemo(() => buildNumbers(), []);
 
 	if (!live || !enabled || !beat) return null;
 

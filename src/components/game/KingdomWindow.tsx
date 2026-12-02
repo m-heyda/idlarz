@@ -24,6 +24,10 @@ const HEAT_MAX_CELLS = 400;
 
 /** The copy of each building shown last, so pressing the same name again walks through its copies */
 const lastFound: Record<string, { x: number; y: number }> = {};
+/** Remembers the tile a building was last framed at (module level: it outlives the window) */
+const rememberFound = (id: string, tile: { x: number; y: number }): void => {
+	lastFound[id] = tile;
+};
 
 /** The hover text of a building name: what it gives now, or what level 1 would give when it is not built yet */
 const effectTip = (row: KingdomBuildingRow) => (
@@ -58,7 +62,7 @@ const KingdomWindow: React.FC = () => {
 	const findBuilding = (id: string) => {
 		const tile = nextBuildingTile(tilesWithBuilding(input.tiles, id), lastFound[id] ?? null);
 		if (!tile) return;
-		lastFound[id] = tile;
+		rememberFound(id, tile);
 		useViewStore.getState().focusTile(tile.x, tile.y);
 	};
 	/** How many of each kind stand on the map, for the "Find on the map" tiles (the Strongest tile counts the monsters at the highest level) */

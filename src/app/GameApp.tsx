@@ -160,7 +160,7 @@ export default function GameApp({ profile, userId, guest = false }: GameAppProps
 	// the guide comes after the welcome-back and daily bonus windows, never on top of them
 	const dailySettled = useUiStore((state) => state.dailySettled);
 	// Monotonic clock: changing the system clock must not change game speed
-	const lastTickTime = useRef(performance.now());
+	const lastTickTime = useRef(0); // set when the loop starts, so render never reads the clock
 
 	// What the absence was worth is claimed before the game starts running and before the first upload (the claim changes the game)
 	const claim = useOfflineClaim(userId, isHydrated && tabStatus === 'owner');

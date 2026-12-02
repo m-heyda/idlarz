@@ -80,15 +80,19 @@ const FarmScene: React.FC<FarmSceneProps> = ({ farmLevels, roosters = 0, highlig
 	const [zoom, setZoom] = useState(3);
 	const [stage, setStage] = useState({ w: 0, h: 0 });
 	const zoomRef = useRef(zoom);
-	zoomRef.current = zoom;
+	useLayoutEffect(() => {
+		zoomRef.current = zoom;
+	}, [zoom]);
 	const nodes = useRef(new Map<string, HTMLDivElement>());
 	const agents = useRef(new Map<string, Agent>());
 	const viewRef = useRef<WalkView | null>(null);
 	const roostersRef = useRef(roosters);
-	roostersRef.current = roosters;
+	useLayoutEffect(() => {
+		roostersRef.current = roosters;
+	}, [roosters]);
 	/** The sprite of one drawn animal: a rooster for the first chickens while the Rooster upgrade has levels */
-	const iconOf = (inst: Instance) =>
-		inst.animal.id === FARM_ROOSTER.animal && inst.index < roostersRef.current ? ('animal_rooster' as const) : animalIcon(inst.animal.id, inst.key);
+	const iconOf = (inst: Instance, roosterCount: number) =>
+		inst.animal.id === FARM_ROOSTER.animal && inst.index < roosterCount ? ('animal_rooster' as const) : animalIcon(inst.animal.id, inst.key);
 
 	const instances = useMemo<Instance[]>(
 		() =>
@@ -107,7 +111,7 @@ const FarmScene: React.FC<FarmSceneProps> = ({ farmLevels, roosters = 0, highlig
 	useLayoutEffect(() => {
 		for (const inst of instances) {
 			const agent = agents.current.get(inst.key);
-			if (agent && inst.animal.id === FARM_ROOSTER.animal) agent.faces = facesRight(iconOf(inst)) ? 'r' : 'l';
+			if (agent && inst.animal.id === FARM_ROOSTER.animal) agent.faces = facesRight(iconOf(inst, roosters)) ? 'r' : 'l';
 		}
 	}, [roosters, instances]);
 
@@ -173,7 +177,7 @@ const FarmScene: React.FC<FarmSceneProps> = ({ farmLevels, roosters = 0, highlig
 					ty: spot.y,
 					wait: 0.5 + rnd() * 2.5,
 					flip: rnd() > 0.5,
-					faces: facesRight(iconOf(inst)) ? 'r' : 'l',
+					faces: facesRight(iconOf(inst, roostersRef.current)) ? 'r' : 'l',
 					moving: false,
 				};
 				agents.current.set(inst.key, a);
@@ -263,7 +267,7 @@ const FarmScene: React.FC<FarmSceneProps> = ({ farmLevels, roosters = 0, highlig
 
 				{instances.map((inst) => {
 					const a = inst.animal;
-					const icon = iconOf(inst);
+					const icon = iconOf(inst, roosters);
 					const size = animalSize(icon);
 					const fit = spriteFit(PIXEL_ICON_SIZES[icon][0], size);
 					return (

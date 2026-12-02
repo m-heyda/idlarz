@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * Keeps a hover tooltip from outliving its reason: while `active`, `dismiss` runs on a scroll or wheel, a click or key press (Escape), a window blur, the pointer leaving the page, and on the first pointer move that
@@ -7,7 +7,9 @@ import { useEffect, useRef } from 'react';
 export const useTipDismiss = (active: boolean, dismiss: () => void, isInside: (target: Element) => boolean, closeOnInsideClick = true) => {
 	// the latest callbacks, so the listeners are only bound when `active` flips
 	const latest = useRef({ dismiss, isInside });
-	latest.current = { dismiss, isInside };
+	useLayoutEffect(() => {
+		latest.current = { dismiss, isInside };
+	});
 	useEffect(() => {
 		if (!active) return;
 		const close = () => latest.current.dismiss();
