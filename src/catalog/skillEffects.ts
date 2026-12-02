@@ -34,4 +34,4 @@ export const SKILL_EFFECT_SEC = {
  * @category Combat/Potions and skills
  * @order 9
  */
-export const SKILL_DAMAGE_LIMITS = { oneSkillPct: 25, allInPct: 45 } as const;
+export const SKILL_DAMAGE_LIMITS = { oneSkillPct: 25, allInPct: 45, healStunWinPct: 30 } as const;

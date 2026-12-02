@@ -22,11 +22,12 @@ const hero = () => {
 	const strength = Math.round((points - intelligence) * 0.55);
 	return spentCharacter({ strength, intelligence, vitality: points - intelligence - strength });
 };
-const maxed = (loadout: RosterSkillId[]): Skillbook => ({
+/** The loadout, with the skills in `levelled` (default: all) at level 10 with both breakthroughs and the others at level 1 */
+const maxed = (loadout: RosterSkillId[], levelled: RosterSkillId[] = loadout): Skillbook => ({
 	...emptySkillbook(),
 	unlocked: SHARED,
-	xp: Object.fromEntries(loadout.map((id) => [id, SKILL_LEVEL_XP[9]])),
-	stage: Object.fromEntries(loadout.map((id) => [id, 2])),
+	xp: Object.fromEntries(levelled.map((id) => [id, SKILL_LEVEL_XP[9]])),
+	stage: Object.fromEntries(levelled.map((id) => [id, 2])),
 	loadout: [...loadout, null, null].slice(0, 3),
 });
 /** The mean time of the won fights against the boss (the sim's seeds) */
@@ -57,7 +58,7 @@ for (const cls of ['warrior', 'mage'] as const) {
 	test(`${cls}: no skill adds more than the limit to a boss fight alone, and the all-in loadout stays inside its own`, () => {
 		const base = meanTime(cls);
 		for (const id of [CLASS_SKILL[cls], ...SHARED]) {
-			const e = extra(base, meanTime(cls, maxed(['heal', 'stun', id])));
+			const e = extra(base, meanTime(cls, maxed(['heal', 'stun', id], [id])));
 			assert.ok(e <= SKILL_DAMAGE_LIMITS.oneSkillPct, `${id}: +${e.toFixed(0)}% is over ${SKILL_DAMAGE_LIMITS.oneSkillPct}%`);
 		}
 		const all = extra(base, meanTime(cls, maxed([CLASS_SKILL[cls], 'comet', 'flame_hand'])));

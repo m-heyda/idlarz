@@ -11,7 +11,7 @@ import '@/styles/Skills.css';
 /** The tooltip of a skill: what it does at its level, what it costs, and what the next level would give */
 const SkillTip: React.FC<{ row: SkillRow }> = ({ row }) => {
 	const id = row.id;
-	const next = row.maxed || id === 'heal' || id === 'stun' ? null : skillText(id, row.level + 1);
+	const next = row.maxed ? null : skillText(id, row.level + 1);
 	return (
 		<HintTooltip
 			title={`${row.name}, level ${row.level}`}
