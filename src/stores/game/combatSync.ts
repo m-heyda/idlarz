@@ -49,6 +49,9 @@ export const createCombatSync = (set: GameSet, get: GameGet, inv: InventorySync,
 		planKeys = new Map();
 		planStart = view.at;
 		if (!view.plan) return;
+		// a cooldown the server starts between two answers (an Auto cast): the hotbar shows it when it begins, and the clock counts it down
+		for (const [sec, id, cooldown] of view.plan.casts ?? [])
+			planTimers.push(setTimeout(() => set((s) => ({ combat: { ...s.combat, cd: { ...s.combat.cd, [id]: cooldown } } })), Math.max(0, sec * 1000)));
 		for (const [sec, index, amount] of view.plan.fx) {
 			const kind = PLAN_FX_KINDS[index];
 			if (!kind) continue;

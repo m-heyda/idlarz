@@ -133,14 +133,12 @@ export const createClockSlice = (set: GameSet, get: GameGet, inv: InventorySync)
 		);
 		const cd = state.combat.cd;
 		const timed = (state.combat.fight?.timeLeftSec ?? 0) > 0; // a boss's clock runs down here between the server's answers, which reset it
-		const cooling = cd.heal > 0 || cd.stun > 0 || cd.potion > 0 || (state.combat.fight?.stunLeft ?? 0) > 0;
+		const cooling = Object.values(cd).some((left) => (left ?? 0) > 0) || (state.combat.fight?.stunLeft ?? 0) > 0;
 		const newCombat =
 			cooling || shown || timed
 				? {
 						...state.combat,
-						cd: cooling
-							? { heal: Math.max(0, cd.heal - secondsElapsed), stun: Math.max(0, cd.stun - secondsElapsed), potion: Math.max(0, cd.potion - secondsElapsed) }
-							: cd,
+						cd: cooling ? (Object.fromEntries(Object.entries(cd).map(([id, left]) => [id, Math.max(0, (left ?? 0) - secondsElapsed)])) as typeof cd) : cd,
 						fight: state.combat.fight
 							? {
 									...state.combat.fight,

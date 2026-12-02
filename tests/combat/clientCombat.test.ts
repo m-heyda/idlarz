@@ -434,6 +434,21 @@ test('cooldowns and the stun count down between answers, and never below 0', () 
 	assert.equal(api().combat.fight?.stunLeft, 0);
 });
 
+test('the cooldown of a skill of Skills v2 counts down too, and is not dropped when the old ones tick (IDL-420: the third slot looked ready while it was cooling)', () => {
+	freshGame();
+	openFight({ stunLeft: 0 });
+	store.setState((s) => ({ combat: { ...s.combat, cd: { heal: 5, stun: 0, potion: 0, chain_orbs: 20, whirlwind: 3 } } }));
+	run(2);
+	assert.deepEqual(api().combat.cd, { heal: 3, stun: 0, potion: 0, chain_orbs: 18, whirlwind: 1 });
+	run(30);
+	assert.deepEqual(api().combat.cd, { heal: 0, stun: 0, potion: 0, chain_orbs: 0, whirlwind: 0 });
+	// a skill alone cooling (nothing of the old three) is counted too
+	store.setState((s) => ({ combat: { ...s.combat, cd: { heal: 0, stun: 0, potion: 0, comet: 10 } } }));
+	run(4);
+	assert.equal(api().combat.cd.comet, 6);
+	closeFight();
+});
+
 test('tick never moves the monsters: they age on the map and stay where the server put them', () => {
 	freshGame();
 	growTo(6);

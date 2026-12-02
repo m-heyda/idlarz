@@ -42,6 +42,7 @@ export const DEED_MILESTONES: readonly DeedMilestone[] = [
 	{ id: 'dm_11000', points: 11000, gems: 500 },
 	{ id: 'dm_13000', points: 13000, gems: 600 },
 	{ id: 'dm_15500', points: 15500, gems: 750 },
+	{ id: 'dm_16500', points: 16500, gems: 850 }, // with the skill deeds (IDL-424) the total is about 19,600
 ];
 
 export const milestoneById = (id: string): DeedMilestone | undefined => DEED_MILESTONES.find((m) => m.id === id);

@@ -191,6 +191,9 @@ export interface CombatState {
 /** The log keeps this many events, dropping the cosmetic ones (swings) first: a result (a win with its loot, a potion drunk) stays until the browser has acknowledged it, up to the hard cap. */
 export const LOG_KEEP = 40;
 export const LOG_HARD_CAP = 100;
+/** The events that tell a hotkey did something: a potion drunk, a heal, a stun that landed or was resisted, a skill cast. The answer to a `use` says `accepted` when one of these is new (so every cast must leave one). */
+export const CAST_EVENT_KINDS: ReadonlySet<string> = new Set(['potion', 'heal', 'stun', 'skill', 'resist']);
+
 export const COSMETIC_EVENTS: ReadonlySet<FightEvent['kind']> = new Set(['hit', 'crit', 'super', 'hurt', 'dodged', 'poison']);
 
 export const freshCooldowns = (): Cooldowns => ({ heal: 0, stun: 0, potion: 0 });
@@ -248,6 +251,8 @@ export interface FightPlan {
 	outcome: 'won' | 'defeated' | 'timeout' | 'retreat';
 	samples: [number, number, number, number?][];
 	fx: [number, number, number][];
+	/** The casts the plan makes (Auto's too): `[seconds from the view, skill or potion id, the cooldown it starts]`, so the hotbar shows a cooldown the server started between two answers. Absent on a plan from an older server. */
+	casts?: [number, string, number][];
 }
 
 export interface CombatView {
