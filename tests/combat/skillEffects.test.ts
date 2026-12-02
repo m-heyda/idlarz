@@ -7,6 +7,7 @@ import { SKILL_ROSTER, skillAtLevel, type RosterSkillId } from '../../src/catalo
 import { simSetup, spentCharacter, type SimSetup } from '../../src/lib/fightSim';
 import { runCombat } from '../../src/lib/offline/fight';
 import type { Ledger } from '../../src/lib/offline/ledger';
+import { CAST_EVENT_KINDS } from '../../src/lib/offline/fightTypes';
 import { readCombat } from '../../src/lib/offline/ledgerRead';
 import { emptySkillbook } from '../../src/lib/offline/skillbook';
 
@@ -125,9 +126,13 @@ test('Void Meteor (Mage) lands after its delay, not before, and only once', () =
 	const { s, ledger } = opened({ playerClass: 'mage' });
 	const out = cast(s, ledger, 'void_meteor');
 	assert.ok(fightOf(out).skillFx?.meteor, 'the meteor is on its way');
-	assert.equal(out.combat!.log.filter((e) => e.kind === 'skill').length, 0, 'nothing has landed yet');
+	assert.equal(
+		out.combat!.log.filter((e) => e.kind === 'skill' && e.amount !== undefined).length,
+		0,
+		'nothing has landed yet (the cast itself is an event without damage)',
+	);
 	const after = advance(s, out, 1 + SKILL_EFFECT_SEC.delayedHitSec + 1);
-	const hits = after.combat!.log.filter((e) => e.kind === 'skill' && e.id === 'void_meteor');
+	const hits = after.combat!.log.filter((e) => e.kind === 'skill' && e.id === 'void_meteor' && e.amount !== undefined);
 	assert.equal(hits.length, 1);
 	assert.equal(fightOf(after).skillFx, undefined);
 	const raw = fightOf(ledger).profile.hit * skillAtLevel('void_meteor', 1).power;
@@ -225,4 +230,28 @@ test('a stored fight keeps its skill effects through the ledger reader, and a da
 	// the effect keeps working across requests: the burn of the stored fight goes on
 	const resumed = advance(s, { ...lit, combat: round! }, 6);
 	assert.ok(fightOf(resumed).monsterHp < fightOf(lit).monsterHp);
+});
+
+test('every skill a hero casts by hand leaves an event the answer counts as accepted, so the hotbar never says "not ready" for a cast that went through', () => {
+	const cases: [RosterSkillId, NonNullable<SimSetup['playerClass']>][] = [
+		['flame_hand', 'warrior'],
+		['poison', 'warrior'],
+		['evil_eye', 'warrior'],
+		['comet', 'warrior'],
+		['starburst', 'warrior'],
+		['whirlwind', 'warrior'],
+		['jade_spire', 'paladin'],
+		['chain_orbs', 'ranger'],
+		['void_meteor', 'mage'],
+	];
+	for (const [id, playerClass] of cases) {
+		const { s, ledger } = opened({ playerClass });
+		const before = ledger.combat!.eventNo;
+		const out = cast(s, ledger, id);
+		assert.ok((out.combat!.cd[id] ?? 0) > 0, `${id} was cast`);
+		assert.ok(
+			out.combat!.log.some((e) => e.no > before && CAST_EVENT_KINDS.has(e.kind)),
+			`${id} left no event for the answer to count`,
+		);
+	}
 });

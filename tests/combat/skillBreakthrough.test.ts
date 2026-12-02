@@ -254,7 +254,7 @@ test('Void Meteor: a shorter delay, then a burn is left behind', () => {
 	near(fxOf(cast(first, first.ledger, 'void_meteor')).meteor!.inSec, 1.5, 0.001, 'the delay');
 	const second = opened(2, mage);
 	const landed = advance(second, cast(second, second.ledger, 'void_meteor'), 4);
-	assert.ok(landed.combat!.log.some((e) => e.kind === 'skill' && e.id === 'void_meteor'));
+	assert.ok(landed.combat!.log.some((e) => e.kind === 'skill' && e.id === 'void_meteor' && e.amount !== undefined));
 	assert.ok(fxOf(landed).burn, 'the burn it left');
 	near(
 		fxOf(landed).burn!.perSec,

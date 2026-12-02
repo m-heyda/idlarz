@@ -37,7 +37,7 @@ import { clearBuffsOnRebirth } from '@/lib/buffs';
 import { applyUse } from '@/lib/offline/consumables';
 import { applyOpen } from '@/lib/offline/openChest';
 import { combatView, dismissTicket, runCombat, type CombatEnv } from '@/lib/offline/fight';
-import type { CombatCommand, QueueResult } from '@/lib/offline/fightTypes';
+import { CAST_EVENT_KINDS, type CombatCommand, type QueueResult } from '@/lib/offline/fightTypes';
 import { addTotals, type GrantTotals, type Ledger } from '@/lib/offline/ledger';
 import { MERCHANT_UPGRADES } from '@/config/merchant';
 import { RECIPE_BY_ID } from '@/catalog/recipes';
@@ -970,7 +970,7 @@ export const fightStep = (
 				event.no > before &&
 				(request.action === 'use' && request.command.kind === 'fight'
 					? event.kind === 'engage' && event.n === request.command.n
-					: event.kind === 'potion' || event.kind === 'heal' || event.kind === 'stun' || event.kind === 'skill' || event.kind === 'resist');
+					: CAST_EVENT_KINDS.has(event.kind));
 			// a click (or the × of the panel) that joined or left the queue is accepted too
 			const accepted = request.action !== 'use' || queued === 'queued' || queued === 'removed' || (ledger.combat?.log.some(done) ?? false);
 			return reply(ledger, view, accepted, queued);
