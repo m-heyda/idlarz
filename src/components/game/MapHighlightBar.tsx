@@ -5,8 +5,6 @@ import { MARK_BUTTONS } from '@/config/mapMarks';
 import { useMapMarks } from './useMapMarks';
 import { useBulkTileStore } from '@/stores/bulkTileStore';
 import { useGameStore } from '@/stores/gameStore';
-import { missingText } from '@/lib/bulkTileQuote';
-import { formatCompact } from '@/utils/formatters';
 import '@/styles/MapMarkers.css';
 
 // The three small buttons under the minimap (IDL-376): highlight the chests, the ores or the monsters on the map (`MapMarkers`). It is one choice: pressing one switches the others off, pressing the lit one switches it off (`chooseMark`). The choice is remembered
@@ -18,7 +16,6 @@ const BULK_FROM_TILES = 100;
 const MapHighlightBar: React.FC = () => {
 	const { on, choose } = useMapMarks();
 	const size = useBulkTileStore((state) => state.size);
-	const preview = useBulkTileStore((state) => state.preview);
 	const owned = useGameStore((state) => state.tiles.stats.owned);
 	const showBulk = owned >= BULK_FROM_TILES;
 
@@ -56,7 +53,7 @@ const MapHighlightBar: React.FC = () => {
 					tip={
 						<HintTooltip
 							title='Bulk buy tiles'
-							text='Press to cycle off, 3x3, 6x6 and 9x9. While on, a click on a tile you can buy buys the whole square, all or nothing, at the normal price of each tile. Esc turns it off.'
+							text='Press to cycle off, 3x3, 6x6 and 9x9. While on, a click on a tile you can buy buys the whole square, all or nothing, at the normal price of each tile. The cost shows in the tooltip of the tile. Esc turns it off.'
 						/>
 					}
 				>
@@ -76,12 +73,6 @@ const MapHighlightBar: React.FC = () => {
 						{size > 0 && <span className='map-bulk-size'>{size}</span>}
 					</button>
 				</HoverTip>
-			)}
-			{showBulk && size > 0 && preview && (
-				<div className='map-bulk-line' data-short={preview.missing ? 'true' : undefined}>
-					{size}x{size}: {preview.count} tiles, {formatCompact(preview.bundle.gold ?? 0)} gold
-					{preview.missing ? `. Need ${missingText(preview.missing)} more` : ''}
-				</div>
 			)}
 		</div>
 	);
