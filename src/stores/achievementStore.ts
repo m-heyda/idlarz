@@ -1,3 +1,5 @@
+import { petsUnlockedBy } from '@/catalog/pets';
+import { usePetStore } from '@/stores/petStore';
 import { setClaimedDeedsSource } from '@/lib/claimedDeeds';
 import { create } from 'zustand';
 import { achievementById } from '@/catalog/achievements';
@@ -74,6 +76,8 @@ export const useAchievementStore = create<AchievementState>((set, get) => ({
 		if (typeof r.gemsTotal === 'number') useGameStore.setState({ gems: r.gemsTotal });
 		// a new unlock can open an avatar: the cached avatar list is stale
 		if (r.fresh.length > 0) invalidate(QUERY_KEYS.avatars);
+		// a pet whose deed was just earned is granted in the same request: ask which pets the account owns now
+		if (petsUnlockedBy(r.fresh.map((unlock) => unlock.id)).length > 0) void usePetStore.getState().sync();
 		for (const unlock of r.fresh) {
 			// the reward card (badge, Congratulations!, fanfare); an id the catalog does not know falls back to the plain message
 			if (achievementById(unlock.id)) useUiStore.getState().pushAchievementNotice(unlock.id);
