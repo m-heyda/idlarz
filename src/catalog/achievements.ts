@@ -3,6 +3,7 @@ import { BATCH3_TIERS, buildBatch3 } from '@/catalog/achievementsBatch3';
 import { BATCH4_ACHIEVEMENTS, BATCH4_DEEDS } from '@/catalog/achievementsBatch4';
 import { PARAGON_ACHIEVEMENTS, PARAGON_DEEDS } from '@/catalog/achievementsParagon';
 import { SKILL_ACHIEVEMENTS, SKILL_DEEDS } from '@/catalog/achievementsSkills';
+import { PET_ACHIEVEMENTS, PET_DEEDS } from '@/catalog/achievementsPets';
 import { AVATAR_UNLOCKS } from '@/catalog/avatarUnlocks';
 import { MASTERY_ENTRY_KILLS, TOTAL_MASTERY_TIERS } from '@/catalog/mastery';
 
@@ -93,6 +94,8 @@ export type AchievementCondition =
 	| { kind: 'skillCores'; min: number }
 	/** Skill fragments boss kills have dropped (`LifetimeStats.skillFragments`) */
 	| { kind: 'skillFragments'; min: number }
+	/** Deed tiers the player has claimed (the Good Deeds ladder) */
+	| { kind: 'deedsClaimed'; min: number }
 	/** Never checked by the lazy evaluator: granted by a one-off server step (the early tester by the new chapter reset) */
 	| { kind: 'manual' };
 
@@ -571,6 +574,7 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 	...BATCH4_ACHIEVEMENTS,
 	...PARAGON_ACHIEVEMENTS,
 	...SKILL_ACHIEVEMENTS,
+	...PET_ACHIEVEMENTS,
 	{
 		id: 'castle_15',
 		title: 'Grand Architect',
@@ -855,6 +859,7 @@ export const DEEDS: readonly DeedDef[] = [
 	...BATCH4_DEEDS,
 	...PARAGON_DEEDS,
 	...SKILL_DEEDS,
+	...PET_DEEDS,
 ];
 
 export const deedById = (id: string): DeedDef | undefined => DEEDS.find((d) => d.id === id);

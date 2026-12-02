@@ -1,4 +1,5 @@
 import { ACHIEVEMENTS } from '../../src/catalog/achievements';
+import { PETS } from '../../src/catalog/pets';
 import { AVATARS } from '../../src/catalog/avatars';
 import { BUFF_FAMILIES } from '../../src/catalog/buffs';
 import { BUILDINGS } from '../../src/catalog/buildings';
@@ -34,6 +35,7 @@ export interface SavedIds {
 	buildingIds: string[];
 	avatarIds: string[];
 	achievementIds: string[];
+	petIds: string[];
 	merchantUpgradeIds: string[];
 	farmUpgradeIds: string[];
 	animalIds: string[];
@@ -63,6 +65,7 @@ export const currentIds = (): SavedIds => ({
 	buildingIds: BUILDINGS.map((b) => b.id),
 	avatarIds: AVATARS.map((a) => a.id),
 	achievementIds: ACHIEVEMENTS.map((a) => a.id),
+	petIds: PETS.map((p) => p.id),
 	merchantUpgradeIds: Object.keys(MERCHANT_UPGRADES),
 	farmUpgradeIds: Object.keys(FARM_UPGRADES),
 	animalIds: ANIMALS.map((a) => a.id),
