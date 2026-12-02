@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal } from '../../../packages/design-system/src/components/composites';
 
 // Open modals, oldest first: Esc closes only the one on top (e.g. the hero picker over the Character window)
@@ -9,7 +9,7 @@ export const hasOpenModal = (): boolean => openModals.length > 0;
 
 /** Registers a modal while it is mounted and closes it on Esc when it is the top one (the shell of every game dialog, `GameModal`, uses this). */
 export const useModalRegistry = (onClose: () => void): void => {
-	const id = useRef(Symbol('modal')).current;
+	const [id] = useState(() => Symbol('modal'));
 	useEffect(() => {
 		openModals.push(id);
 		return () => {

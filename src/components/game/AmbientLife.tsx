@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { AMBIENT_LIFE } from '@/config/biomes';
 import { nextSpawnDelay, pickAmbientCritter, type AmbientCritter, type Viewport } from '@/lib/ambientLife';
@@ -28,7 +28,9 @@ const AmbientLife: React.FC<{ getViewport: () => Viewport }> = ({ getViewport })
 	const tiles = game((state) => state.tiles);
 	const [critters, setCritters] = useState<AmbientCritter[]>([]);
 	const tilesRef = useRef(tiles);
-	tilesRef.current = tiles;
+	useLayoutEffect(() => {
+		tilesRef.current = tiles;
+	}, [tiles]);
 
 	const remove = useCallback((id: number) => setCritters((prev) => prev.filter((c) => c.id !== id)), []);
 
