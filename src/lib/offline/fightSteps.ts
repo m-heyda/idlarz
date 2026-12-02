@@ -241,46 +241,51 @@ export const cast = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
 	if (id !== 'heal' && id !== 'stun') return castRoster(ctx, t, id);
 	const c = ctx.c;
 	const skill = SKILLS[id];
+	// Heal and Stun are cast at their level like every skill (IDL-425): the power grows, the cooldown shortens and the mana cost rises by `SKILL_ROSTER`; at level 1 these are exactly the numbers of `SKILLS`
+	const atLevel = skillAtLevel(id, skillLevel(ctx.ledger.stats.skillbook, id));
+	const ratio = atLevel.power / SKILL_ROSTER[id].base.power;
 
-	if (!skill || levelNow(ctx) < skill.unlockLevel || c.cd[id] > 0 || c.mp < skill.manaCost) return false;
+	if (!skill || levelNow(ctx) < skill.unlockLevel || (c.cd[id] ?? 0) > 0 || c.mp < atLevel.manaCost) return false;
 	if (skill.fightOnly && !c.fight) return false;
 	if (id === 'heal') {
 		const profile = c.fight ? c.fight.profile : ctx.profileNow;
 		if (c.hp >= maxHpNow(ctx) - EPS) return false;
-		const healed = Math.min(profile.heal, maxHpNow(ctx) - c.hp);
+		const healAll = profile.heal * ratio;
+		const healed = Math.min(healAll, maxHpNow(ctx) - c.hp);
 		c.hp += healed;
 		pushEvent(ctx, t, 'heal', { amount: Math.round(healed) });
 		// the breakthroughs of Heal (in a fight): a share of the heal arrives over a few seconds, and what would have overflowed becomes a ward
 		if (c.fight) {
 			const b = breakNumbers('heal', skillStage(ctx.ledger.stats.skillbook, 'heal'));
 			const fx: SkillFx = { ...c.fight.skillFx };
-			if (b.healTailPct && b.healTailSec) fx.mend = { leftSec: b.healTailSec, hpPerSec: (profile.heal * b.healTailPct) / 100 / b.healTailSec };
-			const overflow = profile.heal - healed;
+			if (b.healTailPct && b.healTailSec) fx.mend = { leftSec: b.healTailSec, hpPerSec: (healAll * b.healTailPct) / 100 / b.healTailSec };
+			const overflow = healAll - healed;
 			if (b.overhealWardPct && overflow > 0)
 				fx.ward = { ...fx.ward, hp: (fx.ward?.hp ?? 0) + (overflow * b.overhealWardPct) / 100, leftSec: SKILL_EFFECT_SEC.wardSec };
 			if (fx.mend || fx.ward) c.fight.skillFx = fx;
 		}
 		// a heal only teaches in a fight: out of one it would be farmed by idling just under full HP
-		if (c.fight) earnSkillXp(ctx, id, skill.cooldownSec);
+		if (c.fight) earnSkillXp(ctx, id, atLevel.cooldownSec);
 	} else if (c.fight) {
 		const stats = monsterStats(c.fight.type, c.fight.level);
 		if (stats.stunResist > 0 && rngFor(ctx, c.fight)() * 100 < stats.stunResist) pushEvent(ctx, t, 'resist');
 		else {
-			c.fight.stunLeft = skill.stunSec ?? 0;
-			pushEvent(ctx, t, 'stun', { amount: skill.stunSec ?? 0 });
+			const stunSec = (skill.stunSec ?? 0) * ratio;
+			c.fight.stunLeft = stunSec;
+			pushEvent(ctx, t, 'stun', { amount: Math.round(stunSec * 10) / 10 });
 			// the breakthroughs of Stun: the stunned monster takes more damage, and is dazed (slower attacks) when the stun ends
 			const b = breakNumbers('stun', skillStage(ctx.ledger.stats.skillbook, 'stun'));
 			if (b.stunExposePct || b.slowPct) {
 				const fx: SkillFx = { ...c.fight.skillFx };
-				if (b.stunExposePct) fx.exposed = { leftSec: skill.stunSec ?? 0, pct: b.stunExposePct };
-				if (b.slowPct) fx.slow = { waitSec: skill.stunSec ?? 0, leftSec: b.slowSec ?? 0, pct: b.slowPct };
+				if (b.stunExposePct) fx.exposed = { leftSec: stunSec, pct: b.stunExposePct };
+				if (b.slowPct) fx.slow = { waitSec: stunSec, leftSec: b.slowSec ?? 0, pct: b.slowPct };
 				c.fight.skillFx = fx;
 			}
-			earnSkillXp(ctx, id, skill.cooldownSec);
+			earnSkillXp(ctx, id, atLevel.cooldownSec);
 		}
 	}
-	c.mp -= skill.manaCost;
-	c.cd[id] = skill.cooldownSec;
+	c.mp -= atLevel.manaCost;
+	c.cd[id] = atLevel.cooldownSec;
 	return true;
 };
 

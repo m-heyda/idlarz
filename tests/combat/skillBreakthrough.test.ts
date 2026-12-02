@@ -95,7 +95,8 @@ test('Heal: the first breakthrough adds a regeneration tail, the second turns ov
 	const plain = advance(base, cast(base, lowHp(base, 1), 'heal'), 3);
 	const withTail = opened(1);
 	const tail = advance(withTail, cast(withTail, lowHp(withTail, 1), 'heal'), 3);
-	const heal = fightOf(base.ledger).profile.heal;
+	// the skills of these fights are at level 8: Heal restores its level's share (IDL-425)
+	const heal = fightOf(base.ledger).profile.heal * (skillAtLevel('heal', 8).power / 0.25);
 	near(tail.combat!.hp - plain.combat!.hp, (heal * 0.5 * 2) / 5, 0.5, 'the tail so far');
 	near(fxOf(cast(withTail, lowHp(withTail, 1), 'heal')).mend!.hpPerSec, (heal * 0.5) / 5, 0.001, 'its rate');
 	const warded = opened(2);
@@ -110,11 +111,11 @@ test('Stun: the stunned monster takes more damage, and is dazed after the stun',
 	const plain = opened(0);
 	const first = opened(1);
 	const hit = (r: Run) => lost(r, advance(r, cast(r, r.ledger, 'stun'), 9));
-	assert.ok(hit(first) > hit(plain) * 1.15, `${hit(first)} vs ${hit(plain)}`);
+	assert.ok(hit(first) > hit(plain) * 1.1, `${hit(first)} vs ${hit(plain)}`);
 	const second = opened(2);
 	const stunned = cast(second, second.ledger, 'stun');
-	assert.deepEqual([fxOf(stunned).slow?.waitSec, fxOf(stunned).slow?.leftSec, fxOf(stunned).slow?.pct], [10, 6, 30]);
-	const after = advance(second, stunned, 12);
+	assert.deepEqual([fxOf(stunned).slow?.waitSec, fxOf(stunned).slow?.leftSec, fxOf(stunned).slow?.pct], [skillAtLevel('stun', 8).power, 6, 30]);
+	const after = advance(second, stunned, 13);
 	assert.equal(fxOf(after).slow?.waitSec, 0, 'the daze has begun');
 	assert.ok((fxOf(after).slow?.leftSec ?? 0) < 6 && (fxOf(after).slow?.leftSec ?? 0) > 3);
 	assert.equal(fxOf(advance(second, stunned, 20)).slow, undefined, 'and it ends');

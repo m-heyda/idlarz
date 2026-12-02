@@ -115,54 +115,54 @@ Every skill at level 10 with both breakthroughs, against the same hero with Heal
 
 | Stage | Class | Skill in the third slot | Boss: extra damage | Normal: extra damage |
 |---|---|---|---|---|
-| hero 42 (obsidian + titan maul) | warrior | Whirlwind | 17 % | 41 % |
-| hero 42 (obsidian + titan maul) | warrior | Flame Hand | 16 % | 29 % |
-| hero 42 (obsidian + titan maul) | warrior | Poison | 14 % | 20 % |
-| hero 42 (obsidian + titan maul) | warrior | Evil Eye | 2 % | 10 % |
-| hero 42 (obsidian + titan maul) | warrior | Comet | 15 % | 31 % |
-| hero 42 (obsidian + titan maul) | warrior | Starburst | 2 % | 10 % |
-| hero 42 (obsidian + titan maul) | paladin | Jade Spire | 7 % | 2 % |
-| hero 42 (obsidian + titan maul) | paladin | Flame Hand | 16 % | 17 % |
-| hero 42 (obsidian + titan maul) | paladin | Poison | 14 % | 10 % |
-| hero 42 (obsidian + titan maul) | paladin | Evil Eye | 5 % | 2 % |
-| hero 42 (obsidian + titan maul) | paladin | Comet | 14 % | 20 % |
-| hero 42 (obsidian + titan maul) | paladin | Starburst | 7 % | 2 % |
-| hero 42 (obsidian + titan maul) | ranger | Chain Orbs | 18 % | 25 % |
-| hero 42 (obsidian + titan maul) | ranger | Flame Hand | 17 % | 21 % |
-| hero 42 (obsidian + titan maul) | ranger | Poison | 16 % | 10 % |
-| hero 42 (obsidian + titan maul) | ranger | Evil Eye | 2 % | 2 % |
-| hero 42 (obsidian + titan maul) | ranger | Comet | 17 % | 23 % |
-| hero 42 (obsidian + titan maul) | ranger | Starburst | 1 % | 2 % |
-| hero 42 (obsidian + titan maul) | mage | Void Meteor | 19 % | 26 % |
-| hero 42 (obsidian + titan maul) | mage | Flame Hand | 23 % | 27 % |
-| hero 42 (obsidian + titan maul) | mage | Poison | 22 % | 18 % |
-| hero 42 (obsidian + titan maul) | mage | Evil Eye | 13 % | 9 % |
-| hero 42 (obsidian + titan maul) | mage | Comet | 23 % | 38 % |
-| hero 42 (obsidian + titan maul) | mage | Starburst | 11 % | 9 % |
-| hero 70 (obsidian + titan maul) | warrior | Whirlwind | 13 % | 38 % |
-| hero 70 (obsidian + titan maul) | warrior | Flame Hand | 15 % | 26 % |
-| hero 70 (obsidian + titan maul) | warrior | Poison | 12 % | 20 % |
-| hero 70 (obsidian + titan maul) | warrior | Evil Eye | 3 % | 9 % |
-| hero 70 (obsidian + titan maul) | warrior | Comet | 12 % | 39 % |
-| hero 70 (obsidian + titan maul) | warrior | Starburst | 15 % | 40 % |
-| hero 70 (obsidian + titan maul) | paladin | Jade Spire | 7 % | 3 % |
-| hero 70 (obsidian + titan maul) | paladin | Flame Hand | 16 % | 16 % |
-| hero 70 (obsidian + titan maul) | paladin | Poison | 13 % | 10 % |
-| hero 70 (obsidian + titan maul) | paladin | Evil Eye | 4 % | 2 % |
-| hero 70 (obsidian + titan maul) | paladin | Comet | 14 % | 27 % |
-| hero 70 (obsidian + titan maul) | paladin | Starburst | 15 % | 26 % |
-| hero 70 (obsidian + titan maul) | ranger | Chain Orbs | 15 % | 24 % |
-| hero 70 (obsidian + titan maul) | ranger | Flame Hand | 15 % | 21 % |
-| hero 70 (obsidian + titan maul) | ranger | Poison | 13 % | 11 % |
-| hero 70 (obsidian + titan maul) | ranger | Evil Eye | 0 % | 3 % |
-| hero 70 (obsidian + titan maul) | ranger | Comet | 13 % | 27 % |
-| hero 70 (obsidian + titan maul) | ranger | Starburst | 16 % | 18 % |
-| hero 70 (obsidian + titan maul) | mage | Void Meteor | 18 % | 22 % |
-| hero 70 (obsidian + titan maul) | mage | Flame Hand | 21 % | 25 % |
-| hero 70 (obsidian + titan maul) | mage | Poison | 18 % | 15 % |
-| hero 70 (obsidian + titan maul) | mage | Evil Eye | 10 % | 8 % |
-| hero 70 (obsidian + titan maul) | mage | Comet | 18 % | 37 % |
-| hero 70 (obsidian + titan maul) | mage | Starburst | 21 % | 25 % |
+| hero 42 (obsidian + titan maul) | warrior | Whirlwind | 15 % | 20 % |
+| hero 42 (obsidian + titan maul) | warrior | Flame Hand | 11 % | 17 % |
+| hero 42 (obsidian + titan maul) | warrior | Poison | 10 % | 9 % |
+| hero 42 (obsidian + titan maul) | warrior | Evil Eye | 3 % | 0 % |
+| hero 42 (obsidian + titan maul) | warrior | Comet | 6 % | 21 % |
+| hero 42 (obsidian + titan maul) | warrior | Starburst | 0 % | 0 % |
+| hero 42 (obsidian + titan maul) | paladin | Jade Spire | 1 % | 0 % |
+| hero 42 (obsidian + titan maul) | paladin | Flame Hand | 9 % | 15 % |
+| hero 42 (obsidian + titan maul) | paladin | Poison | 9 % | 7 % |
+| hero 42 (obsidian + titan maul) | paladin | Evil Eye | 1 % | 0 % |
+| hero 42 (obsidian + titan maul) | paladin | Comet | 10 % | 16 % |
+| hero 42 (obsidian + titan maul) | paladin | Starburst | 0 % | 0 % |
+| hero 42 (obsidian + titan maul) | ranger | Chain Orbs | 13 % | 14 % |
+| hero 42 (obsidian + titan maul) | ranger | Flame Hand | 14 % | 18 % |
+| hero 42 (obsidian + titan maul) | ranger | Poison | 14 % | 8 % |
+| hero 42 (obsidian + titan maul) | ranger | Evil Eye | 2 % | 0 % |
+| hero 42 (obsidian + titan maul) | ranger | Comet | 11 % | 17 % |
+| hero 42 (obsidian + titan maul) | ranger | Starburst | 0 % | 0 % |
+| hero 42 (obsidian + titan maul) | mage | Void Meteor | 12 % | 11 % |
+| hero 42 (obsidian + titan maul) | mage | Flame Hand | 21 % | 16 % |
+| hero 42 (obsidian + titan maul) | mage | Poison | 19 % | 8 % |
+| hero 42 (obsidian + titan maul) | mage | Evil Eye | 1 % | 0 % |
+| hero 42 (obsidian + titan maul) | mage | Comet | 14 % | 25 % |
+| hero 42 (obsidian + titan maul) | mage | Starburst | 0 % | 0 % |
+| hero 70 (obsidian + titan maul) | warrior | Whirlwind | 12 % | 20 % |
+| hero 70 (obsidian + titan maul) | warrior | Flame Hand | 9 % | 16 % |
+| hero 70 (obsidian + titan maul) | warrior | Poison | 7 % | 8 % |
+| hero 70 (obsidian + titan maul) | warrior | Evil Eye | 1 % | 0 % |
+| hero 70 (obsidian + titan maul) | warrior | Comet | 4 % | 27 % |
+| hero 70 (obsidian + titan maul) | warrior | Starburst | 8 % | 20 % |
+| hero 70 (obsidian + titan maul) | paladin | Jade Spire | 0 % | 1 % |
+| hero 70 (obsidian + titan maul) | paladin | Flame Hand | 10 % | 13 % |
+| hero 70 (obsidian + titan maul) | paladin | Poison | 11 % | 7 % |
+| hero 70 (obsidian + titan maul) | paladin | Evil Eye | 2 % | 0 % |
+| hero 70 (obsidian + titan maul) | paladin | Comet | 9 % | 21 % |
+| hero 70 (obsidian + titan maul) | paladin | Starburst | 8 % | 16 % |
+| hero 70 (obsidian + titan maul) | ranger | Chain Orbs | 11 % | 14 % |
+| hero 70 (obsidian + titan maul) | ranger | Flame Hand | 14 % | 16 % |
+| hero 70 (obsidian + titan maul) | ranger | Poison | 12 % | 9 % |
+| hero 70 (obsidian + titan maul) | ranger | Evil Eye | 0 % | 0 % |
+| hero 70 (obsidian + titan maul) | ranger | Comet | 9 % | 22 % |
+| hero 70 (obsidian + titan maul) | ranger | Starburst | 14 % | 15 % |
+| hero 70 (obsidian + titan maul) | mage | Void Meteor | 10 % | 8 % |
+| hero 70 (obsidian + titan maul) | mage | Flame Hand | 19 % | 14 % |
+| hero 70 (obsidian + titan maul) | mage | Poison | 15 % | 7 % |
+| hero 70 (obsidian + titan maul) | mage | Evil Eye | 2 % | 0 % |
+| hero 70 (obsidian + titan maul) | mage | Comet | 10 % | 23 % |
+| hero 70 (obsidian + titan maul) | mage | Starburst | 24 % | 13 % |
 
 | Stage | Class | All in | Boss: extra damage | Normal: extra damage |
 |---|---|---|---|---|
@@ -175,6 +175,23 @@ Every skill at level 10 with both breakthroughs, against the same hero with Heal
 | hero 70 (obsidian + titan maul) | ranger | Chain Orbs, Comet, Flame Hand | 20 % | 48 % |
 | hero 70 (obsidian + titan maul) | mage | Void Meteor, Comet, Flame Hand | 23 % | 17 % |
 
-Worst boss case with one skill added: 23 % (limit 25 %): inside. All in: 26 % (limit 45 %): inside.
+Worst boss case with one skill added: 24 % (limit 25 %): inside. All in: 26 % (limit 45 %): inside.
 
 The breakthroughs are `SKILL_BREAKTHROUGHS` (11 skills, 2 each); what Stun's exposure and Flame Hand's burn add to the damage a monster takes is cut at `SKILL_EXPOSE_CAP_PCT` (docs/BONUSES.md). Skill levels at 10: Comet hits 3.8 hits, Flame Hand burns 13 % of a hit a second.
+
+## 4. Heal and Stun by level
+
+Heal and Stun are cast at their level like the other skills (IDL-425): at level 10 Heal restores 32 % of max HP (level 1: 25 %) and costs 25 mana every 10.9 s, Stun freezes for 11.4 s (level 1: 10 s) every 27.3 s. The fights below are the boss of the stage with Heal and Stun alone, at level 1, at level 10 and at level 10 with both breakthroughs (36 runs each); "HP left" is the share of max HP the hero has when the boss falls. The limit: a levelled Heal and Stun may not raise the boss win rate by more than 30 points.
+
+| Stage | Class | Level 1: win, s, HP left | Level 10, no breakthrough | Level 10 + both breakthroughs | Win rate gained (levels, then all) |
+|---|---|---|---|---|---|
+| hero 42 (obsidian + titan maul) | warrior | 67 %, 68.8 s, 68 % | 64 %, 68.7 s, 74 % | 72 %, 67.8 s, 71 % | -3, 6 points |
+| hero 42 (obsidian + titan maul) | paladin | 69 %, 70.8 s, 66 % | 86 %, 71.8 s, 73 % | 86 %, 68.6 s, 72 % | 17, 17 points |
+| hero 42 (obsidian + titan maul) | ranger | 94 %, 69.1 s, 66 % | 86 %, 70.6 s, 64 % | 83 %, 66.4 s, 69 % | -8, -11 points |
+| hero 42 (obsidian + titan maul) | mage | 67 %, 69.0 s, 67 % | 75 %, 70.7 s, 69 % | 75 %, 64.5 s, 74 % | 8, 8 points |
+| hero 70 (obsidian + titan maul) | warrior | 56 %, 67.3 s, 69 % | 47 %, 65.6 s, 72 % | 67 %, 67.7 s, 75 % | -8, 11 points |
+| hero 70 (obsidian + titan maul) | paladin | 58 %, 69.9 s, 70 % | 64 %, 70.3 s, 73 % | 83 %, 69.5 s, 72 % | 6, 25 points |
+| hero 70 (obsidian + titan maul) | ranger | 81 %, 68.2 s, 71 % | 78 %, 70.6 s, 75 % | 81 %, 67.3 s, 70 % | -3, 0 points |
+| hero 70 (obsidian + titan maul) | mage | 64 %, 69.2 s, 77 % | 58 %, 69.2 s, 77 % | 75 %, 65.3 s, 73 % | -6, 11 points |
+
+Worst gain: 25 points (limit 30): inside.
