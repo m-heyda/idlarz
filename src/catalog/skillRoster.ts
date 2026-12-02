@@ -7,17 +7,7 @@ import type { PlayerClassId } from '@/config/playerClasses';
 
 /** The eleven skills. The first two exist today and are never renamed; the rest are new (ids append-only: they name keys of the ledger). */
 export type RosterSkillId =
-	| 'heal'
-	| 'stun'
-	| 'flame_hand'
-	| 'poison'
-	| 'evil_eye'
-	| 'comet'
-	| 'starburst'
-	| 'whirlwind'
-	| 'jade_spire'
-	| 'chain_orbs'
-	| 'void_meteor';
+	'heal' | 'stun' | 'flame_hand' | 'poison' | 'evil_eye' | 'comet' | 'starburst' | 'whirlwind' | 'jade_spire' | 'chain_orbs' | 'void_meteor';
 
 /**
  * What a skill does. The `power` of a skill is the number of its effect, in the unit of its kind (growing per level): heal the share of max HP, stun seconds, burn and poison the share of the hero's damage per second (a hit times the swings a second), curse the share of

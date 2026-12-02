@@ -6,18 +6,7 @@ import { readJsonPref, writeJsonPref } from '@/lib/uiPrefs';
  * and the one you click comes to the front (`order` is back to front: the last id is on top). Where a window was left is remembered.
  */
 export type WinId =
-	| 'equipment'
-	| 'merchant'
-	| 'farm'
-	| 'castle'
-	| 'achievements'
-	| 'bestiary'
-	| 'boss'
-	| 'rankings'
-	| 'kingdom'
-	| 'changelog'
-	| 'gems'
-	| 'rebirth';
+	'equipment' | 'merchant' | 'farm' | 'castle' | 'achievements' | 'bestiary' | 'boss' | 'rankings' | 'kingdom' | 'changelog' | 'gems' | 'rebirth';
 export const WIN_IDS: readonly WinId[] = [
 	'equipment',
 	'merchant',

@@ -1904,10 +1904,11 @@
 
 /* Galaxy: a starry purple and blue sky inside the letters (a clipped background of star dots over a nebula gradient) that drifts, with a soft violet glow; quieter than the gold admin name */
 .ds-nick-galaxy .ds-nick-text {
-	background-image: radial-gradient(circle at 5px 6px, #fff 0, #fff 1.1px, transparent 1.7px),
-		radial-gradient(circle at 17px 19px, #fff 0, #fff 1.3px, transparent 1.9px), radial-gradient(circle at 11px 13px, #fff 0, #fff 0.9px, transparent 1.5px),
-		radial-gradient(circle at 26px 4px, #e8dcff 0, #e8dcff 1px, transparent 1.6px), radial-gradient(ellipse 60% 80% at 20% 30%, #ff5fd2aa, transparent 70%),
-		radial-gradient(ellipse 60% 80% at 80% 70%, #3a6bffcc, transparent 70%), linear-gradient(120deg, #4b24c2, #8a3dff 50%, #3a4fd8);
+	background-image:
+		radial-gradient(circle at 5px 6px, #fff 0, #fff 1.1px, transparent 1.7px), radial-gradient(circle at 17px 19px, #fff 0, #fff 1.3px, transparent 1.9px),
+		radial-gradient(circle at 11px 13px, #fff 0, #fff 0.9px, transparent 1.5px), radial-gradient(circle at 26px 4px, #e8dcff 0, #e8dcff 1px, transparent 1.6px),
+		radial-gradient(ellipse 60% 80% at 20% 30%, #ff5fd2aa, transparent 70%), radial-gradient(ellipse 60% 80% at 80% 70%, #3a6bffcc, transparent 70%),
+		linear-gradient(120deg, #4b24c2, #8a3dff 50%, #3a4fd8);
 	background-size:
 		22px 26px,
 		30px 24px,
@@ -3273,7 +3274,8 @@
 	right: 0;
 	bottom: 0;
 	height: 55px;
-	background: radial-gradient(ellipse 70% 100% at 50% 100%, rgba(var(--ds-flame-b), 0.5), transparent 75%),
+	background:
+		radial-gradient(ellipse 70% 100% at 50% 100%, rgba(var(--ds-flame-b), 0.5), transparent 75%),
 		linear-gradient(to top, rgba(var(--ds-flame-a), 0.22), transparent);
 	opacity: 0.8;
 	animation: ds-flame-breathe 2.6s ease-in-out infinite alternate;
@@ -3286,10 +3288,10 @@
 	right: 0;
 	bottom: 0;
 	height: 90px;
-	background: radial-gradient(circle 1.5px at 12% 80%, rgb(var(--ds-flame-a)), transparent),
-		radial-gradient(circle 1px at 27% 55%, rgb(var(--ds-flame-b)), transparent), radial-gradient(circle 1.5px at 41% 90%, rgb(var(--ds-flame-a)), transparent),
-		radial-gradient(circle 1px at 58% 62%, rgb(var(--ds-flame-b)), transparent), radial-gradient(circle 1.5px at 73% 85%, rgb(var(--ds-flame-a)), transparent),
-		radial-gradient(circle 1px at 88% 58%, rgb(var(--ds-flame-b)), transparent);
+	background:
+		radial-gradient(circle 1.5px at 12% 80%, rgb(var(--ds-flame-a)), transparent), radial-gradient(circle 1px at 27% 55%, rgb(var(--ds-flame-b)), transparent),
+		radial-gradient(circle 1.5px at 41% 90%, rgb(var(--ds-flame-a)), transparent), radial-gradient(circle 1px at 58% 62%, rgb(var(--ds-flame-b)), transparent),
+		radial-gradient(circle 1.5px at 73% 85%, rgb(var(--ds-flame-a)), transparent), radial-gradient(circle 1px at 88% 58%, rgb(var(--ds-flame-b)), transparent);
 	animation: ds-flame-sparks 3.4s linear infinite;
 }
 
@@ -4494,7 +4496,8 @@ button.ds-income-head:hover {
 }
 
 .ds-swatch-galaxy {
-	background-image: radial-gradient(1px 1px at 8px 9px, #fff, transparent 60%), radial-gradient(1px 1px at 22px 20px, #fff, transparent 60%),
+	background-image:
+		radial-gradient(1px 1px at 8px 9px, #fff, transparent 60%), radial-gradient(1px 1px at 22px 20px, #fff, transparent 60%),
 		linear-gradient(120deg, #4b24c2, #a43dff 50%, #e056c8);
 	background-size:
 		30px 28px,

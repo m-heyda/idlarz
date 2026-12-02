@@ -76,9 +76,8 @@ test('organizeBag keeps the number of slots, never mutates its input, and organi
 });
 
 test('a full bag organises without losing anything', () => {
-	const full = Array.from(
-		{ length: COMBAT.bagSize },
-		(_, i): BagSlot => (i % 3 === 0 ? { id: 'potion_minor', qty: 2 } : gear(i % 2 ? 'wooden_sword' : 'steel_mace')),
+	const full = Array.from({ length: COMBAT.bagSize }, (_, i): BagSlot =>
+		i % 3 === 0 ? { id: 'potion_minor', qty: 2 } : gear(i % 2 ? 'wooden_sword' : 'steel_mace'),
 	);
 	const out = organizeBag(full);
 	assert.equal(out.length, full.length);

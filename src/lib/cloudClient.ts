@@ -9,9 +9,7 @@ import { epochFetch } from '@/lib/epochFetch';
 /** The browser side of /api/save. Saves stay local first; the cloud copy follows. */
 /** `lastReset` is when the last season reset happened (epoch ms): a browser save older than it belongs to a game that was reset */
 export type FetchCloud =
-	| { status: 'empty'; lastReset?: number | null }
-	| { status: 'ok'; cloud: CloudInfo; lastReset?: number | null }
-	| { status: 'unavailable' };
+	{ status: 'empty'; lastReset?: number | null } | { status: 'ok'; cloud: CloudInfo; lastReset?: number | null } | { status: 'unavailable' };
 
 export const fetchCloud = async (): Promise<FetchCloud> => {
 	try {
