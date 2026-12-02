@@ -141,6 +141,7 @@ const CombatWidget: React.FC = () => {
 	}, [pushNumber, pushSlash]);
 
 	// The last fight the server reported stays in hand after it ends: the window keeps showing it while its bars finish draining
+	/* eslint-disable react-hooks/refs -- the last fight and the close timer are timing state shared between effects and the render (when the result may replace the fight); a state would re-render on every server answer. Moving them is a rework of this widget's timing, not a lint fix */
 	const lastFight = useRef<{ fight: FightView; at: number } | null>(null);
 	useEffect(() => {
 		if (fight) lastFight.current = { fight, at: performance.now() };
@@ -353,5 +354,6 @@ const CombatWidget: React.FC = () => {
 		/>
 	);
 };
+/* eslint-enable react-hooks/refs */
 
 export default CombatWidget;

@@ -55,7 +55,7 @@ export function tileRipples(g: GroundSrc, x: number, y: number, m: TerrainAtlas 
 	return out;
 }
 
-/** The soft glitter over open lake water: one 48px sheet (4 frames) per tile, see sprites_water.py `water_shimmer`. */
+/** The soft glitter over open lake water: one 48px sheet (4 frames) per tile. */
 export const SHIMMER = { size: CELL, frames: 4 } as const;
 
 export interface Shimmer {

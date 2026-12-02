@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import LoadingView from '@/components/game/overlays/LoadingView';
 import GameModal from '@/components/game/GameModal';

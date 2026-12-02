@@ -173,3 +173,17 @@ test('the removed laptop badge id is no longer offered, accepted or shown', () =
 	assert.equal(checkBadgeChoice({ badgeId: 'admin_laptop', titleId: null }, adminEarned).ok, false);
 	assert.equal(shownBadge('admin_laptop', adminEarned), null);
 });
+
+test('a claimed deed milestone unlocks its title, an unclaimed one does not, and titles are append-only', async () => {
+	const { DEED_MILESTONES } = await import('../../src/catalog/deedMilestones');
+	const titled = DEED_MILESTONES.filter((m) => m.title);
+	assert.ok(titled.length >= 8, 'the high milestones carry titles');
+	assert.equal(new Set(titled.map((m) => m.title!.id)).size, titled.length, 'unique title ids');
+	const m = titled[0];
+	assert.deepEqual(titleOptions([m.id]), [{ id: m.title!.id, name: m.title!.name, achievementId: m.id }]);
+	assert.deepEqual(titleOptions([]), []);
+	assert.equal(shownTitle(m.title!.id, [m.id]), m.title!.name);
+	assert.equal(shownTitle(m.title!.id, []), null);
+	assert.deepEqual(checkBadgeChoice({ badgeId: null, titleId: m.title!.id }, [m.id]), { ok: true, badgeId: null, titleId: m.title!.id });
+	assert.equal(checkBadgeChoice({ badgeId: null, titleId: m.title!.id }, []).ok, false);
+});

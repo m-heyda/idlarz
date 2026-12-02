@@ -14,7 +14,7 @@
 
 **Sprite Fusion first.** New pictures are made in Sprite Fusion, or are existing images recoloured, resized or given a small detail (for example the empty equipment-slot icons `public/pixel/icons/equip_*.png` are the item art, shrunk and desaturated; `.px-equip-empty` in `src/app/globals.css` dims them further). Do not write a Python generator for a picture that can be made that way.
 
-`scripts/pixel/*.py` is the **legacy** procedural pipeline. Do not run or extend it for ordinary work (`build.py` refuses to run without `--legacy`, because it rewrites hand-made files and deletes files it does not know). Use it only in a special case: a new kind of thing Sprite Fusion cannot make yet. Say so in the PR when you do. What it still owns: the starter `item_*` icons (`sprites_gear.py`, listed in `src/config/itemIcons/`), terrain and UI parts.
+`scripts/pixel/*.py` is the **legacy** procedural pipeline. The old `build.py` and most sprite makers were removed in 0.9.11 (the build could no longer run and its pictures are committed). What is left: the terrain (`terrain_build.py`, `terrain_preview.py`, which write `public/pixel/terrain/` and the terrain atlas), the farm parts (`farm_parts.py`), `extract_sheet.py`, the item icon tools (`item_registry.py`, `placeholders.py`) and `sprites_gear.py` as the provenance of the starter `item_*` icons. Do not extend it for ordinary work; use it only for a new kind of thing Sprite Fusion cannot make yet, and say so in the PR.
 
 # Pull request checklist: save compatibility
 

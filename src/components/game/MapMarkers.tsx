@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { TILE_SIZE } from '@/config/biomes';
 import { MARK_PREFS, MARK_TARGETS, type MarkKind, type MarkPref, type MonsterFilter } from '@/config/mapMarks';
 import { monsterMatches } from '@/lib/monsterMarks';
@@ -105,7 +105,9 @@ const MapMarkers: React.FC = () => {
 	const h = viewStore((state) => state.h);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const markedRef = useRef(marked);
-	markedRef.current = marked;
+	useLayoutEffect(() => {
+		markedRef.current = marked;
+	}, [marked]);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;

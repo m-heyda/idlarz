@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { COMBAT } from '../../src/config/combatConfig';
 import { STARTER_EQUIPMENT } from '../../src/config/itemCatalog';
 import { SKILL_EFFECT_SEC } from '../../src/catalog/skillEffects';
-import { SKILL_ROSTER, skillAtLevel, type RosterSkillId } from '../../src/catalog/skillRoster';
+import { SKILL_LEVEL_XP, SKILL_ROSTER, skillAtLevel, type RosterSkillId } from '../../src/catalog/skillRoster';
 import { simSetup, spentCharacter, type SimSetup } from '../../src/lib/fightSim';
 import { runCombat } from '../../src/lib/offline/fight';
 import type { Ledger } from '../../src/lib/offline/ledger';
@@ -254,4 +254,26 @@ test('every skill a hero casts by hand leaves an event the answer counts as acce
 			`${id} left no event for the answer to count`,
 		);
 	}
+});
+
+test('Heal and Stun are cast at their level (IDL-425): level 1 is the old numbers, a higher level heals more, freezes longer, costs more mana and cools down sooner', () => {
+	const at = (xp: number) => {
+		const { s, ledger } = opened({ playerClass: 'warrior' });
+		const book = { ...ledger.stats.skillbook, xp: { heal: xp, stun: xp }, loadout: ['heal', 'stun', null] };
+		const hurt: Ledger = { ...ledger, stats: { ...ledger.stats, skillbook: book }, combat: { ...ledger.combat!, hp: 1, mp: 100 } };
+		const healed = runCombat(hurt, s.env(s.start + 1), { commands: [{ kind: 'skill', id: 'heal' }], autoUse: false }).ledger;
+		const stunned = runCombat(hurt, s.env(s.start + 1), { commands: [{ kind: 'skill', id: 'stun' }], autoUse: false }).ledger;
+		return {
+			heal: healed.combat!.log.find((e) => e.kind === 'heal')!.amount!,
+			healMana: 100 - healed.combat!.mp,
+			healCd: healed.combat!.cd.heal,
+			stun: stunned.combat!.log.find((e) => e.kind === 'stun')!.amount!,
+			stunCd: stunned.combat!.cd.stun,
+		};
+	};
+	const one = at(0);
+	assert.deepEqual([one.healCd, one.stun, one.stunCd], [12, 10, 30], 'level 1: the numbers of SKILLS');
+	const ten = at(SKILL_LEVEL_XP[9]);
+	assert.ok(ten.heal > one.heal, `${ten.heal} vs ${one.heal}`);
+	assert.ok(ten.healMana > one.healMana && ten.healCd < 12 && ten.stun > 10 && ten.stunCd < 30);
 });

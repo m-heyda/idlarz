@@ -58,8 +58,4 @@ if __name__ == '__main__':
     if '--provenance' in sys.argv:
         print('\n'.join(provenance_lines()))
     else:
-        sys.path.insert(0, HERE)
-        import build  # noqa: E402
-        probs = validate(build.SPRITES)
-        print('\n'.join(probs) or 'registry matches the build')
-        sys.exit(1 if probs else 0)
+        sys.exit('usage: python scripts/pixel/item_registry.py --provenance')

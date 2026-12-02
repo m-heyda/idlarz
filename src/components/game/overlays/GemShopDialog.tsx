@@ -72,6 +72,9 @@ const GemShopDialog: React.FC = () => {
 	/** The name effect shown on the preview strip of the Cosmetics tab (an effect id; none = the plain name) */
 	const [previewFx, setPreviewFx] = useState<string | null>(null);
 
+	/** Only the fallback before the shop info has loaded (every cooldown check needs the info), so reading the clock once on mount is enough */
+	const [mountedSec] = useState(() => Math.floor(Date.now() / 1000));
+
 	useEffect(() => {
 		if (open) void useGemStore.getState().refresh();
 	}, [open]);
@@ -79,7 +82,7 @@ const GemShopDialog: React.FC = () => {
 	if (!open) return null;
 
 	const balance = info?.gems ?? gems;
-	const nowSec = info?.serverNowSec ?? Math.floor(Date.now() / 1000);
+	const nowSec = info?.serverNowSec ?? mountedSec;
 
 	/** The state of an item for the row: its price now, and why it cannot be bought (null = it can). */
 	const stateOf = (item: GemItem): { price: number; blocked: string | null } => {

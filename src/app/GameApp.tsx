@@ -40,7 +40,7 @@
  * @order 1
  */
 
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useGemStore } from '@/stores/gemStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useCraftStore } from '@/stores/craftStore';
@@ -86,6 +86,7 @@ import OfflineDialog from '@/components/game/overlays/OfflineDialog';
 import DailyBonusDialog from '@/components/game/overlays/DailyBonusDialog';
 import TutorialGuide from '@/components/game/tutorial/TutorialGuide';
 import { usePetStore } from '@/stores/petStore';
+import PetAutomation from '@/components/game/pets/PetAutomation';
 import GuestChip from '@/components/game/GuestChip';
 
 interface GameAppProps {
@@ -159,7 +160,7 @@ export default function GameApp({ profile, userId, guest = false }: GameAppProps
 	// the guide comes after the welcome-back and daily bonus windows, never on top of them
 	const dailySettled = useUiStore((state) => state.dailySettled);
 	// Monotonic clock: changing the system clock must not change game speed
-	const lastTickTime = useRef(performance.now());
+	const lastTickTime = useRef(0); // set when the loop starts, so render never reads the clock
 
 	// What the absence was worth is claimed before the game starts running and before the first upload (the claim changes the game)
 	const claim = useOfflineClaim(userId, isHydrated && tabStatus === 'owner');
@@ -213,6 +214,7 @@ export default function GameApp({ profile, userId, guest = false }: GameAppProps
 			{/* the top bar is z-50, above the window backdrop (z-45): resources stay visible and the menu button toggles. No wrapper with a blur: it would become the containing block of the dock's fixed position */}
 			<GameHeader />
 			<Grid />
+			<PetAutomation running={isHydrated && tabStatus === 'owner' && claim === 'done'} />
 			<FloatingText />
 			<GameWindows />
 			<ClassPickerDialog />

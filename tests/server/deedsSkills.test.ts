@@ -45,7 +45,7 @@ test('five deeds of four tiers, appended after the earlier batches, gems by the 
 
 test('the last milestone still sits at about 85 % of all the deed points with the skill deeds in', () => {
 	const last = DEED_MILESTONES[DEED_MILESTONES.length - 1];
-	assert.equal(last.id, 'dm_16500');
+	assert.equal(last.id, 'dm_19000');
 	assert.ok(last.points / TOTAL_DEED_POINTS > 0.8 && last.points / TOTAL_DEED_POINTS <= 0.9);
 	assert.equal(last.bonus, undefined, 'gems only: the bonus is at its cap');
 });

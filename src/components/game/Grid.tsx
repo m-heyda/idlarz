@@ -47,6 +47,8 @@ import HighlightLayer from './HighlightLayer';
 import MapMarkers, { MapMarkerRings } from './MapMarkers';
 import MapLoadingOverlay from './MapLoadingOverlay';
 import RockLayer from './RockLayer';
+import PetLayer from './pets/PetLayer';
+import BulkPreviewLayer from './BulkPreviewLayer';
 import { reportCuriosity } from '@/lib/curiosityClient';
 import { useUiStore } from '@/stores/uiStore';
 import '@/styles/MapLoading.css';
@@ -119,6 +121,8 @@ const Grid: React.FC = () => {
 	const lastTimeRef = useRef(0);
 	const movedRef = useRef(0); // px travelled since the press: a click with a shaky hand is not a pan
 	const animationFrameRef = useRef<number | null>(null);
+	/** The latest fling step, so the step can schedule itself without referring to its own declaration */
+	const animateRef = useRef<() => void>(() => {});
 	const wheelAccRef = useRef({ delta: 0, lockedUntil: 0 });
 	const strokingRef = useRef(false);
 
@@ -272,8 +276,11 @@ const Grid: React.FC = () => {
 		}
 		pan(vel.x * FRAME_MS, vel.y * FRAME_MS);
 		velocityRef.current = { x: vel.x * FRICTION, y: vel.y * FRICTION };
-		animationFrameRef.current = requestAnimationFrame(animate);
+		animationFrameRef.current = requestAnimationFrame(() => animateRef.current());
 	}, [pan, setPanning]);
+	useEffect(() => {
+		animateRef.current = animate;
+	}, [animate]);
 
 	const handleMouseUp = useCallback(() => {
 		if (strokingRef.current) {
@@ -319,6 +326,7 @@ const Grid: React.FC = () => {
 	 */
 	const { minX, maxX, minY, maxY } = useMemo(() => parseRange(paddedKey), [paddedKey]);
 	// The elements of the tiles already built stay (same object, so React skips them): crossing a tile border only creates the new row or column. They are dropped when the map or the price changes.
+	/* eslint-disable react-hooks/refs -- a deliberate cache: the built tile elements live in a ref so a re-render keeps them, and only the rebuild of `visibleTiles` reads or writes it */
 	const built = useRef<{ tiles: World; canAfford: boolean; els: Map<number, JSX.Element | null> } | null>(null);
 	const visibleTiles = useMemo(() => {
 		let cache = built.current;
@@ -343,6 +351,7 @@ const Grid: React.FC = () => {
 		cache.els = next;
 		return visible;
 	}, [minX, maxX, minY, maxY, tiles, canAffordNext]);
+	/* eslint-enable react-hooks/refs */
 
 	return (
 		<div
@@ -370,6 +379,8 @@ const Grid: React.FC = () => {
 				<AmbientLife getViewport={getViewport} />
 				<CastleRange radius={rangeRadius} />
 				<RockLayer />
+				<PetLayer />
+				<BulkPreviewLayer />
 				<MapMarkerRings />
 				<div ref={setTipLayer} className='map-tip-layer' />
 			</div>

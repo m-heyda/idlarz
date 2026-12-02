@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, DEEDS, achievementById, type AchievementDef } from '@/cat
 import { GEMS_CAP } from '@/config/economy';
 import type { StoredSave } from '@/lib/cloudSave/pipeline';
 import { addTotals, type Ledger } from '@/lib/offline/ledger';
+import { grantDeedPets } from '@/lib/offline/pets';
 import { isMilestoneId, milestoneById } from '@/catalog/deedMilestones';
 import { claimableMilestones, conditionHolds, conditionProgress, deedBonuses, deedBonusText, deedPoints, type DeedBonuses, type DeedFacts } from '@/lib/deeds';
 import { RARITIES } from '@/catalog';
@@ -43,6 +44,7 @@ export const factsOf = (ledger: Ledger, summary: StoredSave['summary']): Achieve
 		streak: ledger.gemShop.daily.streak,
 		craftLevel: craftLevelOf(ledger.craft.xp).level,
 		embers: summary.legacyEarned,
+		pets: (ledger.legacy.pets ?? []).length,
 		paragon: Number.isFinite(summary.xp) ? calculateParagon(summary.xp).paragon : 0,
 		...wornOf(ledger.inv?.equipment),
 	};
@@ -225,7 +227,8 @@ export const settleAchievements = (ledger: Ledger, summary: StoredSave['summary'
 					nowMs,
 				);
 				// a ledger from before the Rankings mirror (or from before claiming) gets its points number here, once
-				return { ...earned, ledger: withPoints(earned.ledger) };
+				// a pet whose deed was just earned (or long ago) joins the account in the same write
+				return { ...earned, ledger: grantDeedPets(withPoints(earned.ledger)) };
 			})();
 
 /** What the browser gets about achievements: the newly earned ones (for the toast) and, on a poll, the full state. */

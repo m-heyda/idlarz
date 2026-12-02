@@ -160,18 +160,16 @@ export const GEM_SHOP: readonly GemItem[] = [
 		price: 500,
 		cooldownSec: 0,
 	},
-	...CASTLE_SKINS.map(
-		(skin): GemItem => ({
-			id: castleSkinItemId(skin.n),
-			tab: 'once',
-			kind: 'once',
-			category: 'skins',
-			name: skin.name,
-			blurb: 'A castle skin.',
-			price: CASTLE_SKIN_PRICE,
-			cooldownSec: 0,
-		}),
-	),
+	...CASTLE_SKINS.map((skin): GemItem => ({
+		id: castleSkinItemId(skin.n),
+		tab: 'once',
+		kind: 'once',
+		category: 'skins',
+		name: skin.name,
+		blurb: 'A castle skin.',
+		price: CASTLE_SKIN_PRICE,
+		cooldownSec: 0,
+	})),
 	{
 		id: 'builder_2',
 		tab: 'upgrades',

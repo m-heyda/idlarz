@@ -123,7 +123,7 @@ Reference images in this folder: `icons.png` (icon set), `characters.png` (heroe
   growing through its six levels (`castle_loading` strip, stepped), drifting fog, rising sparks, an emerald block sweeping
   through the stone bar, and rotating tips.
 - **XP / level**: one purple glass orb. `xp` (40px, bright core) is the XP icon wherever XP appears; `level_orb` (24px, dark
-  socket so the number reads) with a 6-frame rim sweep + glint strip (`LevelOrb`, number centred, outlined) is the level
+  socket so the number reads) with a 6-frame rim sweep + glint strip (number centred, outlined) is the level
   badge. No stars, no gems. The shine sweep must never cross the socket.
 - **Converted tiles**: no badge - a faint work-glow in a per-building colour (`BUILDING_GLOW`, a soft halo on the foundation and a 2px outline glow, slow fade).
 - **Castle range** (`CastleRange.tsx`): the tiles within `castleRangeRadius(level)` of the castle (3x3, growing to 9x9 from castle
@@ -180,8 +180,7 @@ shadows, contours, rim light, coloured outlines), so every asset shares one ligh
 |---|---|
 | `render3d.py` | Engine. `common.py`, `fx.py` (glints), `fog.py` (tileable noise + cracked stone). |
 | `materials.py` | Every material: 5-tone ramp + outline + shading hints. One palette for the whole game. |
-| `sprites_resources.py` `sprites_sheet.py` `extract_sheet.py` `sprites_props.py` `sprites_characters.py` `sprites_equipment.py` `sprites_animals.py` `sprites_map.py` `sprites_castle.py` `sprites_buildings.py` `sprites_farm.py` | Sprites as lists of primitives (boxes, ellipsoids, cylinders, cones). `sprites_props` also draws the purple orb in 2D; `sprites_farm` renders the pen in two layers. |
-| `ground_art.py` | The fog-of-war cloud tiles (flat-banded cloud generator). |
+| `extract_sheet.py` `sprites_props.py` `sprites_equipment.py` `sprites_farm.py` `sprites_gear.py` | What is left of the sprite makers (the rest were removed in 0.9.11 with `build.py`; their pictures are committed): the sheet cutter, props, equipment and farm parts, and the starter `item_*` icons. |
 | `terrain_field.py` | Dual-grid shape fields (smooth corner blend + coordinate warp that is zero on cell borders; square footprint for yard / castle) and the shared 32-bit hash. |
 | `terrain_art.py` | Palettes, 192px textures, depth tiers and rims (cliff, foam + bank, fringe, kerb) per style; the "?" marker. |
 | `terrain_props.py` | Trees, rocks, peaks, plants, ponds, piers, boats, sea details and the per-ground prop tables. |
@@ -189,16 +188,10 @@ shadows, contours, rim light, coloured outlines), so every asset shares one ligh
 | `terrain_logic.py` | Pure placement logic (layers, depth, props, docks, building foundations and pads) - mirrored by `src/utils/terrain.ts`. |
 | `terrain_build.py` | Writes `public/pixel/terrain/` (textures, shape atlases, props atlas), `src/config/terrainAtlas.json` and the parity fixture. |
 | `terrain_preview.py` | Mock maps composed with the same logic (`previews/`, and `reference/map-terrain.png` with `--refs`). |
-| `art_preview.py` | `python art_preview.py gold chest_map building_farm --k 6` renders the named sprites at Nx into `previews/` without touching `public/`. |
-| `ui_art.py` | 2D UI art: frames, header chrome, stone XP bar, torch, castle-range parts, gold sparkle strip, level-up ribbon. |
-| `build.py` | Builds everything into `public/pixel/{icons,ui,bg,terrain}` (rewrites in place, then removes stale files). `python build.py terrain` rebuilds just the map terrain. `--refs` also refreshes this folder. |
 
-Commands: `python scripts/pixel/art_preview.py <names>` (quick look), `python scripts/pixel/build.py` (all), `python scripts/pixel/build.py hero_mage gold` (just those),
-`python scripts/pixel/build.py --refs` (also refresh references). Review sheets land in `scripts/pixel/previews/` (git-ignored).
+Commands: `python scripts/pixel/terrain_build.py` (terrain atlas), `python scripts/pixel/terrain_preview.py` (mock maps), `python scripts/pixel/farm_parts.py` (farm parts). Review sheets land in `scripts/pixel/previews/` (git-ignored).
 
-**Adding a sprite**: add materials to `materials.py`, a function returning a 40x40 `Scene.render()` in the right
-`sprites_*.py`, register it in `build.py` `SPRITES` and `src/config/pixelIcons.ts`, show the user a sample first, then
-build. After approval run `build.py --refs` and update this guide.
+**Adding a sprite**: make it in Sprite Fusion (see `CLAUDE.md`, *Assets*), register it in `src/config/pixelIcons.ts` (or one line in `src/config/itemIcons/`), show the user a sample first, then update this guide.
 
 ## Don'ts
 No black outlines, no ground shadows on sprites (buildings have no baked-in ground either: the foundation is terrain), no per-tile stamped biome icons (map details are hashed, sparse sprites), no smooth gradients or glossy plastic, no noisy dither, no emoji-style

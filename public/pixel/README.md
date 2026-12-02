@@ -32,6 +32,6 @@ Rule of thumb: a picture the game loads goes in the folder of its kind; a pictur
 3. Add a row to the README of the folder.
 4. New pictures are made in Sprite Fusion (see `CLAUDE.md`, *Assets*); `scripts/pixel/*.py` is the legacy generator and no longer the way to make art.
 
-## What `scripts/pixel/build.py` still owns
+## What `scripts/pixel/` still owns
 
-The legacy generator rewrites `icons/` (the built `item_*` icons, resources, terrain parts) and `ui/` frames; it refuses to run without `--legacy`. The menu icons, hero busts and everything else in this README are hand-supplied and never touched by it.
+The old `build.py` was removed in 0.9.11 (it could no longer run); `icons/` and `ui/` are committed pictures. Only the terrain (`terrain_build.py`) and the farm parts (`farm_parts.py`) are still built by script. The menu icons, hero busts and everything else in this README are hand-supplied and never touched by it.

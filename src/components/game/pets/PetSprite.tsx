@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { petById } from '@/catalog/pets';
+import PetPicture from './PetPicture';
+import '@/styles/Pets.css';
 import {
 	FIRST_SPEECH_MS,
 	PET_STEP_PX,
@@ -77,15 +79,7 @@ const PetSprite: React.FC<{ petId: string }> = ({ petId }) => {
 					{said}
 				</div>
 			)}
-			{/* eslint-disable-next-line @next/next/no-img-element */}
-			<img
-				src={pet.icon}
-				alt={pet.name}
-				width={40}
-				height={40}
-				draggable={false}
-				style={{ imageRendering: 'pixelated', transform: mirrored ? 'scaleX(-1)' : undefined }}
-			/>
+			<PetPicture pet={pet} size={40} walking mirrored={mirrored} />
 		</div>
 	);
 };

@@ -3,7 +3,10 @@ import { BATCH3_TIERS, buildBatch3 } from '@/catalog/achievementsBatch3';
 import { BATCH4_ACHIEVEMENTS, BATCH4_DEEDS } from '@/catalog/achievementsBatch4';
 import { PARAGON_ACHIEVEMENTS, PARAGON_DEEDS } from '@/catalog/achievementsParagon';
 import { SKILL_ACHIEVEMENTS, SKILL_DEEDS } from '@/catalog/achievementsSkills';
+import { PET_ACHIEVEMENTS, PET_DEEDS } from '@/catalog/achievementsPets';
+import { BATCH5_ACHIEVEMENTS, BATCH5_DEEDS } from '@/catalog/achievementsBatch5';
 import { AVATAR_UNLOCKS } from '@/catalog/avatarUnlocks';
+import { withFixedGoal } from '@/catalog/deedGoalFixes';
 import { MASTERY_ENTRY_KILLS, TOTAL_MASTERY_TIERS } from '@/catalog/mastery';
 
 // The launch achievements as data (IDL-73, gem amounts IDL-194, decided 2026-11-07). Order is the order of the list in the game. A condition is a plain tag that
@@ -76,7 +79,7 @@ export type AchievementCondition =
 	/** Pieces of gear crafted of this rarity or better (`LifetimeStats.craftedRare`) */
 	| { kind: 'craftedRarity'; rarity: 'epic' | 'legendary'; min: number }
 	/** Pieces of this rarity or better worn at once (of the 14 slots) */
-	| { kind: 'wornRarity'; rarity: 'epic' | 'legendary'; min: number }
+	| { kind: 'wornRarity'; rarity: 'uncommon' | 'epic' | 'legendary'; min: number }
 	/** The paragon level (worked out from the XP: 0 below level 100) */
 	| { kind: 'paragon'; min: number }
 	/** Embers earned over all rebirths (`prestige.legacyEarned`) */
@@ -93,6 +96,14 @@ export type AchievementCondition =
 	| { kind: 'skillCores'; min: number }
 	/** Skill fragments boss kills have dropped (`LifetimeStats.skillFragments`) */
 	| { kind: 'skillFragments'; min: number }
+	/** Deed tiers the player has claimed (the Good Deeds ladder) */
+	| { kind: 'deedsClaimed'; min: number }
+	/** Skills of the roster at this level or higher (`stats.skillbook`) */
+	| { kind: 'skillsAtLevel'; level: number; min: number }
+	/** Different bosses defeated at least once */
+	| { kind: 'bossTypes'; min: number }
+	/** Pets the account owns (the ledger's `legacy.pets`) */
+	| { kind: 'pets'; min: number }
 	/** Never checked by the lazy evaluator: granted by a one-off server step (the early tester by the new chapter reset) */
 	| { kind: 'manual' };
 
@@ -571,6 +582,8 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 	...BATCH4_ACHIEVEMENTS,
 	...PARAGON_ACHIEVEMENTS,
 	...SKILL_ACHIEVEMENTS,
+	...PET_ACHIEVEMENTS,
+	...BATCH5_ACHIEVEMENTS,
 	{
 		id: 'castle_15',
 		title: 'Grand Architect',
@@ -589,7 +602,8 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
  * @category Progression/Avatars
  * @order 6
  */
-export const ACHIEVEMENTS: readonly AchievementDef[] = BASE_ACHIEVEMENTS.map((def) => {
+export const ACHIEVEMENTS: readonly AchievementDef[] = BASE_ACHIEVEMENTS.map((base) => {
+	const def = withFixedGoal(base);
 	const unlock = AVATAR_UNLOCKS.find((u) => u.achievement === def.id);
 	if (!unlock) return def;
 	const title = !def.rewards.titleId && unlock.title ? { titleId: unlock.title.id, titleName: unlock.title.name } : {};
@@ -855,6 +869,8 @@ export const DEEDS: readonly DeedDef[] = [
 	...BATCH4_DEEDS,
 	...PARAGON_DEEDS,
 	...SKILL_DEEDS,
+	...PET_DEEDS,
+	...BATCH5_DEEDS,
 ];
 
 export const deedById = (id: string): DeedDef | undefined => DEEDS.find((d) => d.id === id);

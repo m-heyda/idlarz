@@ -1,6 +1,6 @@
 # Enemies (hand-supplied monster art)
 
-Generated monster images live here, **not** produced by `scripts/pixel/build.py` (it only rewrites and prunes `icons/`, `ui/`, `bg/` and `terrain/`, so a rebuild never touches this folder).
+Generated monster images live here, **not** produced by any script in `scripts/pixel/`.
 
 Layout: `public/pixel/enemies/<biome>/<monster-id>.png`, one folder per biome, bosses included.
 
@@ -28,3 +28,7 @@ The hills sheet was cut into the nine hills sprites (`hill-ogre`, `highland-gnol
 ## Four stand-ins replaced (2026-11-19)
 
 Supplied by the owner in chat, each with a 1 px clear margin added: `forest/pinecone-warden.png` (a blue spiked, fanged plant), `hills/cairn-sentinel.png` (a stone watchtower with a blue brazier), `fields/millstone-golem.png` (a grey stone creature) and `swamp/bogfire-wisp.png`, which is now a sludge cyclops: the id `bogfireWisp` stays (ids are append-only) but the monster is called **Sludge Cyclops**, with new lore and tags (`catalog/monsterMeta.ts`). Its stats and loot are unchanged.
+
+## Last sixteen stand-ins replaced (2026-12-02)
+
+Supplied by the owner (Sprite Fusion, 64 px; a 1 px clear margin added where the picture touched the edge): `plains/gravel-quail`, `plains/stonehorn-bison`, `forest/ember-squirrel`, `hills/quarry-drake`, `hills/highland-gnoll`, `tundra/glacier-yeti`, `coast/tideglass-jelly`, `coast/barnacle-brute`, `lake/silt-eel`, `lake/lilypad-warden`, `jungle/vinewhip-panther`, `jungle/mossback-idol`, `fields/crow-marshal`, `orchard/rootbound-gardener`, `blight/spore-hound` and `battlefield/banner-wraith`. Every one of the 72 monsters that can spawn (5 normal + 1 boss in each of the 12 biomes) now has real art; `placeholder/silhouette.png` is only shown for the retired ids.

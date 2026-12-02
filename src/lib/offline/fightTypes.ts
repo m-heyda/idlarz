@@ -215,10 +215,7 @@ export const freshCombat = (nowSec: number, hp: number, mp: number): CombatState
 
 /** What the player asks for by hand: a hotkey, or a click on a monster (`n` is its ticket number). */
 export type CombatCommand =
-	| { kind: 'potion'; id: string }
-	| { kind: 'skill'; id: RosterSkillId }
-	| { kind: 'fight'; n: number }
-	| { kind: 'unqueue'; n: number };
+	{ kind: 'potion'; id: string } | { kind: 'skill'; id: RosterSkillId } | { kind: 'fight'; n: number } | { kind: 'unqueue'; n: number };
 
 /** What a click on a monster did while a fight was open: it joined the queue, left it again (a second click), or was refused. */
 export type QueueResult = 'queued' | 'removed' | 'full' | 'refused';

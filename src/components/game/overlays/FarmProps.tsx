@@ -10,7 +10,7 @@ const MARGIN = 80;
  * repeating tile, and the apron outside the fence is generated to the window's reach, so any window size shows an endless pasture with the pen in its middle.
  */
 const FarmProps: React.FC<{ zoom: number; stageW: number; stageH: number }> = ({ zoom, stageW, stageH }) => {
-	const pen = useMemo(penProps, []);
+	const pen = useMemo(() => penProps(), []);
 	// the reach only grows in steps of 10 units, so resizing the window does not rebuild the apron on every pixel
 	const reach = Math.ceil(apronReach(stageW, stageH, zoom) / 10) * 10;
 	const apron = useMemo(() => apronProps(reach), [reach]);

@@ -7,17 +7,7 @@ import type { PlayerClassId } from '@/config/playerClasses';
 
 /** The eleven skills. The first two exist today and are never renamed; the rest are new (ids append-only: they name keys of the ledger). */
 export type RosterSkillId =
-	| 'heal'
-	| 'stun'
-	| 'flame_hand'
-	| 'poison'
-	| 'evil_eye'
-	| 'comet'
-	| 'starburst'
-	| 'whirlwind'
-	| 'jade_spire'
-	| 'chain_orbs'
-	| 'void_meteor';
+	'heal' | 'stun' | 'flame_hand' | 'poison' | 'evil_eye' | 'comet' | 'starburst' | 'whirlwind' | 'jade_spire' | 'chain_orbs' | 'void_meteor';
 
 /**
  * What a skill does. The `power` of a skill is the number of its effect, in the unit of its kind (growing per level): heal the share of max HP, stun seconds, burn and poison the share of the hero's damage per second (a hit times the swings a second), curse the share of
@@ -61,7 +51,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		effect: 'heal',
 		fightOnly: false,
 		base: { power: 0.25, cooldownSec: 12, manaCost: 20 },
-		perLevel: { power: 0.06, ...GROWTH },
+		perLevel: { ...GROWTH, power: 0.03, cooldown: 0.01 }, // Heal and Stun grow gently: they are cast in every fight (IDL-425)
 		icon: 'icons/skill_heal.png',
 	}),
 	stun: skill({
@@ -73,7 +63,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		effect: 'stun',
 		fightOnly: true,
 		base: { power: 10, cooldownSec: 30, manaCost: 15 },
-		perLevel: { power: 0.03, ...GROWTH },
+		perLevel: { ...GROWTH, power: 0.015, cooldown: 0.01 },
 		icon: 'icons/skill_stun.png',
 	}),
 	flame_hand: skill({

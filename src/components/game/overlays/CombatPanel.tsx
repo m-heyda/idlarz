@@ -314,9 +314,10 @@ const CombatPanel: React.FC<CombatPanelProps> = (p) => {
 	const hpKey = dead ? 'dead' : p.hitTick;
 	const bgUrl = combatBackgroundUrl(p.biome);
 	/** The glide of the picture starts over with every new fight (the next monster from the queue, another target), never carrying the old position over; a result keeps the fight's key so the picture does not jump */
-	const lastFightKey = useRef(String(p.snapKey));
-	if (typeof p.snapKey === 'string' && p.snapKey.startsWith('fight-')) lastFightKey.current = p.snapKey;
-	const sceneKey = `${lastFightKey.current}-${monster.type}-${p.biome ?? ''}`;
+	const [lastFightKey, setLastFightKey] = useState(String(p.snapKey));
+	const fightKey = typeof p.snapKey === 'string' && p.snapKey.startsWith('fight-') ? p.snapKey : lastFightKey;
+	if (fightKey !== lastFightKey) setLastFightKey(fightKey);
+	const sceneKey = `${fightKey}-${monster.type}-${p.biome ?? ''}`;
 	const [localCompact, setLocalCompact] = useState(false);
 	const compact = p.queueCompact ?? localCompact;
 	const setCompact = p.onQueueCompact ?? setLocalCompact;

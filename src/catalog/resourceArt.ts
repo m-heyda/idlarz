@@ -2,8 +2,8 @@
  * The resource art roster: the pictures in public/pixel/resources/ and which resource each one is for. Same idea as the monster roster
  * (catalog/monsters.ts): `enabled: false` means the resource does not exist in the game yet, only its art is ready.
  *
- * - enabled (art in the game today): gold, gems, embers, xp, wood, stone, coal, food, meat, eggs, milk, hide, fish. The build
- *   (scripts/pixel/sprites_resource_art.py) pads these to 40 x 40 and writes them to public/pixel/icons/, which is what the game draws.
+ * - enabled (art in the game today): gold, gems, embers, xp, wood, stone, coal, food, meat, eggs, milk, hide, fish. Padded to 40 x 40
+ *   in public/pixel/icons/ (committed), which is what the game draws.
  * - planned (disabled): the T2 biome goods and T3 extracts of docs/plan/12-rebirth-biomes.md and docs/plan/18-biome-buildings-and-material-tiers.md. `art: false` = no picture yet.
  * - spare: files named `_<name>.png` are generated art nobody needs yet; they are not in this list (see public/pixel/resources/README.md).
  *

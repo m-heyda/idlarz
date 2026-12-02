@@ -43,7 +43,7 @@ test('the daily bonus pays 35 a day on a full streak and only day 1 when claimed
 });
 
 test("the one-off pools are the catalogs' totals", () => {
-	assert.deepEqual(gemPools(), { achievements: 31_575, milestones: 6_350, mastery: 3_900 });
+	assert.deepEqual(gemPools(), { achievements: 34_475, milestones: 8_250, mastery: 3_900 });
 });
 
 test('the claimed share rises in a straight line between the listed days and stops at the last', () => {
@@ -56,7 +56,7 @@ test('the claimed share rises in a straight line between the listed days and sto
 
 test('gems earned by day, pinned per profile', () => {
 	const earned = Object.fromEntries(GEM_PROFILES.map((p) => [p.id, [7, 30, 90, 180].map((d) => Math.round(earnedBy(p, d)))]));
-	assert.deepEqual(earned, { casual: [2217, 8958, 21184, 34783], regular: [3343, 13784, 35662, 63739], dedicated: [7147, 30087, 84573, 161560] });
+	assert.deepEqual(earned, { casual: [2457, 9918, 23344, 38143], regular: [3583, 14744, 37822, 67099], dedicated: [7387, 31047, 86733, 164920] });
 });
 
 test('days to earn: the first whole day, and null when it never happens', () => {
@@ -82,7 +82,7 @@ test('the price book lists every shop item (a tiered one per level) and the plan
 test('the whole shop and the target checks, pinned', () => {
 	const r = runGemSim();
 	assert.equal(r.wholeList.total, 67_500);
-	assert.deepEqual(r.wholeList.days, { casual: 896, regular: 199, dedicated: 72 });
+	assert.deepEqual(r.wholeList.days, { casual: 822, regular: 182, dedicated: 70 });
 	assert.equal(r.capBreaksAll, 14_625);
 	assert.deepEqual(
 		r.checks.map((c) => [c.id, c.ok]),

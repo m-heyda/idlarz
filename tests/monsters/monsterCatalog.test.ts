@@ -78,11 +78,7 @@ test('a monster without its own art has a stand-in file that exists; a monster w
 		if (m.art) assert.equal(monsterSpriteUrl(m), monsterArtUrl(m), `${m.id}: real art wins over the stand-in`);
 	}
 	const standIns = MONSTER_CATALOG.filter((m) => m.enabled && !m.art).map((m) => m.id);
-	assert.equal(
-		standIns.length,
-		16,
-		'roster v2 monsters without art yet (and the Highland Gnoll, Spore Hound and Blighted Husk) wear the stand-in; every other live monster has its real art',
-	);
+	assert.deepEqual(standIns, [], 'every monster that can spawn has its real art; only retired ids wear the stand-in silhouette');
 });
 
 test('monstersInBiome hides disabled monsters unless asked', () => {

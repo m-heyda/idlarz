@@ -243,16 +243,14 @@ const RESOURCE_LESSONS: readonly { key: string; title: string; text: string }[] 
 
 /** Milestone lessons: each fires the first time its condition holds, in any order, with a soft spotlight. */
 export const TUTORIAL_LESSONS: readonly Lesson[] = [
-	...RESOURCE_LESSONS.map(
-		({ key, title, text }): Lesson => ({
-			id: `res-${key}`,
-			title,
-			focus: 'soft',
-			target: `res-${key}`,
-			text: () => text,
-			fires: (f) => !!f.seen[key],
-		}),
-	),
+	...RESOURCE_LESSONS.map(({ key, title, text }): Lesson => ({
+		id: `res-${key}`,
+		title,
+		focus: 'soft',
+		target: `res-${key}`,
+		text: () => text,
+		fires: (f) => !!f.seen[key],
+	})),
 	{
 		id: 'farm-upgrades',
 		title: 'Farm upgrades',
