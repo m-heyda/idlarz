@@ -40,7 +40,7 @@
  * @order 1
  */
 
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useGemStore } from '@/stores/gemStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useCraftStore } from '@/stores/craftStore';
