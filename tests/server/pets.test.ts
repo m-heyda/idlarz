@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { PETS, isPetId, petById } from '../../src/catalog/pets';
 import { PET_RANGE, nextWanderStep, pickPetPhrase, startWander, type WanderPos } from '../../src/lib/pets';
 import { emptyLegacy, isEmptyLegacy, legacyFromJson, newLedger, resetLedger } from '../../src/lib/offline/ledger';
-import { applyPets } from '../../src/lib/offline/pets';
+import { activePetOf, applyPets, grantDeedPets } from '../../src/lib/offline/pets';
+import { petsUnlockedBy } from '../../src/catalog/pets';
+import { ACHIEVEMENTS } from '../../src/catalog/achievements';
 import { PET_LETTERS } from '../../src/lib/offline/petLetters';
 
 const HER = 'b916a20c-ee77-46d0-a4ba-a870da774b60';
@@ -58,15 +60,15 @@ test('the letter is shown until it is closed, then never again', () => {
 test('any other account gets no pet, no letter and no trace', () => {
 	const ledger = newLedger(0);
 	const sync = applyPets(ledger, SOMEONE, { action: 'sync' }, HER);
-	assert.deepEqual(sync.reply, { owned: [], letter: null });
+	assert.deepEqual(sync.reply, { owned: [], active: null, letter: null });
 	assert.equal(sync.ledger, ledger);
 	// a forged close for a pet they do not own records nothing
 	const ack = applyPets(ledger, SOMEONE, { action: 'ack', id: 'yuki' }, HER);
 	assert.equal(ack.ledger, ledger);
-	assert.deepEqual(ack.reply, { owned: [], letter: null });
+	assert.deepEqual(ack.reply, { owned: [], active: null, letter: null });
 	// nobody is granted anything while the server has no id configured
 	const unset = applyPets(ledger, SOMEONE, { action: 'sync' }, '');
-	assert.deepEqual(unset.reply, { owned: [], letter: null });
+	assert.deepEqual(unset.reply, { owned: [], active: null, letter: null });
 	assert.equal(applyPets(ledger, '', { action: 'sync' }, '').ledger, ledger);
 });
 
@@ -136,4 +138,50 @@ test('pickPetPhrase: never the last phrase, every other one reachable, nothing t
 	}
 	assert.equal(pickPetPhrase([], -1, Math.random), -1);
 	assert.equal(pickPetPhrase(['only'], 0, Math.random), 0);
+});
+
+const earnedLedger = (ids: string[]) => {
+	const ledger = newLedger(0);
+	return { ...ledger, stats: { ...ledger.stats, achievements: ids } };
+};
+
+test('a pet is granted when its deed tier is earned, also to a player who earned it long ago, and only once', () => {
+	const synced = applyPets(earnedLedger(['rockhound_1000']), SOMEONE, { action: 'sync' }, HER);
+	assert.deepEqual(synced.reply.owned, ['dachshund']);
+	assert.equal(synced.reply.active, 'dachshund');
+	assert.equal(applyPets(synced.ledger, SOMEONE, { action: 'sync' }, HER).ledger, synced.ledger, 'idempotent');
+	// an earlier tier of the same deed gives nothing
+	assert.deepEqual(applyPets(earnedLedger(['rockhound_3000']), SOMEONE, { action: 'sync' }, HER).reply.owned, []);
+	assert.equal(grantDeedPets(newLedger(0)).legacy.pets, undefined);
+	assert.deepEqual(petsUnlockedBy(['treasure_3000', 'hoarder_250k', 'gooddeeds_25', 'rockhound_1000']).sort(), ['cat', 'dachshund', 'hamster', 'rabbit']);
+});
+
+test('grantDeedPets (run when achievements settle) adds the pets of every earned deed tier in one write', () => {
+	const out = grantDeedPets(earnedLedger(['rockhound_1000', 'treasure_3000', 'hoarder_250k']));
+	assert.deepEqual([...(out.legacy.pets ?? [])].sort(), ['cat', 'dachshund', 'hamster']);
+	assert.equal(grantDeedPets(out), out);
+});
+
+test('a pet survives a New Game and the chosen pet is only ever an owned one', () => {
+	const owned = applyPets(earnedLedger(['rockhound_1000', 'treasure_3000']), SOMEONE, { action: 'sync' }, HER).ledger;
+	const picked = applyPets(owned, SOMEONE, { action: 'select', id: 'cat' }, HER);
+	assert.equal(picked.reply.active, 'cat');
+	// a pet not owned (or Yuki for someone else) is refused: nothing changes
+	assert.equal(applyPets(picked.ledger, SOMEONE, { action: 'select', id: 'rabbit' }, HER).ledger, picked.ledger);
+	assert.equal(applyPets(picked.ledger, SOMEONE, { action: 'select', id: 'yuki' }, HER).reply.active, 'cat');
+	const reset = resetLedger(picked.ledger, 1000);
+	assert.deepEqual(reset.legacy.pets, ['dachshund', 'cat']);
+	assert.equal(reset.legacy.activePet, 'cat');
+	assert.equal(activePetOf({ idols: {}, pets: ['dachshund'], activePet: 'cat' }), 'dachshund', 'a chosen pet that is not owned falls back');
+	assert.equal(activePetOf({ idols: {} }), null);
+	assert.deepEqual(legacyFromJson({ idols: {}, pets: ['cat'], activePet: 'cat' }), { idols: {}, pets: ['cat'], activePet: 'cat' });
+});
+
+test('the pet deeds are ordinary tiers; the Rabbit one counts claimed deeds', () => {
+	for (const id of ['rockhound_1000', 'treasure_3000', 'hoarder_250k', 'gooddeeds_25'])
+		assert.ok(
+			ACHIEVEMENTS.some((a) => a.id === id),
+			id,
+		);
+	assert.deepEqual(ACHIEVEMENTS.find((a) => a.id === 'gooddeeds_25')!.when, { kind: 'deedsClaimed', min: 25 });
 });

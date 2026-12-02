@@ -1,53 +1,61 @@
 import React from 'react';
-import { LOCKED_PETS, petById } from '@/catalog/pets';
+import { achievementById } from '@/catalog/achievements';
+import { PETS, type PetDef } from '@/catalog/pets';
+import PetPicture from '@/components/game/pets/PetPicture';
 import { usePetStore } from '@/stores/petStore';
 import '@/styles/Pets.css';
 
-/** The size a pet is drawn at, in px (every card shows its pet 128 px tall, whatever the size of its sheet's frames) */
-const SHOWN_PX = 128;
+/** The size a pet is drawn at in its card, in px */
+const SHOWN_PX = 96;
 
-/** The first walking frame of a locked pet's sprite sheet, cut out with CSS and scaled to `SHOWN_PX` (greyed by the card). */
-const Frame: React.FC<{ sheet: string; frameW: number; frameH: number; sheetW: number; sheetH: number }> = ({ sheet, frameW, frameH, sheetW, sheetH }) => {
-	const scale = SHOWN_PX / frameH;
-	return (
-		<span
-			className='px-pet-frame'
-			role='img'
-			aria-hidden='true'
-			style={{ width: frameW * scale, height: SHOWN_PX, backgroundImage: `url(${sheet})`, backgroundSize: `${sheetW * scale}px ${sheetH * scale}px` }}
-		/>
-	);
+/** What a locked pet asks for: the description of its unlock deed tier */
+const unlockLine = (pet: PetDef): string => {
+	if (!('deed' in pet.unlock)) return '';
+	return achievementById(pet.unlock.deed)?.description ?? 'Earn its deed.';
 };
 
 /**
- * The Pets tab of the Hero window: the pets players will be able to unlock with achievements later are shown greyed with "Coming soon" (they only exist as pictures for now, nothing can be owned or bought), and a pet the account really owns is shown in colour
- * with its name. The special pet of one player (Yuki) is the server's grant (`usePetStore().owned`); for everyone else it does not show at all, not even as a locked card.
+ * The Pets tab of the Hero window. Every pet a deed unlocks is listed: owned ones in colour with what they do and a button to choose the one that walks the map, the others greyed with the deed that unlocks them.
+ * The special pet of one player (Yuki) is the server's grant (`usePetStore().owned`); for everyone else she does not show at all, not even as a locked card.
  */
 const HeroPets: React.FC = () => {
 	const owned = usePetStore((state) => state.owned);
-	const mine = owned.map((id) => petById(id)).filter((pet) => pet !== undefined);
+	const active = usePetStore((state) => state.active);
+	const helps = usePetStore((state) => state.helps);
+	const shown = PETS.filter((pet) => 'deed' in pet.unlock || owned.includes(pet.id));
 	return (
 		<div className='px-pets'>
 			<div className='px-pets-head'>
 				<strong>Pets</strong>
-				<span>Pets are coming. You will unlock them with achievements later.</span>
+				<span>Earn pets with deeds. Choose one to walk your castle (and, for a helper pet, to work while you play).</span>
 			</div>
 			<div className='px-pets-grid'>
-				{mine.map((pet) => (
-					<div className='px-pet-card' data-owned='true' key={pet.id}>
-						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img className='px-pet-icon' src={pet.icon} alt='' />
-						<span className='px-pet-name'>{pet.name}</span>
-						<span className='px-pet-note'>A gift for you. No effect yet.</span>
-					</div>
-				))}
-				{LOCKED_PETS.map((pet) => (
-					<div className='px-pet-card' data-owned='false' key={pet.id}>
-						<Frame {...pet} />
-						<span className='px-pet-name'>{pet.name}</span>
-						<span className='px-pet-note'>Unlock with an achievement. Coming soon.</span>
-					</div>
-				))}
+				{shown.map((pet) => {
+					const mine = owned.includes(pet.id);
+					return (
+						<div className='px-pet-card' data-owned={mine ? 'true' : 'false'} key={pet.id}>
+							<PetPicture pet={pet} size={SHOWN_PX} grey={!mine} />
+							<span className='px-pet-name'>{pet.name}</span>
+							{mine ? (
+								<>
+									<span className='px-pet-note'>{pet.about}</span>
+									{pet.automation && (
+										<label className='px-pet-note'>
+											<input type='checkbox' checked={helps} onChange={(e) => usePetStore.getState().setHelps(e.target.checked)} /> Pet helps
+										</label>
+									)}
+									<button className='px-pet-pick' disabled={active === pet.id} onClick={() => void usePetStore.getState().select(pet.id)}>
+										{active === pet.id ? 'Walking with you' : 'Choose'}
+									</button>
+								</>
+							) : (
+								<span className='px-pet-note'>
+									<b>Locked.</b> {unlockLine(pet)}
+								</span>
+							)}
+						</div>
+					);
+				})}
 			</div>
 		</div>
 	);

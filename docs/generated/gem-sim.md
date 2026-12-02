@@ -22,15 +22,15 @@ Chests: a chest ticket every 720 s at Luck 0 (faster with Luck, never below half
 
 ## One-off pools
 
-Achievement and deed tiers: **31,575** gems (the manual tester marks excluded). Deed milestones: **6,350**. Bestiary mastery (monster and boss ladders plus biome goals): **3,900**, but each tier needs hundreds to thousands of kills of one type, so it is left out of the horizons below. The share of the first two a player has claimed by a day is a guess (`CLAIMED_SHARE`): day 7: 5%, day 30: 20%, day 90: 45%, day 180: 70%.
+Achievement and deed tiers: **32,625** gems (the manual tester marks excluded). Deed milestones: **6,350**. Bestiary mastery (monster and boss ladders plus biome goals): **3,900**, but each tier needs hundreds to thousands of kills of one type, so it is left out of the horizons below. The share of the first two a player has claimed by a day is a guess (`CLAIMED_SHARE`): day 7: 5%, day 30: 20%, day 90: 45%, day 180: 70%.
 
 ## Gems earned by day
 
 | Profile | Day 7 | Day 30 | Day 90 | Day 180 |
 |---|---:|---:|---:|---:|
-| Casual | 2,217 | 8,958 | 21,184 | 34,783 |
-| Regular | 3,343 | 13,784 | 35,662 | 63,739 |
-| Dedicated | 7,147 | 30,087 | 84,573 | 161,560 |
+| Casual | 2,269 | 9,168 | 21,657 | 35,518 |
+| Regular | 3,395 | 13,994 | 36,134 | 64,474 |
+| Dedicated | 7,199 | 30,297 | 85,045 | 162,295 |
 
 ## The price book against the faucets
 
@@ -64,7 +64,7 @@ The day a player has earned the price (alone, with nothing else bought first). *
 | Moonlit Cathedral | once | 2,500 | 8 | 6 | 3 |
 | Additional builder 1 | upgrades | 2,000 | 7 | 5 | 2 |
 | Additional builder 2 | upgrades | 6,000 | 20 | 13 | 6 |
-| Additional builder 3 | upgrades | 12,000 | 45 | 27 | 12 |
+| Additional builder 3 | upgrades | 12,000 | 44 | 26 | 12 |
 | Master Workbench | upgrades | 1,500 | 5 | 4 | 2 |
 | Overnight Orders | upgrades | 750 | 3 | 2 | 1 |
 | Building Slot | upgrades | 6,000 | 20 | 13 | 6 |
@@ -73,7 +73,7 @@ The day a player has earned the price (alone, with nothing else bought first). *
 | Cap Break 2 (per ladder, x5 ladders) (planned) | planned | 750 | 3 | 2 | 1 |
 | Cap Break 3 (per ladder, x5 ladders) (planned) | planned | 1,875 | 6 | 4 | 2 |
 
-**Whole shop today: 67,500 gems** = day 896 (Casual), 199 (Regular), 72 (Dedicated). Planned Cap Breaks on every ladder add 14,625 gems.
+**Whole shop today: 67,500 gems** = day 880 (Casual), 195 (Regular), 71 (Dedicated). Planned Cap Breaks on every ladder add 14,625 gems.
 
 ## Targets (docs/plan/30 section 9)
 
@@ -82,6 +82,6 @@ The day a player has earned the price (alone, with nothing else bought first). *
 | An identity item is affordable in the first week (earnings only, Regular) | ok | Change name (200 gems) on day 1 |
 | The first upgrade (QoL) is affordable in week 2 (Regular) | ok | Overnight Orders (750 gems) on day 2 |
 | A first Cap Break is not out of reach before week 8 (the rebirth gate decides the day; planned, Regular) | ok | 300 gems on day 1 |
-| The whole shop is a multi-month goal for Regular (90+ days) and still finite for Dedicated | ok | 67,500 gems: Regular day 199, Dedicated day 72 |
+| The whole shop is a multi-month goal for Regular (90+ days) and still finite for Dedicated | ok | 67,500 gems: Regular day 195, Dedicated day 71 |
 | No item takes the whole 1000-gem start purse on day 1 (price within 80-100% of it) | ok | none |
 

@@ -18,7 +18,7 @@ export interface DeedMilestone {
 export const DEED_BONUS_CAP_PCT = 5;
 
 /**
- * The milestones, by claimed deed points (all tiers together are worth about 18,500). Each pays gems once on Claim and switches on a small permanent bonus on kill gold or kill XP; the bonuses add up (+5% gold and +5% XP at the top, exactly at `DEED_BONUS_CAP_PCT`).
+ * The milestones, by claimed deed points (all tiers together are worth `TOTAL_DEED_POINTS` in `src/lib/deeds.ts`, which grows with every new deed). Each pays gems once on Claim and switches on a small permanent bonus on kill gold or kill XP; the bonuses add up (+5% gold and +5% XP at the top, exactly at `DEED_BONUS_CAP_PCT`).
  * Points count only after their tier was claimed, so a milestone is reached by claiming, and a milestone is claimed on its own button or by Claim all. The numbers are placeholders for the balance pass.
  *
  * @title Deed milestones

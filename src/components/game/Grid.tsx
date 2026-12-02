@@ -47,6 +47,7 @@ import HighlightLayer from './HighlightLayer';
 import MapMarkers, { MapMarkerRings } from './MapMarkers';
 import MapLoadingOverlay from './MapLoadingOverlay';
 import RockLayer from './RockLayer';
+import PetLayer from './pets/PetLayer';
 import { reportCuriosity } from '@/lib/curiosityClient';
 import { useUiStore } from '@/stores/uiStore';
 import '@/styles/MapLoading.css';
@@ -370,6 +371,7 @@ const Grid: React.FC = () => {
 				<AmbientLife getViewport={getViewport} />
 				<CastleRange radius={rangeRadius} />
 				<RockLayer />
+				<PetLayer />
 				<MapMarkerRings />
 				<div ref={setTipLayer} className='map-tip-layer' />
 			</div>
