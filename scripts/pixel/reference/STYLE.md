@@ -123,7 +123,7 @@ Reference images in this folder: `icons.png` (icon set), `characters.png` (heroe
   growing through its six levels (`castle_loading` strip, stepped), drifting fog, rising sparks, an emerald block sweeping
   through the stone bar, and rotating tips.
 - **XP / level**: one purple glass orb. `xp` (40px, bright core) is the XP icon wherever XP appears; `level_orb` (24px, dark
-  socket so the number reads) with a 6-frame rim sweep + glint strip (`LevelOrb`, number centred, outlined) is the level
+  socket so the number reads) with a 6-frame rim sweep + glint strip (number centred, outlined) is the level
   badge. No stars, no gems. The shine sweep must never cross the socket.
 - **Converted tiles**: no badge - a faint work-glow in a per-building colour (`BUILDING_GLOW`, a soft halo on the foundation and a 2px outline glow, slow fade).
 - **Castle range** (`CastleRange.tsx`): the tiles within `castleRangeRadius(level)` of the castle (3x3, growing to 9x9 from castle
