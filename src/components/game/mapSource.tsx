@@ -20,6 +20,7 @@ export type MapGameState = Pick<
 	| 'freeTiles'
 	| 'castleUpgrade'
 	| 'buyTile'
+	| 'buyTileRegion'
 	| 'collectChest'
 	| 'startFight'
 > &

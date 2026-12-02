@@ -10,16 +10,28 @@ import { castleUpgradeDuration } from '@/utils/game/castle';
 import { economyTiles } from '@/utils/game/tiles';
 import { effectiveTileDiscount, emberEffect } from '@/utils/game/rebirth';
 import { rollBiome } from '@/utils/biomeRules';
+import { regionCells, regionQuote } from '@/lib/tileRegion';
 import { builderBusy, builderCount } from '@/lib/buildings';
 import { idolEconomy, xpPctAt } from '@/lib/idolEconomy';
 import { buildTimeCutPct } from '@/lib/buildTimeCut';
 import { withBiome } from '@/lib/discovery';
 import { limitOf } from '@/lib/limits';
 import { gearEconomy, gearIncome, xpGainPct } from '@/lib/gearEconomy';
-import type { BiomeType, ClickInput, Resources } from '@/types/game';
+import type { BiomeType, ClickInput, GameState, Resources } from '@/types/game';
 import { MAX_OWNED_TILES, hasOwnedNeighbour, inRange, isOwnedAt, ownedCount, setTile } from '@/utils/world';
 import { clickLimiter, findCastle, limitCtx, type GameGet, type GameSet } from './base';
 import audioManager from '@/utils/audioManager';
+
+/** The tile discount (percent) the price asks for now: Charisma, Embers, the merchant, the class, gear and Paragon. */
+export const tileDiscountOf = (state: GameState): number =>
+	effectiveTileDiscount(
+		state.characterStats,
+		state.prestige,
+		state.merchantUpgrades,
+		state.playerClass,
+		state.equipment,
+		paragonBonuses(state.paragonSpent).tileDiscount,
+	);
 
 export const createEconomySlice = (set: GameSet, get: GameGet) => {
 	/** Charge, claim the tile, award XP. */
@@ -93,6 +105,56 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 			if (!canAffordBundle(state.resources, tileCostAsResources(cost))) return false;
 
 			return completePurchase(x, y, rollBiome(state.tiles, x, y, purchased, Math.random, state.prestige.rebirths));
+		},
+
+		/**
+		 * Buys a whole region in one click (0.9.11 bulk buying): the 3x3, 6x6 or 9x9 square that grows away from the owned land from the clicked tile ({@link regionCells}). It is all or nothing: the price is the sum of the sequential single prices
+		 * ({@link regionQuote}, no bulk discount), and when the bundle cannot be paid nothing is bought. Tiles are placed one by one into a running map (each rolls its biome like a single purchase would, with the same rules), the XP of every tile is
+		 * awarded, the income is recalculated once and one `set` writes the result. Returns how many tiles were bought (0 = refused).
+		 *
+		 * @category Economy/Tiles
+		 * @order 6
+		 */
+		buyTileRegion: (x: number, y: number, size: number) => {
+			const state = get();
+			if (!Number.isInteger(x) || !Number.isInteger(y) || !(size >= 1)) return 0;
+			const cells = regionCells(state.tiles, x, y, size);
+			if (cells.length === 0) return 0;
+			const owned = economyTiles(state.tiles, state.freeTiles);
+			const { bundle } = regionQuote(owned, cells.length, tileDiscountOf(state));
+			if (!canAffordBundle(state.resources, bundle)) return 0;
+
+			let world = state.tiles;
+			let discovered = state.discovered;
+			const xpMultiplier =
+				1 +
+				(xpGainPct(state.characterStats, state.equipment, state.playerClass) +
+					xpPctAt(idolEconomy(state.tiles, state.idolLevels, state.paragonSpent), state.level.level)) /
+					100;
+			let xpGain = 0;
+			cells.forEach((cell, i) => {
+				const biome = rollBiome(world, cell.x, cell.y, owned + i - 1, Math.random, state.prestige.rebirths);
+				world = setTile(world, cell.x, cell.y, { biome, isOwned: true });
+				discovered = withBiome(discovered, biome);
+				xpGain += calculateXpGain(owned + i + 1) * xpMultiplier;
+			});
+			const resources = subtractBundle(state.resources, bundle);
+			resources.xp = Math.min(resources.xp + xpGain, XP_CAP);
+			set({
+				tiles: world,
+				resources,
+				resourceRates: calculateResourceRates(
+					world,
+					state.characterStats,
+					state.farmLevels,
+					state.prestige,
+					state.farmUpgrades,
+					state.merchantUpgrades,
+					gearIncome(state.equipment, state.paragonSpent),
+				),
+				discovered,
+			});
+			return cells.length;
 		},
 
 		// Starts the (timed) castle upgrade: resources are paid now, the level changes when the timer ends
