@@ -1,6 +1,6 @@
 # Enemies (hand-supplied monster art)
 
-Generated monster images live here, **not** produced by `scripts/pixel/build.py` (it only rewrites and prunes `icons/`, `ui/`, `bg/` and `terrain/`, so a rebuild never touches this folder).
+Generated monster images live here, **not** produced by any script in `scripts/pixel/`.
 
 Layout: `public/pixel/enemies/<biome>/<monster-id>.png`, one folder per biome, bosses included.
 

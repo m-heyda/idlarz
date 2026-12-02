@@ -5,7 +5,7 @@
 Per sprite: crop the box, key the white page and the soft ground shadow out to transparency (a flood from the border
 through near-white pixels and pixels close to the shadow's own grey), fit the result into the target canvas
 (bottom-aligned, area average), quantize to a small palette with no dither and hard alpha, then close the outline.
-The outputs are committed, so build.py never needs the jpg; rerun this only when the sheet or the boxes change."""
+The outputs are committed, so nothing needs the jpg; rerun this only when the sheet or the boxes change."""
 import os
 import sys
 from collections import deque
