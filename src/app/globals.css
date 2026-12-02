@@ -622,49 +622,6 @@ body {
 
 /* name plate hanging at the top of the alcove */
 
-/* --- Level orb: a plain purple glass ball drawn in CSS (no picture); the level number sits on it --- */
-.level-orb {
-	--s: 1;
-	position: relative;
-	display: inline-block;
-	flex-shrink: 0;
-	width: calc(24px * var(--s));
-	height: calc(24px * var(--s));
-	border-radius: 50%;
-	background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 28%),
-		radial-gradient(circle at 50% 50%, #7a45d8 0, #4a1fa0 62%, #2a0f66 100%);
-	box-shadow:
-		inset 0 0 0 calc(1px * var(--s)) #10042c,
-		0 0 calc(4px * var(--s)) rgba(150, 90, 255, 0.75);
-}
-
-.level-orb-num {
-	position: absolute;
-	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding-top: calc(1px * var(--s));
-	font-family: var(--font-pixel);
-	font-size: calc(10px * var(--s));
-	font-weight: 700;
-	line-height: 1;
-	letter-spacing: 0;
-	color: #fff;
-	pointer-events: none;
-	--o: calc(1px * var(--s));
-	text-shadow:
-		var(--o) 0 0 #10042c,
-		calc(var(--o) * -1) 0 0 #10042c,
-		0 var(--o) 0 #10042c,
-		0 calc(var(--o) * -1) 0 #10042c;
-}
-
-.level-orb[data-digits='3'] .level-orb-num {
-	font-size: calc(7px * var(--s));
-	letter-spacing: -0.5px;
-}
-
 /* --- Map terrain: ONE canvas behind the tiles (TerrainLayer, dual-grid); tiles are transparent hit areas --- */
 .terrain-canvas {
 	position: absolute;
