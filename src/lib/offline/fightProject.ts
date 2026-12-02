@@ -45,6 +45,7 @@ export const projectFight = (ledger: Ledger, env: CombatEnv, c: CombatState): Fi
 	const start = c.at;
 	const samples: FightPlan['samples'] = [[0, round1(c.hp), round1(f.monsterHp), round1(c.mp)]];
 	const fx: FightPlan['fx'] = [];
+	const casts: NonNullable<FightPlan['casts']> = [];
 	let outcome: FightPlan['outcome'] | null = null;
 	let lastHp = c.hp;
 	let lastMonsterHp = f.monsterHp;
@@ -54,7 +55,12 @@ export const projectFight = (ledger: Ledger, env: CombatEnv, c: CombatState): Fi
 	const steps = Math.ceil((COMBAT.maxRegularFightSec - f.elapsed + 1) / COMBAT.tickSec);
 	for (let i = 0; i < steps && sim.fight; i++) {
 		t += COMBAT.tickSec;
+		const cdBefore = { ...sim.cd };
 		fightStep(ctx, t, COMBAT.tickSec);
+		// a cooldown that went up in this step is a cast (a potion's too): the hotbar is told when and for how long
+		for (const [id, left] of Object.entries(sim.cd))
+			if ((left ?? 0) > ((cdBefore as Record<string, number | undefined>)[id] ?? 0) + 1e-6 && casts.length < MAX_FX)
+				casts.push([round1(t - start), id, round1(left ?? 0)]);
 		for (const event of sim.log) {
 			const index = FX_INDEX[event.kind];
 			if (index !== undefined && fx.length < MAX_FX) {
@@ -83,7 +89,7 @@ export const projectFight = (ledger: Ledger, env: CombatEnv, c: CombatState): Fi
 		const thinned = samples.filter((_, i) => i % every === 0);
 		const last = samples[samples.length - 1];
 		if (thinned[thinned.length - 1] !== last) thinned.push(last);
-		return { endsInSec, outcome, samples: thinned, fx };
+		return { endsInSec, outcome, samples: thinned, fx, casts };
 	}
-	return { endsInSec, outcome, samples, fx };
+	return { endsInSec, outcome, samples, fx, casts };
 };

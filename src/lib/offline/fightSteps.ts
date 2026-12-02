@@ -140,6 +140,8 @@ const castRoster = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
 	// what the breakthroughs the skill has reached add (nothing at stage 0, so a skill without one casts exactly as before)
 	const b = breakNumbers(id, skillStage(book, id));
 	let did = true;
+	// a cast leaves a `skill` event so the answer can say the server took it (a hit and a double strike put their own, with the damage)
+	let announced = false;
 	let cooldown = s.cooldownSec;
 	switch (SKILL_ROSTER[id].effect) {
 		case 'burn':
@@ -205,6 +207,7 @@ const castRoster = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
 			const damage = afterArmor(f, skillHitOf(ctx, f, s.power) * (finishing ? 1 + (b.cometFinishPct ?? 0) / 100 : 1));
 			f.monsterHp = Math.max(0, f.monsterHp - damage);
 			pushEvent(ctx, t, 'skill', { id, amount: damage });
+			announced = true;
 			if (b.cometRefundPct && f.monsterHp <= 0) cooldown = s.cooldownSec * (1 - b.cometRefundPct / 100);
 			break;
 		}
@@ -220,11 +223,13 @@ const castRoster = (ctx: FightCtx, t: number, id: RosterSkillId): boolean => {
 				if (!(resist > 0 && rngFor(ctx, f)() * 100 < resist)) fx.slow = { waitSec: 0, leftSec: b.slowSec ?? 0, pct: b.slowPct };
 			}
 			pushEvent(ctx, t, 'skill', { id, amount: first });
+			announced = true;
 			break;
 		}
 		default:
 			return false;
 	}
+	if (did && !announced) pushEvent(ctx, t, 'skill', { id });
 	f.skillFx = fx;
 	if (did) earnSkillXp(ctx, id, s.cooldownSec);
 	c.mp -= s.manaCost;
