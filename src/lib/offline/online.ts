@@ -37,14 +37,14 @@ import { clearBuffsOnRebirth } from '@/lib/buffs';
 import { applyUse } from '@/lib/offline/consumables';
 import { applyOpen } from '@/lib/offline/openChest';
 import { combatView, dismissTicket, runCombat, type CombatEnv } from '@/lib/offline/fight';
-import type { CombatCommand, QueueResult } from '@/lib/offline/fightTypes';
+import { CAST_EVENT_KINDS, type CombatCommand, type QueueResult } from '@/lib/offline/fightTypes';
 import { addTotals, type GrantTotals, type Ledger } from '@/lib/offline/ledger';
 import { MERCHANT_UPGRADES } from '@/config/merchant';
 import { RECIPE_BY_ID } from '@/catalog/recipes';
 import { craftCostFactor, craftNeeds } from '@/lib/crafting';
 import { applyOp, growBag, needsNoFight, ownedBases, receiveInto, sellContextOf, shopCostOf, type InventoryOp } from '@/lib/offline/inventory';
 import { sealedRng } from '@/lib/offline/seal';
-import { legendaryCount, recordChest, recordCraft, recordCraftedRare, recordLegendaries, recordRock } from '@/lib/offline/stats';
+import { legendaryCount, recordChest, recordCraft, recordCraftedRare, recordLegendaries, recordRock, recordSkillCores } from '@/lib/offline/stats';
 import { buyResource, buyUpgrade, returnResources, sellResource, spendGold, spendResources, upgradesWithServerLevels } from '@/lib/offline/trade';
 import { buyOffer, shelfAfterRebirth, shelfStep } from '@/lib/offline/shelf';
 import {
@@ -526,6 +526,9 @@ export const craftStep = (deps: ServiceDeps, userId: string, key: string, reques
 			else paidReason = 'no_resources';
 		} else if (result.ok && result.refund?.length) paidLedger = returnResources(ledger, result.refund);
 		if (paidReason) return { ledger, value: { ok: false, reason: paidReason, crafted: 0, inv: ledger.inv!, craft: ledger.craft, serverNowSec: ctx.nowSec } };
+		// the cores of a delivery (a claim) count for the Core Smith deed; a cancel or a withdraw moving pieces back does not
+		const recordClaimedCores = (stats: typeof paidLedger.stats) =>
+			!('recipeId' in request) && request.action === 'claim' ? recordSkillCores(stats, ledger.craft.stock, result.craft.stock) : stats;
 		const value: CraftReply = {
 			ok: result.ok,
 			...(result.reason ? { reason: result.reason } : {}),
@@ -543,7 +546,7 @@ export const craftStep = (deps: ServiceDeps, userId: string, key: string, reques
 						...paidLedger,
 						inv: result.inv,
 						craft: result.craft,
-						stats: recordCraftedRare(recordCraft(paidLedger.stats, result.crafted ?? 0), craftedGearAdded(ledger.inv!, result.inv)),
+						stats: recordClaimedCores(recordCraftedRare(recordCraft(paidLedger.stats, result.crafted ?? 0), craftedGearAdded(ledger.inv!, result.inv))),
 					}
 				: ledger,
 			value,
@@ -967,7 +970,7 @@ export const fightStep = (
 				event.no > before &&
 				(request.action === 'use' && request.command.kind === 'fight'
 					? event.kind === 'engage' && event.n === request.command.n
-					: event.kind === 'potion' || event.kind === 'heal' || event.kind === 'stun' || event.kind === 'skill' || event.kind === 'resist');
+					: CAST_EVENT_KINDS.has(event.kind));
 			// a click (or the × of the panel) that joined or left the queue is accepted too
 			const accepted = request.action !== 'use' || queued === 'queued' || queued === 'removed' || (ledger.combat?.log.some(done) ?? false);
 			return reply(ledger, view, accepted, queued);

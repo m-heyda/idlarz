@@ -66,3 +66,9 @@ export const SKILL_FRAGMENT = {
 
 /** Boss kills it takes on average to get one fragment (any school): the chance with the pity cut-off */
 export const BOSS_KILLS_PER_FRAGMENT: number = (1 - Math.pow(1 - SKILL_FRAGMENT.chance, SKILL_FRAGMENT.pityAfter)) / SKILL_FRAGMENT.chance;
+
+/** The tier (1 to 4) of a crafting bag key that names a skill piece (`ing_skill_fire_2`), or null for any other key */
+export const skillPieceTier = (key: string): SkillMaterialTier | null => {
+	const m = /^ing_skill_(fire|poison|arcane|body)_([1-4])$/.exec(key);
+	return m ? (Number(m[2]) as SkillMaterialTier) : null;
+};

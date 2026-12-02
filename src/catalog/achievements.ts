@@ -2,6 +2,7 @@ import { BATCH2_ACHIEVEMENTS, BATCH2_DEEDS } from '@/catalog/achievementsBatch2'
 import { BATCH3_TIERS, buildBatch3 } from '@/catalog/achievementsBatch3';
 import { BATCH4_ACHIEVEMENTS, BATCH4_DEEDS } from '@/catalog/achievementsBatch4';
 import { PARAGON_ACHIEVEMENTS, PARAGON_DEEDS } from '@/catalog/achievementsParagon';
+import { SKILL_ACHIEVEMENTS, SKILL_DEEDS } from '@/catalog/achievementsSkills';
 import { AVATAR_UNLOCKS } from '@/catalog/avatarUnlocks';
 import { MASTERY_ENTRY_KILLS, TOTAL_MASTERY_TIERS } from '@/catalog/mastery';
 
@@ -82,6 +83,16 @@ export type AchievementCondition =
 	| { kind: 'embers'; min: number }
 	/** Lifetime income of one resource while playing (`LifetimeStats.income`) */
 	| { kind: 'income'; resource: string; min: number }
+	/** Skills the account has learned: unlocked with a core or used in a fight (a skill with XP), Heal and Stun included (`LifetimeStats.skillbook`, IDL-424) */
+	| { kind: 'skillsLearned'; min: number }
+	/** Skill levels gained, summed over all skills: a skill at level 4 counts 3 */
+	| { kind: 'skillLevels'; min: number }
+	/** Breakthroughs done, summed over all skills (at most 22) */
+	| { kind: 'breakthroughs'; min: number }
+	/** Skill cores (tier 2 and up) crafted (`LifetimeStats.skillCores`) */
+	| { kind: 'skillCores'; min: number }
+	/** Skill fragments boss kills have dropped (`LifetimeStats.skillFragments`) */
+	| { kind: 'skillFragments'; min: number }
 	/** Never checked by the lazy evaluator: granted by a one-off server step (the early tester by the new chapter reset) */
 	| { kind: 'manual' };
 
@@ -559,6 +570,7 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 	...buildBatch3(),
 	...BATCH4_ACHIEVEMENTS,
 	...PARAGON_ACHIEVEMENTS,
+	...SKILL_ACHIEVEMENTS,
 	{
 		id: 'castle_15',
 		title: 'Grand Architect',
@@ -842,6 +854,7 @@ export const DEEDS: readonly DeedDef[] = [
 	...BATCH2_DEEDS.map((d) => ({ ...d, tiers: [...d.tiers, ...(BATCH3_TIERS[d.id] ?? [])] })),
 	...BATCH4_DEEDS,
 	...PARAGON_DEEDS,
+	...SKILL_DEEDS,
 ];
 
 export const deedById = (id: string): DeedDef | undefined => DEEDS.find((d) => d.id === id);

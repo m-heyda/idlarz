@@ -5,6 +5,7 @@ import { STARTER_EQUIPMENT } from '../../src/config/itemCatalog';
 import { type RosterSkillId } from '../../src/catalog/skillRoster';
 import { simSetup, spentCharacter, type SimSetup } from '../../src/lib/fightSim';
 import { runCombat } from '../../src/lib/offline/fight';
+import { projectFight } from '../../src/lib/offline/fightProject';
 import type { Ledger } from '../../src/lib/offline/ledger';
 import { emptySkillbook, type Skillbook } from '../../src/lib/offline/skillbook';
 
@@ -107,4 +108,15 @@ test('a hand cast needs the skill in an open slot: Stun out of the loadout is re
 	assert.ok(!cooling(cast({ loadout: ['heal', null, null] }, 'stun'), 'stun'), 'Stun is not slotted');
 	assert.ok(cooling(cast({ loadout: ['stun', null, null] }, 'stun'), 'stun'), 'Stun in slot 1');
 	assert.ok(cooling(cast({}, 'stun'), 'stun'), 'nothing chosen: Heal and Stun as always');
+});
+
+test('the fight plan names the casts Auto makes and the cooldown each starts, so the hotbar shows a cooldown the server began between two answers', () => {
+	const { s, ledger } = opened({ loadout: ['whirlwind', 'stun', 'flame_hand'] }, { character: spentCharacter({ intelligence: 80 }) });
+	const c = { ...ledger.combat!, autoUse: true };
+	const plan = projectFight(ledger, s.env(s.start), c);
+	assert.ok(plan?.casts && plan.casts.length > 0, 'the plan has casts');
+	const ids = plan!.casts!.map(([, id]) => id);
+	for (const id of ['whirlwind', 'stun', 'flame_hand']) assert.ok(ids.includes(id), `${id} is in the plan`);
+	const whirl = plan!.casts!.find(([, id]) => id === 'whirlwind')!;
+	assert.ok(whirl[0] >= 0 && whirl[2] > 40 && whirl[2] <= 45, `the cooldown it starts: ${whirl[2]}`);
 });

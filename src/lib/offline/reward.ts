@@ -9,7 +9,7 @@ import { levelAtAge } from '@/lib/monsters';
 import { addTotals, type Ledger } from '@/lib/offline/ledger';
 import { ownedBases, receiveInto, sellContextOf } from '@/lib/offline/inventory';
 import { sealedRng } from '@/lib/offline/seal';
-import { legendaryCount, recordKill, recordLegendaries } from '@/lib/offline/stats';
+import { legendaryCount, recordKill, recordLegendaries, recordSkillFragments } from '@/lib/offline/stats';
 import { monsterTypeOf, takeMonster, type MonsterTicket } from '@/lib/offline/tickets';
 import type { Drop } from '@/types/game';
 
@@ -112,15 +112,18 @@ export const payKill = (
 			craft: Object.keys(stashed.stored).length > 0 ? { ...ledger.craft, stock: stashed.stock } : ledger.craft,
 			bank: taken.bank,
 			ordKill,
-			stats: recordLegendaries(
-				recordKill(ledger.stats, {
-					type,
-					lucky: ticket.lucky,
-					boss: ticket.kind === 'boss',
-					ms: fight ? fight.elapsedSec * 1000 : undefined,
-					flawless: fight?.flawless,
-				}),
-				legendaryCount(loot.items),
+			stats: recordSkillFragments(
+				recordLegendaries(
+					recordKill(ledger.stats, {
+						type,
+						lucky: ticket.lucky,
+						boss: ticket.kind === 'boss',
+						ms: fight ? fight.elapsedSec * 1000 : undefined,
+						flawless: fight?.flawless,
+					}),
+					legendaryCount(loot.items),
+				),
+				stashed.stored,
 			),
 			inv: received.inv,
 			granted: addTotals(ledger.granted, { gold: loot.gold + received.received.convertedGold + received.received.autoSold.gold, xp: loot.xp, hide: loot.hide }),

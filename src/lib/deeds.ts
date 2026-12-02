@@ -1,4 +1,5 @@
 import { ROCK_TIER_ORDER } from '@/config/rocks';
+import { ROSTER_IDS, skillLevelOfXp } from '@/catalog/skillRoster';
 import { ACHIEVEMENTS, achievementById, type AchievementCondition, type DeedDef } from '@/catalog/achievements';
 import { DEED_BONUS_CAP_PCT, DEED_MILESTONES, milestoneById, type DeedMilestone } from '@/catalog/deedMilestones';
 import { RARITIES } from '@/catalog';
@@ -131,6 +132,18 @@ export const conditionProgress = (when: AchievementCondition, f: DeedFacts): { c
 			return { cur: f.embers ?? 0, goal: when.min };
 		case 'income':
 			return { cur: f.stats.income[when.resource] ?? 0, goal: when.min };
+		case 'skillsLearned': {
+			const book = f.stats.skillbook;
+			return { cur: ROSTER_IDS.filter((id) => (book.xp[id] ?? 0) > 0 || book.unlocked.includes(id)).length, goal: when.min };
+		}
+		case 'skillLevels':
+			return { cur: ROSTER_IDS.reduce((sum, id) => sum + skillLevelOfXp(f.stats.skillbook.xp[id] ?? 0) - 1, 0), goal: when.min };
+		case 'breakthroughs':
+			return { cur: ROSTER_IDS.reduce((sum, id) => sum + (f.stats.skillbook.stage[id] ?? 0), 0), goal: when.min };
+		case 'skillCores':
+			return { cur: f.stats.skillCores, goal: when.min };
+		case 'skillFragments':
+			return { cur: f.stats.skillFragments, goal: when.min };
 		case 'manual':
 			return { cur: 0, goal: 1 };
 	}

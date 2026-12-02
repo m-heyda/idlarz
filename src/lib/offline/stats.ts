@@ -4,6 +4,7 @@
 
 import { emptyProgress, isEmptyProgress, type TutorialProgress } from '@/lib/tutorial/engine';
 import { readProgress } from '@/lib/tutorial/progress';
+import { skillPieceTier } from '@/catalog/skillMaterials';
 import { emptySkillbook, isEmptySkillbook, readSkillbook, skillbookToJson, type Skillbook } from '@/lib/offline/skillbook';
 import type { Drop, ItemInstance } from '@/types/game';
 
@@ -79,6 +80,9 @@ export interface LifetimeStats {
 	shelf: ShelfRecord | null;
 	/** Legendary pieces a kill or a chest has given this account (IDL-402): 0 means the first one is still guaranteed (`LEGENDARY_FIRST`). A New Game starts it again. Additive: absent reads as 0. */
 	legendaries: number;
+	/** Skill pieces boss kills have dropped (every tier) and cores (tier 2 and up) the player crafted: the Fragment Hunter and Core Smith deeds (IDL-424). Additive: absent reads as 0. */
+	skillFragments: number;
+	skillCores: number;
 	/** What the account knows about its skills (IDL-415): XP, breakthrough stages, unlocks, the loadout and Auto per slot. Lives in the lifetime stats so it survives a rebirth. Additive: absent reads as the old game (Heal and Stun, level 1). */
 	skillbook: Skillbook;
 }
@@ -155,6 +159,8 @@ export const emptyStats = (): LifetimeStats => ({
 	curiosity: [],
 	shelf: null,
 	legendaries: 0,
+	skillFragments: 0,
+	skillCores: 0,
 	skillbook: emptySkillbook(),
 });
 
@@ -232,6 +238,8 @@ export const readStats = (raw: unknown): LifetimeStats => {
 		curiosity: ids(r.curiosity),
 		shelf: shelfOf(r.shelf),
 		legendaries: Math.floor(num(r.legendaries)),
+		skillFragments: Math.floor(num(r.skillFragments)),
+		skillCores: Math.floor(num(r.skillCores)),
 		skillbook: readSkillbook(r.skillbook),
 	};
 };
@@ -263,6 +271,8 @@ export const statsToJson = (s: LifetimeStats): Record<string, unknown> => {
 		curiosity,
 		shelf,
 		legendaries,
+		skillFragments,
+		skillCores,
 		skillbook,
 		...rest
 	} = s;
@@ -293,6 +303,8 @@ export const statsToJson = (s: LifetimeStats): Record<string, unknown> => {
 		...(curiosity.length > 0 ? { curiosity } : {}),
 		...(shelf ? { shelf } : {}),
 		...(legendaries > 0 ? { legendaries } : {}),
+		...(skillFragments > 0 ? { skillFragments } : {}),
+		...(skillCores > 0 ? { skillCores } : {}),
 		...(isEmptySkillbook(skillbook) ? {} : { skillbook: skillbookToJson(skillbook) }),
 	};
 };
@@ -332,6 +344,8 @@ export const isEmptyStats = (s: LifetimeStats): boolean =>
 	s.curiosity.length === 0 &&
 	s.shelf === null &&
 	s.legendaries === 0 &&
+	s.skillFragments === 0 &&
+	s.skillCores === 0 &&
 	isEmptySkillbook(s.skillbook);
 
 /**
@@ -357,6 +371,19 @@ export const legendaryCount = (drops: readonly Drop[]): number => drops.filter((
 /** `count` legendary pieces were given to the account by a kill or a chest. */
 export const recordLegendaries = (stats: LifetimeStats, count: number): LifetimeStats =>
 	count > 0 ? { ...stats, legendaries: stats.legendaries + count } : stats;
+
+/** Skill pieces (fragments of any tier) that a boss kill put in the crafting bag: `stored` is what went in (a full stack drops nothing). */
+export const recordSkillFragments = (stats: LifetimeStats, stored: Readonly<Record<string, number>>): LifetimeStats => {
+	const n = Object.entries(stored).reduce((sum, [key, qty]) => sum + (skillPieceTier(key) !== null && qty > 0 ? Math.floor(qty) : 0), 0);
+	return n > 0 ? { ...stats, skillFragments: stats.skillFragments + n } : stats;
+};
+
+/** Cores (tier 2 and up) a delivered craft added to the crafting bag: the pieces the stock holds now beyond what it held before the delivery. */
+export const recordSkillCores = (stats: LifetimeStats, before: Readonly<Record<string, number>>, after: Readonly<Record<string, number>>): LifetimeStats => {
+	let n = 0;
+	for (const [key, qty] of Object.entries(after)) if ((skillPieceTier(key) ?? 0) >= 2) n += Math.max(0, Math.floor(qty) - Math.floor(before[key] ?? 0));
+	return n > 0 ? { ...stats, skillCores: stats.skillCores + n } : stats;
+};
 
 /** The monster `type` beat the player (a defeat; a timeout or a retreat does not count). */
 export const recordDeath = (stats: LifetimeStats, type: string): LifetimeStats => ({
