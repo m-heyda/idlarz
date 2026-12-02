@@ -29,7 +29,10 @@ import { avatarArtUrl, resolveAvatar } from '@/catalog/avatars';
 import { badgePicSrc, shownBadge, shownTitle } from '@/catalog/badges';
 import { INGREDIENT_BY_ID } from '@/catalog/ingredients';
 import { COMPONENTS } from '@/catalog/recipes';
-import { SKILLS, SKILL_ICONS, SKILL_IDS, skillDescription } from '@/catalog/skills';
+import { SKILLS, SKILL_ICONS, SKILL_IDS } from '@/catalog/skills';
+import { skillAtLevel, skillLevelOfXp } from '@/catalog/skillRoster';
+import { skillText } from '@/lib/skillsView';
+import { useSkillsStore } from '@/stores/skillsStore';
 import { COMBAT } from '@/config/combatConfig';
 import { MERCHANT_GOODS, MERCHANT_UPGRADES } from '@/config/merchant';
 import { EQUIPMENT_PIXEL_ICONS, pixelIconSrc } from '@/config/pixelIcons';
@@ -120,16 +123,20 @@ const SkillSlot: React.FC<{ id: (typeof SKILL_IDS)[number] }> = ({ id }) => {
 	const cd = Math.ceil(useGameStore((state) => state.combat.cd[id] ?? 0));
 	const requestSkill = useGameStore((state) => state.requestSkill);
 	const skill = SKILLS[id];
+	// the numbers of the skill at its level (IDL-425); level 1 is the numbers of `SKILLS`
+	const skillLv = skillLevelOfXp(useSkillsStore((state) => state.xp[id] ?? 0));
+	const atLevel = skillAtLevel(id, skillLv);
 	const locked = level < skill.unlockLevel;
+	const mana = Math.round(atLevel.manaCost);
 	const detail = locked
 		? `Unlocks at level ${skill.unlockLevel}`
-		: `${skill.manaCost} mana, ${skill.cooldownSec} s cooldown${id === 'heal' ? `, heals about ${formatCompact(healAmount(characterStats, equipment, skill, playerClass))} HP` : ''}`;
+		: `Level ${skillLv}: ${mana} mana, ${Math.round(atLevel.cooldownSec)} s cooldown${id === 'heal' ? `, heals about ${formatCompact(healAmount(characterStats, equipment, { ...skill, healFraction: atLevel.power }, playerClass))} HP` : ''}`;
 	return (
-		<HoverTip tip={<HintTooltip title={skill.name} text={`${skillDescription(skill)} (${detail})`} />}>
+		<HoverTip tip={<HintTooltip title={skill.name} text={`${skillText(id, skillLv)} (${detail})`} />}>
 			<Slot
 				icon={SKILL_ICONS[id]}
 				aria-label={skill.name}
-				caption={locked ? `Lv ${skill.unlockLevel}` : cd > 0 ? `${cd} s` : `${skill.manaCost} MP`}
+				caption={locked ? `Lv ${skill.unlockLevel}` : cd > 0 ? `${cd} s` : `${mana} MP`}
 				locked={locked}
 				disabled={locked || skill.fightOnly}
 				onClick={() => requestSkill(id)}

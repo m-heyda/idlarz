@@ -61,7 +61,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		effect: 'heal',
 		fightOnly: false,
 		base: { power: 0.25, cooldownSec: 12, manaCost: 20 },
-		perLevel: { power: 0.06, ...GROWTH },
+		perLevel: { ...GROWTH, power: 0.03, cooldown: 0.01 }, // Heal and Stun grow gently: they are cast in every fight (IDL-425)
 		icon: 'icons/skill_heal.png',
 	}),
 	stun: skill({
@@ -73,7 +73,7 @@ export const SKILL_ROSTER: Readonly<Record<RosterSkillId, RosterSkill>> = {
 		effect: 'stun',
 		fightOnly: true,
 		base: { power: 10, cooldownSec: 30, manaCost: 15 },
-		perLevel: { power: 0.03, ...GROWTH },
+		perLevel: { ...GROWTH, power: 0.015, cooldown: 0.01 },
 		icon: 'icons/skill_stun.png',
 	}),
 	flame_hand: skill({

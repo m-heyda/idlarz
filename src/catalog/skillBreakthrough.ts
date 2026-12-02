@@ -61,7 +61,7 @@ const T = {
 	healTailPct: 50,
 	healTailSec: 5,
 	overhealWardPct: 50,
-	stunExposePct: 20,
+	stunExposePct: 15,
 	dazePct: 30,
 	dazeSec: 6,
 	burnExtraSec: 4,

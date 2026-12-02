@@ -102,8 +102,12 @@ test('the texts come from the numbers: no skill is left without one, and a highe
 	}
 	assert.match(skillText('flame_hand', 1), /7% of your damage every second for 8 s/);
 	assert.match(skillText('flame_hand', 10), /13% of your damage/);
-	assert.match(skillText('heal', 5), /does not change it yet/, 'the levels of Heal and Stun change nothing yet, and the text says so');
+	assert.match(skillText('heal', 1), /Restores 25% of your max HP/);
+	assert.match(skillText('heal', 10), /Restores 32% of your max HP/, 'Heal grows with its level');
+	assert.match(skillText('stun', 1), /for 10 s/);
+	assert.match(skillText('stun', 10), /for 11\.[34] s/);
 	assert.match(skillCost('heal', 1), /20 mana, 12 s cooldown/);
+	assert.match(skillCost('heal', 10), /25 mana, 11 s cooldown/);
 	assert.ok(skillAtLevel('flame_hand', 10).power > SKILL_ROSTER.flame_hand.base.power, 'a higher level burns harder');
 });
 
