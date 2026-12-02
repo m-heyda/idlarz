@@ -11,6 +11,9 @@ import { effectiveTileDiscount } from '@/utils/game/rebirth';
 import { economyTiles } from '@/utils/game/tiles';
 import { BiomeTooltip } from './BiomeTooltip';
 import { useMapGame } from './mapSource';
+import { useBulkTileStore } from '@/stores/bulkTileStore';
+import { missingText } from '@/lib/bulkTileQuote';
+import { formatCompact } from '@/utils/formatters';
 
 export const TileStatus = memo(
 	({
@@ -32,6 +35,8 @@ export const TileStatus = memo(
 		extra?: React.ReactNode;
 	}) => {
 		const game = useMapGame();
+		const bulk = useBulkTileStore((state) => state.size);
+		const bulkPreview = useBulkTileStore((state) => state.preview);
 		const tiles = game((state) => state.tiles);
 		const resources = game((state) => state.resources);
 		const characterStats = game((state) => state.characterStats);
@@ -70,7 +75,15 @@ export const TileStatus = memo(
 			return (
 				<Tooltip title='Unexplored Land' subtitle={canAffordBundle(resources, bundle) ? 'You can afford it' : 'Not enough resources'} className='map-ds-tip'>
 					<TipCostList costs={costs} />
-					<TipLine>Click to explore</TipLine>
+					{bulk > 0 && bulkPreview && (
+						<>
+							<TipLine tone='gold'>
+								{bulk}x{bulk}: {bulkPreview.count} tiles, {formatCompact(bulkPreview.bundle.gold ?? 0)} gold in all
+							</TipLine>
+							{bulkPreview.missing && <TipLine tone='red'>Need {missingText(bulkPreview.missing)} more</TipLine>}
+						</>
+					)}
+					<TipLine>{bulk > 0 && bulkPreview ? `Click to explore ${bulkPreview.count} tiles` : 'Click to explore'}</TipLine>
 				</Tooltip>
 			);
 		}
