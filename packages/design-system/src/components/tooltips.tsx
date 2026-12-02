@@ -9,6 +9,8 @@ export type TipTone = 'gold' | 'purple' | 'amber' | 'green' | 'red' | 'blue' | '
 
 export interface TipRow {
 	label: string;
+	/** Small text right after the label (an affix name) */
+	note?: string;
 	value: React.ReactNode;
 	/** Colours the whole row */
 	tone?: TipTone;
@@ -20,7 +22,10 @@ export const TipRows: React.FC<{ rows: TipRow[] }> = ({ rows }) => (
 	<div className='ds-tip-rows'>
 		{rows.map((r) => (
 			<div className='ds-tip-row' data-tone={r.tone} key={r.label}>
-				<span>{r.label}</span>
+				<span>
+					{r.label}
+					{r.note ? <em className='ds-tip-affix'> {r.note}</em> : null}
+				</span>
 				<span>{r.value}</span>
 			</div>
 		))}
@@ -93,24 +98,28 @@ export interface TipSetBlockProps {
 	/** "Cloudwalker set (3/5)" */
 	title: string;
 	pieces: { name: string; worn: boolean }[];
-	bonuses: { count: number; text: string; active: boolean }[];
+	/** `change` marks a tier a swap would switch on ("+") or off ("−", red) */
+	bonuses: { count: number; text: string; active: boolean; change?: 'gained' | 'lost' }[];
 }
-/** The set block of an item: the pieces (gold when worn, grey when not) and the bonus lines (green when active). */
-export const TipSetBlock: React.FC<TipSetBlockProps> = ({ title, pieces, bonuses }) => (
-	<div className='ds-tip-set'>
-		<div className='ds-tip-set-title'>{title}</div>
-		{pieces.map((p) => (
-			<div key={p.name} className='ds-tip-set-piece' data-worn={p.worn}>
-				{p.name}
-			</div>
-		))}
-		{bonuses.map((b) => (
-			<div key={b.count} className='ds-tip-set-bonus' data-active={b.active}>
-				({b.count}) {b.text}
-			</div>
-		))}
-	</div>
-);
+/** The set block of an item: the title (with the progress), one line naming only the pieces still missing, and one row per bonus tier (the piece count in its own column; green when active). */
+export const TipSetBlock: React.FC<TipSetBlockProps> = ({ title, pieces, bonuses }) => {
+	const missing = pieces.filter((p) => !p.worn);
+	return (
+		<div className='ds-tip-set'>
+			<div className='ds-tip-set-title'>{title}</div>
+			{missing.length > 0 ? <div className='ds-tip-set-piece'>Missing: {missing.map((p) => p.name).join(', ')}</div> : null}
+			{bonuses.map((b) => (
+				<div key={b.count} className='ds-tip-set-bonus' data-active={b.active} data-change={b.change}>
+					<span className='ds-tip-set-count'>{b.count}</span>
+					<span>
+						{b.text}
+						{b.change ? <em className='ds-tip-set-flag'>{b.change === 'gained' ? 'new' : 'lost'}</em> : null}
+					</span>
+				</div>
+			))}
+		</div>
+	);
+};
 
 /** Gold small-caps divider inside a tooltip ("DROPS", "UPGRADE TO LEVEL 4"). */
 export const TipSection: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className='ds-tip-section'>{children}</div>;
@@ -258,7 +267,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
 		))}
 		{affixes?.map((a) => (
 			<TipLine key={a.name + a.text} tone='blue'>
-				{a.text} <span className='ds-tip-affix'>{a.name}</span>
+				{a.text} <span className='ds-tip-affix'>({a.name})</span>
 			</TipLine>
 		))}
 		{perks && perks.length > 0 ? (
@@ -276,6 +285,22 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
 				{c.label} {c.from} → {c.to} / {c.size}
 			</TipLine>
 		))}
+		{compare ? (
+			<div className='ds-tip-compare'>
+				<div className='ds-tip-compare-head'>{compareWith ?? 'Difference'}</div>
+				<div className='ds-tip-compare-cols'>
+					{[compare.filter((r) => r.tone !== 'red'), compare.filter((r) => r.tone === 'red')].map((side, i) => (
+						<div key={i}>
+							{side.map((r) => (
+								<div className='ds-tip-change' data-tone={r.tone} key={r.label}>
+									<b>{r.value}</b> {r.label}
+								</div>
+							))}
+						</div>
+					))}
+				</div>
+			</div>
+		) : null}
 		{extra}
 		{set ? <TipSetBlock {...set} /> : null}
 		{onDrink ? (
@@ -287,12 +312,6 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
 		{lore ? (
 			<div className='ds-tip-note ds-tip-lore' title={lore}>
 				{lore}
-			</div>
-		) : null}
-		{compare ? (
-			<div className='ds-tip-compare'>
-				<div className='ds-tip-compare-head'>{compareWith ?? 'Difference'}</div>
-				<TipRows rows={compare} />
 			</div>
 		) : null}
 		{Array.isArray(hints) ? (

@@ -41,6 +41,7 @@
 .ds-tip-affix {
 	opacity: 0.7;
 	font-size: 11px;
+	font-style: normal;
 }
 .ds-tip-perks {
 	margin: 6px 0 2px;
@@ -118,15 +119,35 @@
 	font-size: 12px;
 	color: #6a7490;
 }
-.ds-tip-set-piece[data-worn='true'] {
-	color: #f0d27a;
-}
 .ds-tip-set-bonus {
+	display: grid;
+	grid-template-columns: 16px 1fr;
+	gap: 6px;
+	margin-top: 3px;
 	font-size: 12px;
 	color: #6a7490;
 }
 .ds-tip-set-bonus[data-active='true'] {
 	color: #5ee07a;
+}
+.ds-tip-set-count {
+	align-self: start;
+	text-align: center;
+	border: 1px solid currentColor;
+	border-radius: 3px;
+	font-size: 9px;
+	line-height: 12px;
+}
+.ds-tip-set-flag {
+	margin-left: 5px;
+	font-style: normal;
+	font-size: 9px;
+	text-transform: uppercase;
+	color: #f0d27a;
+}
+.ds-tip-set-bonus[data-change='lost'],
+.ds-tip-set-bonus[data-change='lost'] .ds-tip-set-flag {
+	color: #ff8d7c;
 }
 .ds-tip-lore {
 	display: -webkit-box;
@@ -204,8 +225,21 @@
 	text-transform: uppercase;
 	color: #f0d27a;
 }
-.ds-tip-compare .ds-tip-row {
-	font-size: 13px;
+.ds-tip-compare-cols {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: start;
+	column-gap: 8px;
+}
+.ds-tip-change {
+	font-size: 11px;
+	line-height: 1.45;
+}
+.ds-tip-change[data-tone='green'] {
+	color: #5ee07a;
+}
+.ds-tip-change[data-tone='red'] {
+	color: #ff8d7c;
 }
 
 /* the band across the top of a comparison card: solid, so nothing shows through it */
