@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readStringPref, writeStringPref } from '@/lib/uiPrefs';
 import { newClaimId } from '@/lib/offlineClient';
 import type { PetsReply } from '@/lib/offline/pets';
 import { requestPets } from '@/lib/rewardsClient';
@@ -10,6 +11,9 @@ interface PetStoreState {
 	owned: string[];
 	/** The pet that walks the map and does its chore (null when the account has none) */
 	active: string | null;
+	/** The player's Pet helps switch: a helper pet does its chore only while it is on (kept in this browser) */
+	helps: boolean;
+	setHelps: (on: boolean) => void;
 	/** The welcome letter the server still holds (no window shows it any more; `sync` marks it read), or null */
 	letter: PetsReply['letter'];
 	/** Asks the server (once per start of the game): this is also where the special pet is granted */
@@ -24,6 +28,11 @@ interface PetStoreState {
 export const usePetStore = create<PetStoreState>((set, get) => ({
 	owned: [],
 	active: null,
+	helps: readStringPref('petHelps') !== '0',
+	setHelps: (on) => {
+		writeStringPref('petHelps', on ? '1' : '0');
+		set({ helps: on });
+	},
 	letter: null,
 	sync: async () => {
 		const reply = await requestPets(newClaimId(), { action: 'sync' });

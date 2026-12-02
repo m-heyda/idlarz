@@ -86,6 +86,7 @@ import OfflineDialog from '@/components/game/overlays/OfflineDialog';
 import DailyBonusDialog from '@/components/game/overlays/DailyBonusDialog';
 import TutorialGuide from '@/components/game/tutorial/TutorialGuide';
 import { usePetStore } from '@/stores/petStore';
+import PetAutomation from '@/components/game/pets/PetAutomation';
 import GuestChip from '@/components/game/GuestChip';
 
 interface GameAppProps {
@@ -213,6 +214,7 @@ export default function GameApp({ profile, userId, guest = false }: GameAppProps
 			{/* the top bar is z-50, above the window backdrop (z-45): resources stay visible and the menu button toggles. No wrapper with a blur: it would become the containing block of the dock's fixed position */}
 			<GameHeader />
 			<Grid />
+			<PetAutomation running={isHydrated && tabStatus === 'owner' && claim === 'done'} />
 			<FloatingText />
 			<GameWindows />
 			<ClassPickerDialog />

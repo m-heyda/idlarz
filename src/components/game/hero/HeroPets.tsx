@@ -21,6 +21,7 @@ const unlockLine = (pet: PetDef): string => {
 const HeroPets: React.FC = () => {
 	const owned = usePetStore((state) => state.owned);
 	const active = usePetStore((state) => state.active);
+	const helps = usePetStore((state) => state.helps);
 	const shown = PETS.filter((pet) => 'deed' in pet.unlock || owned.includes(pet.id));
 	return (
 		<div className='px-pets'>
@@ -38,6 +39,11 @@ const HeroPets: React.FC = () => {
 							{mine ? (
 								<>
 									<span className='px-pet-note'>{pet.about}</span>
+									{pet.automation && (
+										<label className='px-pet-note'>
+											<input type='checkbox' checked={helps} onChange={(e) => usePetStore.getState().setHelps(e.target.checked)} /> Pet helps
+										</label>
+									)}
 									<button className='px-pet-pick' disabled={active === pet.id} onClick={() => void usePetStore.getState().select(pet.id)}>
 										{active === pet.id ? 'Walking with you' : 'Choose'}
 									</button>
