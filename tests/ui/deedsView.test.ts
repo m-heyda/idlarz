@@ -28,7 +28,7 @@ test('every deed is listed with its tiers, goals ascending and the tier states f
 	);
 	assert.deepEqual(
 		slayer.tiers.map((t) => t.goal),
-		[100, 500, 2500, 10000, 50_000, 250_000, 1_000_000, 5_000_000],
+		[100, 500, 2500, 10000, 25_000, 50_000, 75_000, 100_000],
 	);
 	assert.equal(slayer.cur, 642);
 	assert.equal(slayer.tiers[1].gems, 75, 'gems: 50 for the first tier, 25 more for each further one');
