@@ -1,0 +1,27 @@
+# Version updates. Security updates (the alerts in the Security tab) are separate and are not held back by `ignore` below.
+#
+# Minor and patch updates arrive as one grouped PR a week. Major versions of the framework and the toolchain are never proposed automatically:
+# they are migrations (Next.js, React, TypeScript and ESLint move together with their configs) and are done on purpose, one PR each.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: next
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint-config-next
+        update-types: ['version-update:semver-major']
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
