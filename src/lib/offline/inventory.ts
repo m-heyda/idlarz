@@ -85,7 +85,7 @@ const sizeAt = (packrat: number, prestige: unknown, beltSlots = 0, packrat2 = 0)
 /** A bag brought to `size` slots: it only ever grows (Pack Rat, Deep Pockets, a raised base), never loses an item. */
 const padBag = (bag: BagSlot[], size: number): BagSlot[] => (bag.length >= size ? bag : [...bag, ...Array.from({ length: size - bag.length }, () => null)]);
 
-/** The inventory a save holds: what a ledger starts from the first time, and again for a New Game. */
+/** The inventory a stored save holds: what a ledger without one starts from. Only for a save the server stamped itself, never for an upload. */
 export const inventoryFromCore = (core: Core): Inventory => {
 	const bag = Array.isArray(core.bag) ? (core.bag as BagSlot[]) : starterBag();
 	const lootPity: Record<string, number> = {};
@@ -104,6 +104,19 @@ export const inventoryFromCore = (core: Core): Inventory => {
 		autoSellUpTo: typeof core.autoSellUpTo === 'string' ? core.autoSellUpTo : null,
 	};
 };
+
+/**
+ * The inventory of a game that is just starting: the class's starter gear and the starter bag. `ver` is the new version (above the one it replaces, so the browser takes it).
+ *
+ * @category Saves & Server/Accepting a save
+ * @order 11
+ */
+export const starterInventory = (ver: number, playerClass?: unknown): Inventory => ({
+	ver,
+	packrat: 0,
+	...rebirthKit(undefined, undefined, 0, typeof playerClass === 'string' ? playerClass : undefined),
+	autoSellUpTo: null,
+});
 
 /** The inventory a rebirth leaves: the starter kit (see `rebirthKit`); only the auto-sell filter, a setting, carries over. A newer `ver`, so the browser takes it. */
 export const rebirthInventory = (

@@ -32,7 +32,7 @@
  * | Settings in `localStorage` | cosmetic only | not stored |
  *
  * **Honest limits.** A cheater who stays inside the spending bound (about 3x honest progress) is not caught; flags only record. The save text is not signed; editing localStorage is easy and the server is what is trusted.
- * Gear and bag contents cannot be verified from a save, which is why the server owns them. Gems cannot be raised by a save; the first save of an existing player cannot be delta-checked.
+ * Gear and bag contents cannot be verified from a save, which is why the server owns them and never builds them from an upload. Gems cannot be raised by a save; the first save of an existing player cannot be delta-checked.
  * Tile purchases, building costs, farm and castle upgrades are paid in the browser, not by the server. Monsters and chests are placed by the server ({@link placeTickets}). The level a kill is paid at is not claimed by the client:
  * it comes from the ticket's spawn level and age ({@link levelAtAge}). Enforcing the checks and server-run economy actions are planned (`docs/plan/ROADMAP.md`); the inventory is already the server's.
  *
@@ -47,7 +47,7 @@ import { STARTING_GEMS } from '@/config/economy';
 import { countSave, emptyStats, statsDue } from '@/lib/offline/stats';
 import { grantedSeenAfterSave, settleTrades } from '@/lib/offline/trade';
 import { emptyBank } from '@/lib/offline/tickets';
-import { inventoryFromCore, rebirthInventory, stampInventory } from '@/lib/offline/inventory';
+import { inventoryFromCore, rebirthInventory, stampInventory, starterInventory } from '@/lib/offline/inventory';
 import { seedLedger, subtractTotals, type Ledger, type LedgerRepo } from '@/lib/offline/ledger';
 import { fitParagon, paragonBonusPoints, paragonSpent, type Paragon } from '@/lib/offline/paragon';
 import { ATTR_KEYS, attrsFromCore, clearedAttrs, fitAttrs, levelOfXp, stateWithAttrs, type Attrs } from '@/lib/offline/attrs';
@@ -197,7 +197,7 @@ export const storedToText = (stored: StoredSave): string => {
  * 1. The user id comes from the session cookie only; the body is capped at 600,000 bytes (`SAVE_BODY_MAX`); at most one accepted save per 10 s per account ({@link MIN_SAVE_INTERVAL_MS}).
  * 2. The text must decode (checksum, schema, `sanitizeSave`). The stored copy is rebuilt from the sanitized state; rates and headline numbers are computed on the server (`summarize` in `cloudSave/summary.ts`).
  * 3. `baseRev` must equal the stored `rev` (compare-and-swap) or the answer is `conflict`.
- * 4. The server's inventory (bag, gear, pity, auto-sell) is stamped over the upload before anything is derived (a rebirth wipes it once, a New Game takes the new game's).
+ * 4. The server's inventory (bag, gear, pity, auto-sell) is stamped over the upload before anything is derived; it never comes from an upload (a rebirth wipes it once; the first save and a New Game get the starter kit).
  * 5. The checks of {@link verifyTransition} run, each producing a flag with a policy in {@link FLAG_POLICY}.
  *
  * History: a full copy goes to `save_history` every 30 minutes of the clock; 6 newest + 3 pinned per player (`HISTORY_EVERY_MS`, `HISTORY_KEEP`, `PINNED_KEEP`).
@@ -266,18 +266,25 @@ export const acceptSave = async (
 	if (shopStamped) state = { ...state, prestige: stampedPrestige };
 	const gemsClaimed = state.gems;
 	/**
-	 * The bag, the worn gear, the loot pity and the auto-sell filter are the ledger's: the stored copy carries the server's, whatever the upload
-	 * held. A New Game (the same run's play time going back) starts them again from the new game's own; a ledger without them yet is seeded
-	 * from this save. Everything below (the summary, the checks, the stored copy) is worked out from the stamped state.
+	 * The bag, the worn gear, the loot pity and the auto-sell filter are the ledger's, and **never come from an upload**: the stored copy carries the server's, whatever the upload held.
+	 * The server's own are the ledger's, or (a ledger without them, or one that cannot be read) the stored save's. With neither (the first save, also after a New Game or a season reset), and for a
+	 * New Game (the same run's play time going back to a young game, {@link VERIFY.freshStartSec}), they are the starter kit. Any other save whose play time went back (an older save restored)
+	 * keeps what the server holds. Everything below (the summary, the checks, the stored copy) is worked out from the stamped state.
 	 */
 	const newGame = !!(current && state.prestige.rebirths === current.summary.rebirths && state.playSeconds < current.summary.playSeconds - 1);
 	// A rebirth wipes the gear and the bag: the server's inventory starts again from the starter kit, whatever the upload carried
 	const rebirthed = !!(current && !newGame && state.prestige.rebirths > current.summary.rebirths);
 	// ... unless the server already did it when it ran the rebirth (`/api/rebirth`): the wipe happens once, and what was picked up since stays
 	const serverWiped = ledger?.inv?.rebirth?.to === state.prestige.rebirths;
-	const inventory =
-		ledger?.inv && rebirthed && !serverWiped ? rebirthInventory(ledger.inv, state.merchantUpgrades, state.prestige, state.playerClass) : (ledger?.inv ?? null);
-	if (inventory && !newGame) state = stampInventory(state, inventory);
+	const held = ledger?.inv ?? (current ? inventoryFromCore(current.core as unknown as Record<string, unknown>) : null);
+	const inventory = !ledgers
+		? null
+		: !held || (newGame && state.playSeconds <= VERIFY.freshStartSec)
+			? starterInventory((held?.ver ?? 0) + 1, state.playerClass)
+			: rebirthed && !serverWiped
+				? rebirthInventory(held, state.merchantUpgrades, state.prestige, state.playerClass)
+				: held;
+	if (inventory) state = stampInventory(state, inventory);
 	/**
 	 * The attribute points are the ledger's too: the upload's allocation is replaced by the ledger's before anything is derived (so rates, XP gain and Luck are worked out from the points the server holds). A rebirth or a New Game gives every point back (the
 	 * allocation starts again). An account without a record yet is seeded from this save below (`attrsOut`), which keeps what it has.
@@ -507,7 +514,7 @@ export const acceptSave = async (
 				await ledgers.commit(userId, 0, { ...seedLedger(save, nowMs), ver: 1, stats: counted, legacy: { idols: legacyIdols } });
 			} else if (!current) {
 				// the first save of an account whose game was reset (a New Game, or a season reset): the timers start now, not at the reset,
-				// so the time since the reset is neither "played" spawn time nor an absence; the bag and gear come from this save
+				// so the time since the reset is neither "played" spawn time nor an absence; the bag and gear are the starter kit
 				await ledgers.commit(userId, ledger.ver, {
 					...ledger,
 					ver: ledger.ver + 1,
@@ -519,7 +526,7 @@ export const acceptSave = async (
 					lastKey: null,
 					lastResult: null,
 					combat: null,
-					inv: inventoryFromCore(split.core),
+					inv: inventory,
 					stats: counted,
 					legacy: { ...ledger.legacy, idols: legacyIdols },
 					attrs: attrsOut,
@@ -530,9 +537,8 @@ export const acceptSave = async (
 				/**
 				 * a rebirth or a new game: the map and its monsters start over, so do the tickets, and rolls start again from ordinal 1 in a new run
 				 * (the player's combat starts over too: HP and mana come from the new game, no fight is open)
-				 * (a rebirth wipes gear and bag, see `rebirthed`; a New Game takes the new game's own)
+				 * (a rebirth wipes gear and bag, see `rebirthed`; a New Game starts from the starter kit)
 				 */
-				const inv = newGame || !ledger.inv ? inventoryFromCore(split.core) : (inventory ?? ledger.inv);
 				const next: Ledger = {
 					...ledger,
 					ver: ledger.ver + 1,
@@ -546,7 +552,7 @@ export const acceptSave = async (
 					lastKey: null,
 					lastResult: null,
 					combat: null,
-					inv,
+					inv: inventory,
 					stats: counted,
 					legacy: { ...ledger.legacy, idols: legacyIdols },
 					attrs: attrsOut,
@@ -565,14 +571,14 @@ export const acceptSave = async (
 				JSON.stringify(counted.tradeSince) !== JSON.stringify(ledger.stats.tradeSince) ||
 				counted.goldPeak > ledger.stats.goldPeak
 			) {
-				// the save knows what was granted so far; a ledger from before the inventory moved here takes this save's
+				// the save knows what was granted so far; a ledger from before the inventory moved here takes the stored save's
 				await ledgers.commit(userId, ledger.ver, {
 					...ledger,
 					ver: ledger.ver + 1,
 					// the new-run branch above is the only other writer of this count and only fires when the stored save's count rises: a rebirth whose ledger write lost a race (or threw) would otherwise leave the ledger behind for good
 					rebirths: Math.max(ledger.rebirths, summary.rebirths),
 					grantedSeen: grantedSeenAfterSave(ledger, counted.tradeSince),
-					inv: ledger.inv ?? inventoryFromCore(split.core),
+					inv: ledger.inv ?? inventory,
 					stats: counted,
 					legacy: { ...ledger.legacy, idols: legacyIdols },
 					attrs: attrsOut,

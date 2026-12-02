@@ -5,7 +5,7 @@ import { memoryLedgers } from '../builders';
 import { pickPersisted, type PersistedGame } from '../../src/lib/sanitizeSave';
 import { encodeSave } from '../../src/lib/saveFormat';
 import { acceptSave, type SaveRepo, type StatsRow, type StoredSave, type WorldPart } from '../../src/lib/cloudSave/pipeline';
-import type { ServiceDeps } from '../../src/lib/offline/service';
+import { startNewGame, type ServiceDeps } from '../../src/lib/offline/service';
 import { fightStep, inventoryStep, redeemChest, syncTickets, type Online } from '../../src/lib/offline/online';
 import { applyOp, bagCountOf, inventoryFromCore, parseOp, sellJunkRule, stampInventory } from '../../src/lib/offline/inventory';
 import { countJunk, isJunk } from '../../src/lib/loot/junk';
@@ -40,6 +40,10 @@ const memory = () => {
 			if (world) worlds.set(id, world);
 			stats.set(id, st);
 			return true;
+		},
+		remove: async (id) => {
+			rows.delete(id);
+			worlds.delete(id);
 		},
 		archive: async () => undefined,
 		pin: async () => undefined,
@@ -833,4 +837,73 @@ test('an upgrade the player could not have paid for is refused and records nothi
 	const p = await player(); // 100 gold in the last save
 	assert.equal((await op(p, { action: 'upgrade', id: 'packrat2' })).ok, false);
 	assert.equal(spentOf(p), 0);
+});
+
+// ---------------------------------------------------------------------------------------------------- gear never comes from an upload
+
+/** The same game with gear nobody gave the player: worn, in the bag, and an auto-sell filter. */
+const forge = (state: PersistedGame, playSeconds: number): PersistedGame => ({
+	...state,
+	playSeconds,
+	equipment: { ...state.equipment, head: plainItem('obsidian_helm'), mainHand: plainItem('obsidian_blade') },
+	bag: addDrop(state.bag, { kind: 'gear', item: plainItem('obsidian_cuirass') }).bag,
+});
+const carries = (inv: Inventory) => JSON.stringify([inv.equipment, inv.bag]);
+const noForgery = (m: ReturnType<typeof memory>, id: string) => {
+	assert.doesNotMatch(carries(m.ledgers.get(id)!.inv!), /obsidian/, "the ledger's inventory");
+	assert.doesNotMatch(JSON.stringify([m.rows.get(id)!.core.equipment, m.rows.get(id)!.core.bag]), /obsidian/, 'the stored save');
+};
+
+test('a first save seeds the starter kit, whatever gear it carries', async () => {
+	const p = await player(forge(game(), 1000));
+	noForgery(p.m, p.id);
+	assert.equal(p.inv().equipment.mainHand?.base, 'wooden_sword');
+});
+
+test('an upload with the play time put back restores no gear: the ledger keeps its own', async () => {
+	const state = game();
+	const p = await player(state);
+	const head = plainItem('steel_helm');
+	p.m.ledgers.set(p.id, { ...p.m.ledgers.get(p.id)!, inv: { ...p.inv(), equipment: { ...p.inv().equipment, head }, ver: 5 } });
+	const out = await save(p.m, p.id, forge(state, state.playSeconds - 10), 1, T0 + 2 * MIN);
+	assert.equal(out.kind, 'ok', JSON.stringify(out));
+	noForgery(p.m, p.id);
+	assert.equal(p.inv().equipment.head?.base, 'steel_helm');
+});
+
+test('an upload that looks like a New Game gets the starter kit, never its own gear', async () => {
+	const state = game();
+	const p = await player(state);
+	const out = await save(p.m, p.id, forge(state, 5), 1, T0 + 2 * MIN);
+	assert.equal(out.kind, 'ok', JSON.stringify(out));
+	noForgery(p.m, p.id);
+	assert.equal(p.inv().equipment.mainHand?.base, 'wooden_sword');
+	assert.ok(p.inv().ver > 1, 'a newer inventory, so the browser takes it');
+});
+
+test('the first save after the server removed the game seeds the starter kit', async () => {
+	const state = game();
+	const p = await player(state);
+	await startNewGame({ ledgers: p.m.ledgerRepo, saves: p.m.saves }, p.id, T0 + MIN);
+	const out = await save(p.m, p.id, forge(state, state.playSeconds), 0, T0 + 2 * MIN);
+	assert.equal(out.kind, 'ok', JSON.stringify(out));
+	noForgery(p.m, p.id);
+});
+
+test('a first save while the ledger cannot be read stores the starter kit, so the ledger made later holds it too', async () => {
+	const m = memory();
+	const broken = { load: async () => Promise.reject(new Error('down')), commit: m.ledgerRepo.commit };
+	const out = await acceptSave(m.saves, 'u1', 'Zoë', encodeSave(forge(game(), 1000)), 0, T0, false, broken);
+	assert.equal(out.kind, 'ok', JSON.stringify(out));
+	ok(await syncTickets(m.deps, 'u1', T0 + MIN));
+	noForgery(m, 'u1');
+});
+
+test('a ledger without an inventory takes the one of the stored save, not of the upload', async () => {
+	const state = game();
+	const p = await player(state);
+	p.m.ledgers.set(p.id, { ...p.m.ledgers.get(p.id)!, inv: null });
+	const out = await save(p.m, p.id, forge(state, state.playSeconds + 120), 1, T0 + 2 * MIN);
+	assert.equal(out.kind, 'ok', JSON.stringify(out));
+	noForgery(p.m, p.id);
 });
