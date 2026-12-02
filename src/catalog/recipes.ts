@@ -658,13 +658,11 @@ export const GEAR_RECIPES: Recipe[] = CRAFT_GRADES.flatMap((grade) =>
  * any more: `legacy` hides them, and the typed recipes above replace them.
  */
 export const LEGACY_GEAR_RECIPES: Recipe[] = (['G1', 'G2', 'G3', 'G4'] as const).flatMap((grade) =>
-	(['mainHand', 'offHand'] as const).map(
-		(slot): Recipe => ({
-			...gearRecipe(grade, slot),
-			legacy: true,
-			inputs: gearInputs(grade, slot, undefined, true).filter((i) => 'resource' in i),
-		}),
-	),
+	(['mainHand', 'offHand'] as const).map((slot): Recipe => ({
+		...gearRecipe(grade, slot),
+		legacy: true,
+		inputs: gearInputs(grade, slot, undefined, true).filter((i) => 'resource' in i),
+	})),
 );
 RECIPES.push(...GEAR_RECIPES, ...LEGACY_GEAR_RECIPES);
 

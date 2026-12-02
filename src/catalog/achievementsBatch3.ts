@@ -161,16 +161,14 @@ export const BATCH3_BADGES: Readonly<Record<string, string>> = {
 /** The new tier achievements, in order. */
 export const buildBatch3 = (): AchievementDef[] =>
 	LADDERS.flatMap((l) =>
-		l.steps.map(
-			(s, i): AchievementDef => ({
-				id: `${l.prefix}_${s.min}`,
-				title: `${l.name} ${ROMAN[l.from + i]}`,
-				description: l.text(s.min),
-				when: l.when(s.min),
-				badge: BATCH3_BADGES[l.deed],
-				rewards: { gems: tierGems(l.from + i), points: s.points, ...(s.title ? { titleId: s.title.id, titleName: s.title.name } : {}) },
-			}),
-		),
+		l.steps.map((s, i): AchievementDef => ({
+			id: `${l.prefix}_${s.min}`,
+			title: `${l.name} ${ROMAN[l.from + i]}`,
+			description: l.text(s.min),
+			when: l.when(s.min),
+			badge: BATCH3_BADGES[l.deed],
+			rewards: { gems: tierGems(l.from + i), points: s.points, ...(s.title ? { titleId: s.title.id, titleName: s.title.name } : {}) },
+		})),
 	);
 
 /** Deed id -> the ids of the tiers appended to it. */

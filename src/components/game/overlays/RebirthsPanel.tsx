@@ -75,7 +75,9 @@ const RebirthsPanel: React.FC = () => {
 						: 'No rebirth yet. Your runs are listed here once you start over.'}
 				</p>
 			)}
-			{entries?.map((entry, index) => <Run key={entry.rebirthNo} entry={entry} latest={index === 0} />)}
+			{entries?.map((entry, index) => (
+				<Run key={entry.rebirthNo} entry={entry} latest={index === 0} />
+			))}
 		</div>
 	);
 };

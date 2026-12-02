@@ -8,8 +8,7 @@ import { addTotals, type Ledger } from '@/lib/offline/ledger';
 // What the claimed tiers give against a monster is `masteryBonusesFor` (lib/mastery.ts), applied by the fight and the kill reward.
 
 export type MasteryClaim =
-	| { ok: true; ledger: Ledger; gems: number; tiers: number }
-	| { ok: false; reason: 'unknown' | 'not_reached' | 'already_claimed' | 'out_of_order' };
+	{ ok: true; ledger: Ledger; gems: number; tiers: number } | { ok: false; reason: 'unknown' | 'not_reached' | 'already_claimed' | 'out_of_order' };
 
 /** The gems the tiers `from` (exclusive) to `to` (inclusive, 1-based) of a ladder pay. */
 const gemsOf = (tiers: readonly { gems: number }[], from: number, to: number): number => tiers.slice(from, to).reduce((sum, t) => sum + t.gems, 0);

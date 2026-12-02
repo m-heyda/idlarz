@@ -631,7 +631,8 @@ body {
 	width: calc(24px * var(--s));
 	height: calc(24px * var(--s));
 	border-radius: 50%;
-	background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 28%),
+	background:
+		radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 28%),
 		radial-gradient(circle at 50% 50%, #7a45d8 0, #4a1fa0 62%, #2a0f66 100%);
 	box-shadow:
 		inset 0 0 0 calc(1px * var(--s)) #10042c,

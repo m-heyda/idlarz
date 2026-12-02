@@ -52,7 +52,7 @@ export const decodePng = (file: Buffer): Image => {
 	const height = file.readUInt32BE(20);
 	if (file[24] !== 8 || file[25] !== 6 || file[28] !== 0) throw new Error('only 8-bit RGBA, non-interlaced PNGs are supported');
 	const idat: Buffer[] = [];
-	for (let o = 8; o < file.length; ) {
+	for (let o = 8; o < file.length;) {
 		const length = file.readUInt32BE(o);
 		if (file.toString('latin1', o + 4, o + 8) === 'IDAT') idat.push(file.subarray(o + 8, o + 8 + length));
 		o += 12 + length;
