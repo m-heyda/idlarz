@@ -649,18 +649,19 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 	if (playSeconds === null) return fail('timers');
 
 	// The merchant's goods (optional: older saves get a fresh shelf on the next tick). Every offer is a full item check.
+	// A time below zero (a shelf the server rolled before this game began, which some browsers stored) reads as zero.
 	let merchantStock: MerchantStock | null = null;
 	if (raw.merchantStock !== undefined && raw.merchantStock !== null) {
 		const rawStock = raw.merchantStock;
 		if (!isRecord(rawStock)) return fail('merchant stock');
-		const at = num(rawStock.at, 0, 1e12);
+		const at = num(rawStock.at, -1e12, 1e12);
 		if (at === null || !Array.isArray(rawStock.offers) || rawStock.offers.length > MERCHANT_GOODS.maxOffers) return fail('merchant stock');
 		const offers: ItemInstance[] = [];
 		for (const entry of rawStock.offers) {
 			const item = readInstance(entry);
 			if (typeof item !== 'string') offers.push(item); // an offer that is no longer valid is left off the shelf
 		}
-		merchantStock = { at: Math.min(at, playSeconds), offers };
+		merchantStock = { at: Math.max(0, Math.min(at, playSeconds)), offers };
 	}
 
 	const merchantRefreshes = raw.merchantRefreshes === undefined ? 0 : int(raw.merchantRefreshes, 0, 100_000);
