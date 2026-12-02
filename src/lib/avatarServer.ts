@@ -4,6 +4,7 @@ import { isLaterChapter, needsResetFor } from '@/config/epoch';
 import { earnedAfterReset } from '@/lib/offline/chapter';
 import type { PlayerClassId } from '@/config/playerClasses';
 import { checkAvatar } from '@/lib/authValidation';
+import { readStats } from '@/lib/offline/stats';
 
 // SERVER ONLY. Reads what an account has earned and writes `profiles.avatar_id`, always through the service-role client (the column is not writable by the player, see
 // supabase/migrations/profiles_server_columns.sql). The rule itself is `checkAvatar`.
@@ -22,7 +23,11 @@ export const loadEarnedAchievements = async (db: SupabaseClient, userId: string)
 	const { data, error } = await db.from('player_achievements').select('achievement_id').eq('user_id', userId);
 	if (error) throw new Error(error.message);
 	const rows = (data ?? []).map((row) => String(row.achievement_id));
-	return [...(needsReset ? earnedAfterReset(epoch, rows) : rows), ...extra];
+	// the claimed deed milestones (`dm_*`, kept in the ledger's stats) ride along: they unlock titles (`titleOptions`)
+	const ledger = await db.from('player_ledger').select('stats').eq('user_id', userId).maybeSingle();
+	if (ledger.error) throw new Error(ledger.error.message);
+	const milestones = readStats(ledger.data?.stats).milestonesClaimed;
+	return [...(needsReset ? earnedAfterReset(epoch, rows) : rows), ...milestones, ...extra];
 };
 
 /** The avatar ids this account may pick with `playerClass`: the class's own starters plus the rewards it has earned. */

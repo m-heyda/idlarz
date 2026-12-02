@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS, achievementById } from '@/catalog/achievements';
 import { ADMIN_UNLOCK } from '@/catalog/avatars';
+import { DEED_MILESTONES } from '@/catalog/deedMilestones';
 import { NICK_GOLD, isNickColorId, nickEffectById } from '@/config/nickColors';
 
 /** The stored `profiles.badge_id` that hides the badge completely (null = the default). */
@@ -43,7 +44,7 @@ export interface TitleOption {
 }
 
 /**
- * Badges and titles of a profile. Every achievement has a badge picture, so the badges a player may wear are the achievements it has earned; a title is the `titleId` of an earned achievement.
+ * Badges and titles of a profile. Every achievement has a badge picture, so the badges a player may wear are the achievements it has earned; a title is the `titleId` of an earned achievement or the `title` of a claimed deed milestone.
  * The choice lives on the profile (`badge_id`, `title_id`, written by the server after `checkBadgeChoice`): `null` badge = the default, `BADGE_NONE` = hidden.
  * @category Progression/Badges
  */
@@ -58,6 +59,8 @@ export const titleOptions = (earned: readonly string[]): TitleOption[] => [
 		name: a.rewards.titleName ?? a.title,
 		achievementId: a.id,
 	})),
+	// a claimed deed milestone (its `dm_*` id is in the earned list, see `loadEarnedAchievements`) unlocks its title
+	...DEED_MILESTONES.filter((m) => m.title && earned.includes(m.id)).map((m) => ({ id: m.title!.id, name: m.title!.name, achievementId: m.id })),
 	...(earned.includes(ADMIN_UNLOCK) ? [{ id: ADMIN_TITLE_ID, name: 'Dev', achievementId: ADMIN_UNLOCK }] : []),
 ];
 
