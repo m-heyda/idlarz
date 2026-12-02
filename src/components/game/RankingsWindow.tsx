@@ -132,7 +132,7 @@ const RankingsWindow: React.FC = () => {
 		<GameWindow
 			id='rankings'
 			title='Rankings'
-			width={620}
+			width={660}
 			height={560}
 			bar={<Tabs active={tab} onChange={(id) => setTab(id as RankingBoardId)} items={RANKING_BOARDS.map((entry) => ({ id: entry.id, label: entry.label }))} />}
 		>

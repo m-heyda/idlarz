@@ -5,7 +5,7 @@ import { upgradeBody } from '@/lib/saveUpgrade';
 import { MAX_OWNED_TILES, inRange, ownedRowMajor, tileKey, type World } from '@/utils/world';
 
 /**
- * The save format: one plain text line that is the same in browser storage and in an exported file.
+ * The save format: one plain text line that is the same in browser storage and in the cloud upload.
  *
  *     IDLZ2.<base64 of the UTF-8 JSON>.<8 hex check code>
  *

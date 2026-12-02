@@ -46,6 +46,13 @@ export const CRAFTING = {
 export const CRAFTED_SELL_FACTOR = 0.05;
 
 /**
+ * Grades whose crafted pieces sell for another share than `CRAFTED_SELL_FACTOR`. Steel (G4): with the Ember shop's Clean Forge and Masterwork every Steel craft is rare, and at 5% four of its recipes sold for more than a discounted craft costs (tests/crafting/forge.test.ts).
+ *
+ * @category Economy/Crafting
+ */
+export const CRAFTED_SELL_FACTOR_BY_GRADE: Record<string, number> = { G4: 0.04 };
+
+/**
  * The enchant craft (IDL-120): at the workbench a piece of gear in the bag gets one affix **rerolled** (a new affix of another group, a fresh roll) or **added** (up to the most its rarity carries). It takes Ichor from the crafting stash
  * (distilled at the workbench from the Corrupted Core of the Blight's Core Siphon; without it the button says "Needs Ichor: distil it from Corrupted Core"). Intelligence leans the new roll up like a gear craft does, and the roll is sealed on its own counter (`craft.ordEnchant`), so it never shifts the pieces
  * the gear crafts roll. Named legendaries cannot be enchanted.

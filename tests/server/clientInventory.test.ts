@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { api, freshGame, setResources, store } from '../helpers';
+import { api, freshGame, rawSnapshot, setResources, store } from '../helpers';
 import { emptyBag, addDrop, stackOf } from '../../src/lib/inventory';
 import { plainItem, sellValueOf } from '../../src/lib/itemInstance';
 import { sellPayout } from '../../src/utils/game/merchant';
 import { applyOp, parseOp } from '../../src/lib/offline/inventory';
 import { requestSync } from '../../src/lib/rewardsClient';
+import { sanitizeSave } from '../../src/lib/sanitizeSave';
 import type { Inventory, InventoryReply } from '../../src/lib/offline/types';
 import type { BagSlot } from '../../src/types/game';
 
@@ -290,6 +291,23 @@ test('every online request says which inventory version the browser holds, once 
 		await settle();
 		assert.equal(calls[1].body.invVer, 12);
 		calls[1].answer(200, {});
+	} finally {
+		restore();
+	}
+});
+
+test('a shelf the server rolled longer ago than this game has been played is stored with a time of zero, so the save still reads', async () => {
+	freshGame();
+	store.setState({ playSeconds: 10, invVer: 3 });
+	const calls = held();
+	try {
+		assert.equal(api().refreshMerchantStock(), true);
+		await settle();
+		const shelf = { offers: [], at: 900, paid: 0, refresh: { windowAt: 0, freeUsed: 1, lastAt: 1000, paidAt: 0 }, charged: 0 };
+		calls[0].answer(200, { ok: true, gold: 0, count: 0, inv: serverInv({ ver: 4 }), serverNowSec: 1000, shelf });
+		await settle();
+		assert.equal(api().merchantStock?.at, 0);
+		assert.equal(sanitizeSave(rawSnapshot()).ok, true);
 	} finally {
 		restore();
 	}

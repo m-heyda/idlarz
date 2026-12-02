@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { api, freshGame, growTo, store, gridCells } from '../helpers';
+import { api, growTo, store, gridCells } from '../helpers';
 import { pickPersisted, type PersistedGame } from '../../src/lib/sanitizeSave';
 import { SAVE_PREFIX, SAVE_SCHEMA, decodeSave, encodeSave, packBody, sealWire } from '../../src/lib/saveFormat';
 import { createSaveStorage, type KeyValue } from '../../src/lib/saveStorage';
@@ -246,29 +246,6 @@ test('persistent storage is requested once, after the first successful save', as
 	}
 	assert.equal(asked, 1);
 	assert.equal((await s.info()).persisted, true);
-});
-
-test('import replaces the save, keeps the old one as backup and blocks later autosaves', async () => {
-	const mine = playedGame();
-	freshGame();
-	const other: PersistedGame = structuredClone(pickPersisted(api()));
-	const { kv, data } = fakeKv({ [KEY]: encodeSave(mine) });
-	const s = createSaveStorage({ kv });
-	await s.storage.getItem('x');
-	s.markReady();
-	await s.storage.setItem('x', wrap(mine));
-
-	s.commitImport(other);
-	const backup = decodeSave(data.get(BACKUP)!);
-	assert.ok(backup.ok);
-	assert.deepEqual(backup.ok && backup.state.tiles, mine.tiles);
-	const stored = decodeSave(data.get(KEY)!);
-	assert.ok(stored.ok);
-	assert.deepEqual(stored.ok && stored.state.tiles, other.tiles);
-
-	s.flush(); // the running game's pending write must not undo the import
-	const after = decodeSave(data.get(KEY)!);
-	assert.deepEqual(after.ok && after.state.tiles, other.tiles);
 });
 
 test('reset removes the save, the backup and the damaged copy', async () => {

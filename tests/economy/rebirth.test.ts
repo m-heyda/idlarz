@@ -5,6 +5,7 @@ import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '../../src/config/castle';
 import { CLICK_LADDER, INITIAL_RESOURCES, STARTING_GEMS } from '../../src/config/economy';
 import { biomesOnLand } from '../../src/lib/discovery';
 import { EMBER_RETIRED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../../src/config/rebirth';
+import { emberLockedBy } from '../../src/utils/game/emberEffects';
 import { calculateTileCost } from '../../src/utils/game/costs';
 import { castleUpgradeDuration } from '../../src/utils/game/castle';
 import { effectiveTileDiscount, tileDiscountCap, emberGain, rebirthStatus, emberSpent, emberUpgradeCost, emberIncomeBonus } from '../../src/utils/game/rebirth';
@@ -145,6 +146,10 @@ test('the shop: cost curve, max level, not enough points, validated ids', () => 
 		const before = api().prestige.legacyPoints;
 		if (EMBER_RETIRED.has(id)) {
 			assert.equal(api().buyEmberUpgrade(id), false, `${id} is retired and cannot be bought`);
+			continue;
+		}
+		if (emberLockedBy(api().prestige, id)) {
+			assert.equal(api().buyEmberUpgrade(id), false, `${id} waits for another upgrade`);
 			continue;
 		}
 		assert.equal(api().buyEmberUpgrade(id), true);

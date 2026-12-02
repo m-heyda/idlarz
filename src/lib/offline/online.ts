@@ -80,7 +80,7 @@ import { judgeRebirth } from '@/lib/cloudSave/serverRebirth';
 import { prestigeOfCore } from '@/lib/offline/prestigeOfCore';
 import { mergeJunkStacks } from '@/lib/offline/junkMerge';
 import { gemCraftOf } from '@/config/gemShop';
-import { craftLuckBonus } from '@/utils/game/merchant';
+import { craftForge, craftLuckBonus } from '@/utils/game/merchant';
 import { keepCandidates, keepSlots, resolveKeep, type KeepRef } from '@/lib/rebirthKeep';
 import { claimAchievement, claimAllAchievements, reportOf, settleAchievements, type AchievementUnlock } from '@/lib/offline/achievements';
 import { bestiaryOf } from '@/lib/offline/stats';
@@ -500,6 +500,7 @@ export const craftStep = (deps: ServiceDeps, userId: string, key: string, reques
 			userId,
 			luck: ctx.stored.summary.derived.luck + craftLuckBonus(prestigeOfCore(ctx.stored.core)), // Artisan's Eye (Ember shop): crafted gear only
 			intelligence: ctx.stored.summary.derived.intelligence ?? 0,
+			forge: craftForge(prestigeOfCore(ctx.stored.core)),
 			xpPct: ctx.stored.summary.derived.idol?.craftXpPct ?? 0,
 			limits: { prestige: prestigeOfCore(ctx.stored.core), gemCraft: gemCraftOf(ledger.gemShop.bought) }, // Ember shop from the last accepted save, Gem shop from the ledger
 		};

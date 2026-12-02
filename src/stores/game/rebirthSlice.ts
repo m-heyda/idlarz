@@ -9,6 +9,7 @@ import { ATTR_KEYS, attributeBudget } from '@/lib/offline/attrs';
 import type { Paragon } from '@/lib/offline/paragon';
 import { calculateCombatStats, calculateLevel, rebirthPoints, totalStatPoints } from '@/utils/game/character';
 import { calculateResourceRates } from '@/utils/game/income';
+import { emberLockedBy } from '@/utils/game/emberEffects';
 import { rebirthStatus, emberUpgradeCost } from '@/utils/game/rebirth';
 import { maxHp, maxMana } from '@/lib/combat';
 import { gearIncome } from '@/lib/gearEconomy';
@@ -22,7 +23,7 @@ import type { CharacterSync } from './characterSync';
 import audioManager from '@/utils/audioManager';
 
 /** Shop upgrades whose effect is part of the income formula */
-const INCOME_UPGRADES: ReadonlySet<string> = new Set(['overseer', 'skinner', 'startgold', 'decree']);
+const INCOME_UPGRADES: ReadonlySet<string> = new Set(['overseer', 'treasury', 'skinner', 'startgold', 'decree']);
 
 export const createRebirthSlice = (set: GameSet, get: GameGet, inv: InventorySync, chests: ChestSync, character: CharacterSync) => ({
 	resetGame: () => {
@@ -123,6 +124,7 @@ export const createRebirthSlice = (set: GameSet, get: GameGet, inv: InventorySyn
 		if (!def || EMBER_RETIRED.has(id)) return false; // the retired quest upgrades cannot be bought
 		const level = state.prestige.upgrades[id] ?? 0;
 		if (level >= def.maxLevel) return false;
+		if (emberLockedBy(state.prestige, id)) return false; // Masterwork waits for Clean Forge
 		if (def.maxLevel === 1 && state.prestige.grants?.includes(id)) return false; // a one-time upgrade granted for free is already owned
 		const cost = emberUpgradeCost(id, level);
 		if (state.prestige.legacyPoints < cost) return false;
@@ -136,7 +138,7 @@ export const createRebirthSlice = (set: GameSet, get: GameGet, inv: InventorySyn
 		set({
 			prestige,
 			...(grow.length ? { bag: [...state.bag, ...grow] } : {}),
-			// the shop levels that change the income (Overseer, Master Skinner, Starting Treasury, Imperial Decree) show in the rates at once
+			// the shop levels that change the income (Overseer, Royal Treasury, Master Skinner, Starting Treasury, Imperial Decree) show in the rates at once
 			...(INCOME_UPGRADES.has(id)
 				? {
 						resourceRates: calculateResourceRates(

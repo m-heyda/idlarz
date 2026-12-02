@@ -3,7 +3,7 @@ import { RECIPES, RECIPE_BY_ID, type Recipe } from '@/catalog/recipes';
 import type { ItemInstance } from '@/types/game';
 import { CRAFTING } from '@/config/crafting';
 import { addDrop } from '@/lib/inventory';
-import { rollGear } from '@/lib/craftGear';
+import { rollGear, type CraftForge } from '@/lib/craftGear';
 import { sealedRng } from '@/lib/offline/seal';
 import {
 	craftBatchLimit,
@@ -45,6 +45,8 @@ export interface CraftEnv {
 	userId: string;
 	luck: number;
 	intelligence: number;
+	/** Clean Forge and Masterwork (Ember shop, from the last accepted save) */
+	forge?: CraftForge;
 	/** % more crafting XP from the Blossom Shrine (the Idol of the orchard), from the last accepted save */
 	xpPct?: number;
 	/** What raises the crafting limits and discounts (Ember shop from the last accepted save, Gem shop from the ledger): the batch run time and, at queue time, the speed, slots and cost */
@@ -186,7 +188,7 @@ const deliverGear = (inv: Inventory, craft: CraftState, index: number, nowMs: nu
 	let n = 0;
 	for (const want = finishedOf(entry, nowMs, env.limits); n < want; n++) {
 		const rng = sealedRng(env.secret, env.userId, 0, 'craft', craft.ord + n + 1);
-		const rolled = rollGear(target, { craftLevel, luck: env.luck, intelligence: env.intelligence, pity }, rng);
+		const rolled = rollGear(target, { craftLevel, luck: env.luck, intelligence: env.intelligence, pity, forge: env.forge }, rng);
 		if (!rolled) break;
 		const added = addDrop(bag, { kind: 'gear', item: rolled.item });
 		if (added.overflow > 0) break;

@@ -91,7 +91,7 @@ const ResourceTrays: React.FC = () => {
 };
 
 /**
- * The top bar of the game screen drawn with the design system: the resource trays in the middle and on the right the Kingdom overview, the Changelog and the game menu (settings, save, export). The hero's portrait, the Gem shop and the windows are in the dock.
+ * The top bar of the game screen drawn with the design system: the resource trays in the middle and on the right the Kingdom overview, the Changelog and the game menu (settings, save). The hero's portrait, the Gem shop and the windows are in the dock.
  */
 const HudTopBar: React.FC = () => {
 	const settingsOpen = useUiStore((state) => state.settingsOpen);
@@ -106,7 +106,7 @@ const HudTopBar: React.FC = () => {
 					<GlyphButton glyph='✎' label='Changelog: what is new' active={changelogOpen} onClick={() => useWindowStore.getState().toggleWindow('changelog')} />
 					<GlyphButton
 						glyph='⚙'
-						label='Game menu: settings, save, export'
+						label='Game menu: settings, save'
 						active={settingsOpen}
 						// data-ctx-anchor: a second click closes the dropdown instead of reopening it
 						data-ctx-anchor=''

@@ -60,6 +60,7 @@ export const REBIRTH = {
  * - **Build time**: Master Builders (castle), Mason's Guild (buildings) and Shrine Keepers (Idols), each -5% per level; together with the Dwarf Statue the cut never passes 60%.
  * - **One-time purchases** (one level): Potion Reflex (auto-potion, was a free unlock after the first rebirth; players who already rebirthed keep it), Eternal Vigil (away income 100% and 72 h away time) and Imperial Decree (the castle bonus counts double).
  * - **Start of a run**: Starting Treasury (base gold per second at the start of every run: 1, 5, 10, 20, 35) and Provisions (a starting bundle per level).
+ * - **Ascension** (end-game goals, first levels 400 to 5,000 Embers, about a million in all): Royal Treasury (income), Warlord (physical and magic damage), Golden Age (Luck), Merchant Prince (sell gold), Grand Artisan (crafted-gear Luck) and Deep Vein (hits per rock click), each adding into the bracket of its cheaper Ember twin; then Clean Forge and Masterwork, which take common and uncommon out of gear crafts (see {@link craftRaritiesOf}).
  * - **Retired** (`EMBER_RETIRED`): Quest Rarity and Quest Slots belonged to a quest system that was dropped (2026-12-01). Their ids shipped, so they stay in this table (saves are append-only), but the shop hides them, `buyEmberUpgrade` refuses them and `emberEffect` counts them as 0.
  * Thrift shares the tile-discount cap with Charisma and Bulk Discount; buildings take Thrift only.
  *
@@ -356,6 +357,63 @@ export const EMBER_UPGRADES = {
 		costGrowth: 2,
 		effectPerLevel: 1, // retired (no quests): kept only because the id shipped
 	},
+	// Ascension: the end-game goals, about a million Embers in all. Each one adds into the bracket of its Ember twin above, so none multiplies on top.
+	treasury: {
+		label: 'Royal Treasury',
+		maxLevel: 20,
+		baseCost: 600,
+		costGrowth: 1.3,
+		effectPerLevel: 0.02, // +2% income from every resource but XP per level, added to the Foreman and the Overseer
+	},
+	warlord: {
+		label: 'Warlord',
+		maxLevel: 20,
+		baseCost: 400,
+		costGrowth: 1.3,
+		effectPerLevel: 3, // +3% physical and magic damage per level, added to Brawn and Sorcery
+	},
+	goldenage: {
+		label: 'Golden Age',
+		maxLevel: 15,
+		baseCost: 600,
+		costGrowth: 1.35,
+		effectPerLevel: 4, // +4 Luck per level, added to Fortune
+	},
+	merchantprince: {
+		label: 'Merchant Prince',
+		maxLevel: 10,
+		baseCost: 800,
+		costGrowth: 1.45,
+		effectPerLevel: 0.05, // +5% gold from everything you sell per level, added to Master Haggler
+	},
+	grandartisan: {
+		label: 'Grand Artisan',
+		maxLevel: 10,
+		baseCost: 800,
+		costGrowth: 1.45,
+		effectPerLevel: 3, // +3 Luck on crafted gear per level, added to Artisan's Eye
+	},
+	deepvein: {
+		label: 'Deep Vein',
+		maxLevel: 3,
+		baseCost: 5000,
+		costGrowth: 3,
+		effectPerLevel: 1, // +1 hit per click on a rock per level, added to Mining Power
+	},
+	cleanforge: {
+		label: 'Clean Forge',
+		maxLevel: 5,
+		baseCost: 1000,
+		costGrowth: 1.6,
+		effectPerLevel: 0.2, // -20% of the chance of a COMMON piece from a gear craft per level: never common at level 5
+	},
+	masterwork: {
+		label: 'Masterwork',
+		maxLevel: 5,
+		baseCost: 5000,
+		costGrowth: 1.7,
+		effectPerLevel: 0.2, // -20% of the chance of an UNCOMMON piece per level, rare becomes possible: Hide, Iron and Steel craft rare only at level 5. Needs Clean Forge full (`EMBER_REQUIRES`)
+	},
 } as const;
 
 /**
@@ -363,6 +421,9 @@ export const EMBER_UPGRADES = {
  * Never remove an id from `EMBER_UPGRADES` (`tests/fixtures/saves/released-ids.json` is append-only).
  */
 export const EMBER_RETIRED: ReadonlySet<string> = new Set(['questrarity', 'questslots']);
+
+/** An upgrade that can only be bought once another one is at its maximum: Masterwork needs Clean Forge (`emberLockedBy`). */
+export const EMBER_REQUIRES: Readonly<Partial<Record<keyof typeof EMBER_UPGRADES, keyof typeof EMBER_UPGRADES>>> = { masterwork: 'cleanforge' };
 
 /** The generation of the Ember shop. New accounts start at it; an account from before the rework has none until the shop migration moves it (refunds its Embers and grants what it had for free). */
 export const SHOP_VERSION = 2;

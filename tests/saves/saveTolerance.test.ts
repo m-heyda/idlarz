@@ -50,6 +50,12 @@ test('unknown keys are ignored: on the save, on a land entry, on a merchant stoc
 	assert.equal('somethingFromTheFuture' in state, false);
 });
 
+test('a shelf rolled before the game started (a time below zero) reads as zero; a time that is no number is still refused', () => {
+	const state = load((r) => (r.merchantStock = { at: -46.5, offers: [] }));
+	assert.equal(state.merchantStock?.at, 0);
+	assert.equal(sanitizeSave({ ...game(), merchantStock: { at: 'soon', offers: [] } }).ok, false);
+});
+
 test('unknown ids are dropped: upgrades, animals, loot tables (the rest of the save stays)', () => {
 	const state = load((r) => {
 		r.merchantUpgrades = { haggler: 2, retiredPerk: 4 };

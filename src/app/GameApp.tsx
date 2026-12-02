@@ -59,14 +59,12 @@ import FloatingText from '@/components/game/FloatingText';
 import ClassPickerDialog from '@/components/game/ClassPickerDialog';
 import AvatarDialog from '@/components/game/AvatarDialog';
 import BadgeDialog, { useBadgeChoice } from '@/components/game/BadgeDialog';
-import SaveMenuDialog from '@/components/game/overlays/SaveMenuDialog';
 import SettingsDialog from '@/components/game/overlays/SettingsDialog';
 import RebirthDialog from '@/components/game/overlays/RebirthDialog';
 import GemShopDialog from '@/components/game/overlays/GemShopDialog';
 import { useSettingsStore } from '@/stores/settingsStore';
 import TabLockOverlay from '@/components/game/overlays/TabLockOverlay';
 import { useSingleTab } from '@/hooks/useSingleTab';
-import { useCtrlSequence } from '@/hooks/useCtrlSequence';
 import { useUiStore } from '@/stores/uiStore';
 import { useGlobalContextMenu } from '@/hooks/useGlobalContextMenu';
 import ContextMenu from '@/components/game/ContextMenu';
@@ -115,7 +113,7 @@ interface GameAppProps {
  *
  * **Persistence.** `persist` + `saveStorage`: state objects are kept as-is in memory and encoded to one line of text only when written (debounced 2 s, and synchronously on `pagehide`). On start the storage reads `current` (or `backup`, or the old IndexedDB vault once),
  * decodes and validates it with `sanitizeSave`, `merge` rebuilds rates and sets `isHydrated`; `onRehydrateStorage` then enables writing. The initial in-memory world is a fixed placeholder (so the server render and the first client render match);
- * a player without a save gets a random start in `merge`. The browser copy is a cache and the export path; the account holds the verified copy.
+ * a player without a save gets a random start in `merge`. The browser copy is a cache; the account holds the verified copy.
  *
  * @title The tick loop and persistence
  * @category Architecture/The loop
@@ -126,7 +124,6 @@ export default function GameApp({ profile, userId, guest = false }: GameAppProps
 	const tick = useGameStore((state) => state.tick);
 	const isHydrated = useGameStore((state) => state.isHydrated);
 	const { status: tabStatus, takeOver } = useSingleTab();
-	const toggleSaveMenu = useUiStore((state) => state.toggleSaveMenu);
 	const loadSettings = useSettingsStore((state) => state.load);
 	useEffect(() => loadSettings(), [loadSettings]);
 	// the badge and title the account shows are loaded with the game, not on the first open of the Character window (IDL-301: the tester badge used to appear late)
@@ -150,8 +147,6 @@ export default function GameApp({ profile, userId, guest = false }: GameAppProps
 		applyServerInventory(boot.current.inv ?? undefined);
 		boot.current = null;
 	}, [isHydrated, applyServerInventory]);
-	// Hidden shortcut: Control x5 within 2.5 s opens the save tools (export / import / reset)
-	useCtrlSequence(5, 2500, toggleSaveMenu);
 	// Chest rewards queue in the ui store (one notice per chest, each with its own timer)
 	const chestNotices = useUiStore((state) => state.chestNotices);
 	const dismissChestNotice = useUiStore((state) => state.dismissChestNotice);
@@ -222,7 +217,6 @@ export default function GameApp({ profile, userId, guest = false }: GameAppProps
 			<BadgeDialog />
 			<LevelUpNotification />
 			<LoadingScreen />
-			<SaveMenuDialog />
 			<SettingsDialog />
 			<RebirthDialog />
 			<GemShopDialog />
