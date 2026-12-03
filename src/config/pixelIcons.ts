@@ -12,6 +12,7 @@
 // Sprites are drawn at native size and must be displayed at 1x / integer scales with
 // `image-rendering: pixelated`.
 import { ITEM_ART_SIZE, ITEM_ICON_SIZE, ITEM_ICONS } from './itemIcons';
+import { HARD_LIMITS } from './limits';
 
 const PIXEL_ICON_DIR = '/pixel/icons';
 const ITEM_ART_DIR = '/pixel/items';
@@ -67,7 +68,7 @@ const BASE_ICON_SIZES = {
 	menu_rankings: [64, 64], // the stone slab with the red and gold medal (the Rankings button): the clean slab of the other menu buttons with the medal on it
 	comp_glass_vial: [40, 40],
 	comp_cured_leather: [40, 40], // the leather roll (cut from the reuse pool, 40 px)
-	comp_plank_bundle: [40, 40], // the plank (cut from the reuse pool, 40 px)
+	comp_plank_bundle: [40, 40], // the tied bundle of planks (Sprite Fusion, 32 px padded to 40)
 	comp_arcane_essence: [40, 40], // the pink potion (reuse pool art, 40 px): the base of the magic potions
 	// refined crafting components (crafting rework 2026-11-19): ingots, cut gems, tools, extracts; recoloured or resampled from the supplied sprites
 	comp_copper_ingot: [40, 40],
@@ -85,6 +86,12 @@ const BASE_ICON_SIZES = {
 	comp_polish_cloth: [40, 40],
 	comp_stone_block: [40, 40],
 	comp_cloth_bolt: [40, 40],
+	comp_fine_cloth: [40, 40],
+	comp_plank_crate: [40, 40],
+	comp_plank_pallet: [40, 40], // two plank bundles on a drawn pallet base
+	comp_leather_stack: [40, 40],
+	comp_leather_bale: [40, 40],
+	comp_dark_powder: [40, 40],
 	comp_herb_extract: [40, 40],
 	comp_fungal_extract: [40, 40],
 	comp_vital_extract: [40, 40],
@@ -165,7 +172,7 @@ const BASE_ICON_SIZES = {
 	equip_feet: [40, 40],
 	equip_ring: [40, 40],
 	// monsters: 2-frame idle sheets (frame width x 2)
-	// castles: castle_1..castle_10 (one per upgrade level) and castle_skin_1..14 (premium skins, sold in the Gem shop: `config/castleSkins.ts`) live in public/pixel/castles.
+	// castles: castle_1..castle_15 (one per upgrade level; 11-15 are the Castle Expansion levels) and castle_skin_1..14 (premium skins, sold in the Gem shop: `config/castleSkins.ts`) live in public/pixel/castles.
 	// 64px, drawn centred on the 48px castle tile so they spill 8px over the neighbours.
 	castle_1: [64, 64],
 	castle_2: [64, 64],
@@ -177,6 +184,11 @@ const BASE_ICON_SIZES = {
 	castle_8: [64, 64],
 	castle_9: [64, 64],
 	castle_10: [64, 64],
+	castle_11: [64, 64],
+	castle_12: [64, 64],
+	castle_13: [64, 64],
+	castle_14: [64, 64],
+	castle_15: [64, 64],
 	castle_skin_1: [64, 64],
 	castle_skin_2: [64, 64],
 	castle_skin_3: [64, 64],
@@ -348,7 +360,8 @@ export const BIOME_PIXEL_ICONS: Record<string, PixelIconName | undefined> = {
 	coast: 'biome_coast',
 };
 
-export const castleIconName = (level: number): PixelIconName => `castle_${Math.max(1, Math.min(10, Math.floor(level)))}` as PixelIconName;
+export const castleIconName = (level: number): PixelIconName =>
+	`castle_${Math.max(1, Math.min(HARD_LIMITS.castleMaxLevel, Math.floor(level)))}` as PixelIconName;
 
 /**
  * Art-only resources for a later end-game / rebirth system. They are NOT in `Resources` or

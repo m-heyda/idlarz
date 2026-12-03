@@ -14,11 +14,11 @@ export const COMPONENT_ICONS: Record<string, PixelIconName> = {
 	glass_vial: 'comp_glass_vial',
 	cured_leather: 'comp_cured_leather',
 	plank_bundle: 'comp_plank_bundle',
-	plank_crate: 'comp_plank_bundle',
-	plank_pallet: 'comp_plank_bundle',
-	leather_stack: 'comp_cured_leather',
-	leather_bale: 'comp_cured_leather',
-	dark_powder: 'comp_gem_grit',
+	plank_crate: 'comp_plank_crate',
+	plank_pallet: 'comp_plank_pallet',
+	leather_stack: 'comp_leather_stack',
+	leather_bale: 'comp_leather_bale',
+	dark_powder: 'comp_dark_powder',
 	arcane_essence: 'comp_arcane_essence',
 	copper_ingot: 'comp_copper_ingot',
 	copper_nails: 'comp_copper_nails',
@@ -35,6 +35,7 @@ export const COMPONENT_ICONS: Record<string, PixelIconName> = {
 	polish_cloth: 'comp_polish_cloth',
 	stone_block: 'comp_stone_block',
 	cloth_bolt: 'comp_cloth_bolt',
+	fine_cloth: 'comp_fine_cloth',
 	herb_extract: 'comp_herb_extract',
 	fungal_extract: 'comp_fungal_extract',
 	vital_extract: 'comp_vital_extract',
@@ -61,11 +62,15 @@ const gearIcon = (grade: string, slot: string, type?: string): PixelIconName => 
 	return base ? itemIconName(base) : 'food';
 };
 
+/** The picture of a crafting component. An ingredient (also one the workbench makes: skill cores, Ichor, War Medals) wears the picture of the junk it came from (`ing_blood` -> `art_junk_blood`). */
+const componentIcon = (id: string): PixelIconName =>
+	COMPONENT_ICONS[id] ?? (INGREDIENT_BY_ID.has(id) ? (`art_${INGREDIENT_BY_ID.get(id)!.junkId}` as PixelIconName) : 'comp_glass_vial');
+
 export const recipeIcon = (recipe: Recipe): PixelIconName =>
 	'item' in recipe.output
 		? itemIconName(ITEM_CATALOG[recipe.output.item])
 		: 'component' in recipe.output
-			? (COMPONENT_ICONS[recipe.output.component] ?? 'comp_glass_vial')
+			? componentIcon(recipe.output.component)
 			: gearIcon(recipe.output.gear.grade, recipe.output.gear.slot, recipe.output.gear.type);
 
 /** The picture file of a recipe's result. */
@@ -75,6 +80,4 @@ export const recipeIconUrl = (recipe: Recipe): string => pixelIconSrc(recipeIcon
 export const resourceIconUrl = (key: string): string => pixelIconSrc((RESOURCE_PIXEL_ICONS[key] ?? 'menu_bag_scroll') as PixelIconName);
 
 /** The picture file of a crafting component. */
-export const componentIconUrl = (id: string): string =>
-	// an ingredient wears the picture of the junk it came from (`ing_blood` -> `art_junk_blood`)
-	pixelIconSrc(COMPONENT_ICONS[id] ?? (INGREDIENT_BY_ID.has(id) ? (`art_${INGREDIENT_BY_ID.get(id)!.junkId}` as PixelIconName) : 'comp_glass_vial'));
+export const componentIconUrl = (id: string): string => pixelIconSrc(componentIcon(id));

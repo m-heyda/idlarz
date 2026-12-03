@@ -30,8 +30,8 @@ One name per picture, grouped by what it is. Biomes, terrain atlases and ground 
 | [Armor](armor.md) | 174 | 95 | 27 | 52 |
 | [Accessories](accessories.md) | 53 | 45 | 8 | 0 |
 | [Monsters](monsters.md) | 73 | 73 | 0 | 0 |
-| [Buildings](buildings.md) | 109 | 39 | 32 | 38 |
-| [Resources](resources.md) | 133 | 99 | 9 | 25 |
+| [Buildings](buildings.md) | 114 | 44 | 32 | 38 |
+| [Resources](resources.md) | 145 | 105 | 9 | 31 |
 | [Map details](map-details.md) | 303 | 53 | 1 | 249 |
 | [UI](ui.md) | 112 | 102 | 5 | 5 |
 | [Portraits](portraits.md) | 58 | 52 | 6 | 0 |

@@ -438,7 +438,7 @@ export const CRAFT_GRADES = Object.keys(GEAR_UNLOCK) as CraftGrade[];
  * What a gear recipe takes. A grade has a **value** (the gold worth, at merchant prices, of a recipe of weight 1); a slot's weight scales it. The G1 starter gear is raw merchant resources by the slot's family (weapons and shields wood and stone, armour hide, coal and
  * food, trinkets stone, coal and wood). **From G2 up the value is carried by components** (IDL-397): Plank Bundles for weapons and trinkets, Cured Leather for armour and cloaks, as the bundle (Hide), the crate of ten (Iron, Steel) or the pallet of twenty crates (Knight and above),
  * `GEAR_PART_SIZE`, so a piece asks for 6 to 300 of one size and never for thousands of raw wood. On top of that come the extracts of the Extractors (Gear tier Iron up, `GEAR_EXTRACTS`) and the **refined components** of the grade (`GEAR_REFINED`): ingots for weapons and armor (copper, iron,
- * steel, silver, gold, the Obsidian Edge), Cloth Bolts for cloaks, cut gems and a precious ingot for jewelry, and one fire drop in a G6+ ring or amulet. The value is **1.25 x the mean sell value of what the grade makes at the top of its item level window** (measured by `npm run craft-sim`,
+ * steel, silver, gold, the Obsidian Edge), Cloth Bolts for cloaks (Fine Cloth from the Knight grade up), Stone Blocks for shields and mauls from Hide to Runed (`GEAR_MASONRY`), cut gems and a precious ingot for jewelry, and one fire drop in a G6+ ring or amulet. The value is **1.25 x the mean sell value of what the grade makes at the top of its item level window** (measured by `npm run craft-sim`,
  * gated there and in tests/crafting/gearRecipes.test.ts), so a craft always costs more than the piece sells for, whatever the crafting level, Luck or Intelligence: crafting is a resource sink and never a gold printer. The XP of G1 to G5 is sized so a grade takes about 35 to 75 pieces to climb to the next grade's unlock. From G6 up the cost per piece is held at the sell value of the piece (a floor), so the XP carries the pace instead (owner 2026-12-01, IDL-410): a casual player (3 visits a day, about 100 M gold a day) reaches crafting level 80 in about four months (`Days per level` in docs/generated/craft-sim.md). G8 unlocks at the last level, so its XP only keeps it above G7's.
  */
 type Family = 'weapon' | 'armour' | 'trinket';
@@ -545,10 +545,10 @@ const GEAR_REFINED = {
 		G2: [refined('cloth_bolt', 2)],
 		G3: [refined('cloth_bolt', 3)],
 		G4: [refined('cloth_bolt', 4), refined('silver_ingot', 1)],
-		G5: [refined('cloth_bolt', 6), refined('silver_ingot', 2)],
-		G6: [refined('cloth_bolt', 8), refined('gold_ingot', 2)],
-		G7: [refined('cloth_bolt', 10), refined('gold_ingot', 3)],
-		G8: [refined('cloth_bolt', 12), refined('gold_ingot', 4)],
+		G5: [refined('fine_cloth', 2), refined('silver_ingot', 2)],
+		G6: [refined('fine_cloth', 3), refined('gold_ingot', 2)],
+		G7: [refined('fine_cloth', 4), refined('gold_ingot', 3)],
+		G8: [refined('fine_cloth', 4), refined('gold_ingot', 4)],
 	},
 	/** The metal of a trinket, by grade (the gem is in `TRINKET_GEM`) */
 	trinket: {
@@ -560,6 +560,10 @@ const GEAR_REFINED = {
 		G8: [refined('gold_ingot', 4)],
 	},
 } as const satisfies Record<string, Partial<Record<CraftGrade, readonly RecipeInput[]>>>;
+/** Stone Blocks in the two heavy pieces that have stone in them: a shield's boss and rim, a maul's head. By grade, Hide to Runed (the G1 starter gear is raw resources only, and Ancient weapons already have the six cost lines a recipe may have). */
+const GEAR_MASONRY: Partial<Record<CraftGrade, number>> = { G2: 2, G3: 4, G4: 8, G5: 12, G6: 20, G7: 30 };
+const MASONRY_TYPES: ReadonlySet<CraftType> = new Set<CraftType>(['shield', 'maul']);
+
 /** The cut gem of each jewelry slot by grade: rings take reds and teals, amulets blues and greens, charms the odd stones; the G5 and G6 pieces take two */
 const TRINKET_GEM: Record<'ring' | 'neck' | 'charm', Record<Exclude<CraftGrade, 'G1'>, string>> = {
 	ring: { G2: 'cut_jasper', G3: 'cut_turquoise', G4: 'cut_garnet', G5: 'cut_crystal', G6: 'cut_ruby', G7: 'cut_ruby', G8: 'cut_heart' },
@@ -618,7 +622,8 @@ const gearInputs = (grade: CraftGrade, slot: CraftSlot, type?: CraftType, raw = 
 	// the fire drop of the Elemental and Dragon monsters has a use: one in every G6+ ring and amulet (fire-ward jewelry)
 	const fire: RecipeInput[] =
 		(slot === 'ring' || slot === 'neck') && (grade === 'G6' || grade === 'G7' || grade === 'G8') ? [{ component: 'ing_fire_drop', qty: 1 }] : [];
-	return [...inputs, ...extracts, ...gearRefined(grade, slot), ...fire];
+	const blocks = type && MASONRY_TYPES.has(type) ? GEAR_MASONRY[grade] : undefined;
+	return [...inputs, ...extracts, ...gearRefined(grade, slot), ...(blocks ? [refined('stone_block', blocks)] : []), ...fire];
 };
 
 const gearRecipe = (grade: CraftGrade, slot: CraftSlot, type?: CraftType): Recipe => {

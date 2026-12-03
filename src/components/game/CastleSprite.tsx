@@ -14,7 +14,7 @@ interface CastleSpriteProps {
 	plain?: boolean;
 }
 
-/** The castle for a given upgrade level: one 64px sprite per level (castle_1..castle_10, public/pixel/castles), or the castle skin the player bought and picked in the Gem shop (one picture for every level). */
+/** The castle for a given upgrade level: one 64px sprite per level (castle_1..castle_15, public/pixel/castles), or the castle skin the player bought and picked in the Gem shop (one picture for every level). */
 const CastleSprite: React.FC<CastleSpriteProps> = ({ level, variant = 'tile', className, plain = false }) => {
 	const skin = useUiStore((state) => (state.castleSkin !== null && state.ownedSkins.includes(state.castleSkin) ? state.castleSkin : null));
 	const name = !plain && skin !== null ? (`castle_skin_${skin}` as PixelIconName) : castleIconName(level);

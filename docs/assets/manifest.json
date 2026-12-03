@@ -10158,6 +10158,81 @@
 	},
 	{
 		"usedBy": [
+			"castle level 11"
+		],
+		"name": "castle_11",
+		"category": "buildings",
+		"subcategory": "castle",
+		"src": "/pixel/castles/castle_11.png",
+		"status": "used",
+		"source": "public/pixel/castles",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"castle level 12"
+		],
+		"name": "castle_12",
+		"category": "buildings",
+		"subcategory": "castle",
+		"src": "/pixel/castles/castle_12.png",
+		"status": "used",
+		"source": "public/pixel/castles",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"castle level 13"
+		],
+		"name": "castle_13",
+		"category": "buildings",
+		"subcategory": "castle",
+		"src": "/pixel/castles/castle_13.png",
+		"status": "used",
+		"source": "public/pixel/castles",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"castle level 14"
+		],
+		"name": "castle_14",
+		"category": "buildings",
+		"subcategory": "castle",
+		"src": "/pixel/castles/castle_14.png",
+		"status": "used",
+		"source": "public/pixel/castles",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"castle level 15"
+		],
+		"name": "castle_15",
+		"category": "buildings",
+		"subcategory": "castle",
+		"src": "/pixel/castles/castle_15.png",
+		"status": "used",
+		"source": "public/pixel/castles",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
 			"castle level 2"
 		],
 		"name": "castle_2",
@@ -12030,6 +12105,36 @@
 		"usedBy": [
 			"src/components/game/hero/recipeUi.ts"
 		],
+		"name": "comp_dark_powder",
+		"category": "resources",
+		"subcategory": "comp",
+		"src": "/pixel/icons/comp_dark_powder.png",
+		"status": "used",
+		"source": "public/pixel/icons",
+		"size": [
+			40,
+			40
+		]
+	},
+	{
+		"usedBy": [
+			"src/components/game/hero/recipeUi.ts"
+		],
+		"name": "comp_fine_cloth",
+		"category": "resources",
+		"subcategory": "comp",
+		"src": "/pixel/icons/comp_fine_cloth.png",
+		"status": "used",
+		"source": "public/pixel/icons",
+		"size": [
+			40,
+			40
+		]
+	},
+	{
+		"usedBy": [
+			"src/components/game/hero/recipeUi.ts"
+		],
 		"name": "comp_fungal_extract",
 		"category": "resources",
 		"subcategory": "comp",
@@ -12150,6 +12255,36 @@
 		"usedBy": [
 			"src/components/game/hero/recipeUi.ts"
 		],
+		"name": "comp_leather_bale",
+		"category": "resources",
+		"subcategory": "comp",
+		"src": "/pixel/icons/comp_leather_bale.png",
+		"status": "used",
+		"source": "public/pixel/icons",
+		"size": [
+			40,
+			40
+		]
+	},
+	{
+		"usedBy": [
+			"src/components/game/hero/recipeUi.ts"
+		],
+		"name": "comp_leather_stack",
+		"category": "resources",
+		"subcategory": "comp",
+		"src": "/pixel/icons/comp_leather_stack.png",
+		"status": "used",
+		"source": "public/pixel/icons",
+		"size": [
+			40,
+			40
+		]
+	},
+	{
+		"usedBy": [
+			"src/components/game/hero/recipeUi.ts"
+		],
 		"name": "comp_obsidian_edge",
 		"category": "resources",
 		"subcategory": "comp",
@@ -12169,6 +12304,36 @@
 		"category": "resources",
 		"subcategory": "comp",
 		"src": "/pixel/icons/comp_plank_bundle.png",
+		"status": "used",
+		"source": "public/pixel/icons",
+		"size": [
+			40,
+			40
+		]
+	},
+	{
+		"usedBy": [
+			"src/components/game/hero/recipeUi.ts"
+		],
+		"name": "comp_plank_crate",
+		"category": "resources",
+		"subcategory": "comp",
+		"src": "/pixel/icons/comp_plank_crate.png",
+		"status": "used",
+		"source": "public/pixel/icons",
+		"size": [
+			40,
+			40
+		]
+	},
+	{
+		"usedBy": [
+			"src/components/game/hero/recipeUi.ts"
+		],
+		"name": "comp_plank_pallet",
+		"category": "resources",
+		"subcategory": "comp",
+		"src": "/pixel/icons/comp_plank_pallet.png",
 		"status": "used",
 		"source": "public/pixel/icons",
 		"size": [
@@ -12279,6 +12444,84 @@
 		"size": [
 			40,
 			40
+		]
+	},
+	{
+		"usedBy": [],
+		"name": "spare_sheet_banner_blue",
+		"category": "resources",
+		"subcategory": "crafting spares (sheet)",
+		"src": "/pixel/assets_to_assess_and_use/crafting_spares/banner_blue.png",
+		"status": "unused",
+		"source": "assets_to_assess_and_use/crafting_spares",
+		"size": [
+			32,
+			32
+		]
+	},
+	{
+		"usedBy": [],
+		"name": "spare_sheet_hourglass_dragon_wings",
+		"category": "resources",
+		"subcategory": "crafting spares (sheet)",
+		"src": "/pixel/assets_to_assess_and_use/crafting_spares/hourglass_dragon_wings.png",
+		"status": "unused",
+		"source": "assets_to_assess_and_use/crafting_spares",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [],
+		"name": "spare_sheet_hourglass_gold_wings",
+		"category": "resources",
+		"subcategory": "crafting spares (sheet)",
+		"src": "/pixel/assets_to_assess_and_use/crafting_spares/hourglass_gold_wings.png",
+		"status": "unused",
+		"source": "assets_to_assess_and_use/crafting_spares",
+		"size": [
+			32,
+			32
+		]
+	},
+	{
+		"usedBy": [],
+		"name": "spare_sheet_ichor_banded_flask",
+		"category": "resources",
+		"subcategory": "crafting spares (sheet)",
+		"src": "/pixel/assets_to_assess_and_use/crafting_spares/ichor_banded_flask.png",
+		"status": "unused",
+		"source": "assets_to_assess_and_use/crafting_spares",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [],
+		"name": "spare_sheet_ichor_heart_vial",
+		"category": "resources",
+		"subcategory": "crafting spares (sheet)",
+		"src": "/pixel/assets_to_assess_and_use/crafting_spares/ichor_heart_vial.png",
+		"status": "unused",
+		"source": "assets_to_assess_and_use/crafting_spares",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [],
+		"name": "spare_sheet_whetstone",
+		"category": "resources",
+		"subcategory": "crafting spares (sheet)",
+		"src": "/pixel/assets_to_assess_and_use/crafting_spares/whetstone.png",
+		"status": "unused",
+		"source": "assets_to_assess_and_use/crafting_spares",
+		"size": [
+			32,
+			32
 		]
 	},
 	{
