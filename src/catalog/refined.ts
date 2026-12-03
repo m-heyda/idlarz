@@ -5,7 +5,7 @@
  * - **Metals**: Copper Ingot (copper ore + coal), Iron Ingot (iron nodules + coal), Steel Ingot (2 iron ingots + Ember Coal + coal), Silver Ingot, Gold Ingot (with Ember Coal) and the Obsidian Edge (obsidian chips + a steel ingot). Weapons and armor from the Hide grade up eat them.
  * - **Fasteners**: an ingot is hammered into Copper Nails, Iron Nails, Steel Rivets, Silver Rivets or Gold Studs, and every armor recipe from the Hide tier up is fastened with the ones of its metal.
  * - **Gems**: every rough gem has **its own polishing recipe**. Polishing needs tools that are crafted too: **Gem Grit** (flint and stone) for every gem, a **Polishing Cloth** (cured leather and grit) from the blue gems on, and a Glass Vial of polishing paste for the top tier. A cut gem sits in jewelry from the Hide grade up.
- * - **Extracts and parts**: Herb, Fungal and Vital Extract (the base of the elixirs), Stone Blocks and Cloth Bolts (cloaks, later buildings).
+ * - **Extracts and parts**: Herb, Fungal and Vital Extract (the base of the elixirs), Cloth Bolts (cloaks), Fine Cloth (three bolts and Herbs, the cloaks of the Knight grade and above) and Stone Blocks (shields and mauls, Hide to Runed).
  *
  * The tier of an ingredient follows its look (`catalog/ingredients.ts`: grey 1, green 2, blue 3, purple and red 4); the higher the tier the rarer it drops (`config/rocks.ts`), so the recipes ask for fewer of the rare ones and more tools.
  *
@@ -137,6 +137,7 @@ const PART_COMPONENTS = [
 	comp('polish_cloth', 'Polishing Cloth', 'tool', 'Cured leather charged with grit. It gives a gem its final shine, so the blue and finer stones need one.'),
 	comp('stone_block', 'Stone Block', 'part', 'A stone cut square. Builders will ask for them, and so will the heavier crafts to come.'),
 	comp('cloth_bolt', 'Cloth Bolt', 'material', 'Wool woven into a bolt of cloth. Every cloak and wrap starts here.'),
+	comp('fine_cloth', 'Fine Cloth', 'material', 'Three bolts washed in a herb bath and woven tight. The cloth of the cloaks of the Knight grade and above.'),
 	comp(
 		'herb_extract',
 		'Herb Extract',
@@ -151,6 +152,7 @@ const PART_RECIPES = [
 	recipe('polish_cloth', 'Polishing Cloth', [part('cured_leather', 1), part('gem_grit', 1)], 'polish_cloth', 12, 8, 20),
 	recipe('stone_block', 'Stone Block', [res('stone', 100), res('coal', 10)], 'stone_block', 6, 4, 15),
 	recipe('cloth_bolt', 'Cloth Bolt', [res('wool', 1000)], 'cloth_bolt', 7, 5, 15),
+	recipe('fine_cloth', 'Fine Cloth', [part('cloth_bolt', 3), res('herbs', 200)], 'fine_cloth', 25, 20, 20),
 	recipe('herb_extract', 'Herb Extract', [ing('dried_herbs', 3), part('glass_vial', 1), res('herbs', 60), res('coal', 10)], 'herb_extract', 4, 6, 18),
 	recipe('fungal_extract', 'Fungal Extract', [ing('orange_mushrooms', 3), part('glass_vial', 1), res('spores', 60)], 'fungal_extract', 8, 8, 20),
 	recipe('vital_extract', 'Vital Extract', [ing('blood', 2), part('glass_vial', 1), res('herbs', 30), res('food', 20)], 'vital_extract', 6, 7, 18),

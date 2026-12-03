@@ -39,6 +39,7 @@ Cost is the gold value of the inputs at the merchant prices (a Glass Vial counts
 | Polishing Cloth | component | 12 | 1 Cured Leather + 1 Gem Grit | 2165 | - | - | - | 8 | 270.6 |
 | Stone Block | component | 6 | 100 Stone + 10 Coal | 101 | - | - | - | 4 | 25.3 |
 | Cloth Bolt | component | 7 | 1000 Wool | 2000 | - | - | - | 5 | 400 |
+| Fine Cloth | component | 25 | 3 Cloth Bolt + 200 Herbs | 16000 | - | - | - | 20 | 800 |
 | Herb Extract | component | 4 | 3 Dried Herb Bundle + 1 Glass Vial + 60 Herbs + 10 Coal | 3046.5 | - | - | - | 6 | 507.8 |
 | Fungal Extract | component | 8 | 3 Orange Caps + 1 Glass Vial + 60 Spores | 3053.5 | - | - | - | 8 | 381.7 |
 | Vital Extract | component | 6 | 2 Vial of Blood + 1 Glass Vial + 30 Herbs + 20 Food | 1550.5 | - | - | - | 7 | 221.5 |
@@ -141,6 +142,7 @@ Every recipe with a `timeSec` runs in the server-side queue (docs/plan/crafting-
 | Polishing Cloth | 10 | 360 | 576 | 779,400 | 1000 | 2.8 |
 | Stone Block | 10 | 360 | 288 | 36,360 | 1000 | 2.8 |
 | Cloth Bolt | 10 | 360 | 360 | 720,000 | 1000 | 2.8 |
+| Fine Cloth | 10 | 360 | 1,440 | 5,760,000 | 1000 | 2.8 |
 | Herb Extract | 10 | 360 | 432 | 1,096,740 | 1000 | 2.8 |
 | Fungal Extract | 10 | 360 | 576 | 1,099,260 | 1000 | 2.8 |
 | Vital Extract | 10 | 360 | 504 | 558,180 | 1000 | 2.8 |
@@ -216,9 +218,9 @@ Gate 1:
 | G2 Hide | 8 | 300 | 9-10 / 17-18 | 28,925 | 301 | 727 | 860 | 33.63 | 1040 | 28 | ok |
 | G3 Iron | 15 | 600 | 19-20 / 29-30 | 317,000 | 2,519 | 7,810 | 8,875 | 35.72 | 3250 | 27 | ok |
 | G4 Steel | 25 | 900 | 31-32 / 41-42 | 175,227 | 13,731 | 40,346 | 53,959 | 3.25 | 7800 | 27 | ok |
-| G5 Knight | 35 | 1200 | 43-44 / 53-54 | 1,462,412 | 157,542 | 488,754 | 574,283 | 2.55 | 18200 | 73 | ok |
+| G5 Knight | 35 | 1200 | 43-44 / 53-54 | 1,482,412 | 157,542 | 488,754 | 574,283 | 2.58 | 18200 | 73 | ok |
 | G6 Obsidian | 50 | 1500 | 55-56 / 65-66 | 6,364,123 | 856,766 | 2,657,374 | 3,176,442 | 2.00 | 208000 | 32 | ok |
-| G7 Runed | 65 | 1800 | 67-68 / 77-78 | 58,327,046 | 9,391,579 | 29,268,665 | 34,496,574 | 1.69 | 780000 | 28 | ok |
+| G7 Runed | 65 | 1800 | 67-68 / 77-78 | 58,371,046 | 9,391,579 | 29,268,665 | 34,496,574 | 1.69 | 780000 | 28 | ok |
 | G8 Ancient | 80 | 1800 | 79-80 / 79-80 | 84,335,497 | 36,473,766 | 36,702,119 | 43,384,369 | 1.94 | 910000 | 0 | ok |
 
 Gate 2: mean sell value of one piece near the top item level of each grade (Luck 0, Intelligence 5), crafted against drops at the same item level.
@@ -252,9 +254,9 @@ Gate 4, what income can pay for: gold income per second at castle 10 (the two en
 | G2 | 0.2 / 0.1 | 12 | 12 | 12 |
 | G3 | 1.8 / 0.9 | 6 | 6 | 6 |
 | G4 | 1.0 / 0.5 | 4 | 4 | 4 |
-| G5 | 8.1 / 4.1 | 3 | 3 | 3 |
+| G5 | 8.2 / 4.1 | 3 | 3 | 3 |
 | G6 | 35.4 / 17.7 | 2.4 | 1.7 | 2.4 |
-| G7 | 324.0 / 162.0 | 2 | 0.2 | 0.4 |
+| G7 | 324.3 / 162.1 | 2 | 0.2 | 0.4 |
 | G8 | 468.5 / 234.3 | 2 | 0.1 | 0.3 |
 
 ## Hours per level
@@ -265,12 +267,12 @@ Crafting nonstop, always the recipe with the most XP per hour among those unlock
 |---:|---:|---:|---:|---|
 | 2 | 0.0 | 0 | 5,317 | Starter Maul |
 | 5 | 0.3 | 0.5 | 72,041 | Starter Maul |
-| 10 | 1.3 | 5.3 | 1,110,239 | Hide Maul |
-| 20 | 1.8 | 21.3 | 27,711,308 | Iron Maul |
-| 30 | 2.6 | 44.4 | 74,402,592 | Steel Maul |
-| 45 | 7.9 | 113.6 | 3,614,268,062 | Knight Maul |
-| 60 | 4.5 | 198.4 | 4,640,009,861 | Obsidian Maul |
-| 80 | 6.5 | 287.4 | 15,852,034,016 | Runed Maul |
+| 10 | 1.3 | 5.3 | 1,114,855 | Hide Maul |
+| 20 | 1.8 | 21.3 | 27,754,524 | Iron Maul |
+| 30 | 2.6 | 44.4 | 74,511,022 | Steel Maul |
+| 45 | 7.9 | 113.6 | 3,614,560,461 | Knight Maul |
+| 60 | 4.5 | 198.4 | 4,640,645,702 | Obsidian Maul |
+| 80 | 6.5 | 287.4 | 15,853,175,109 | Runed Maul |
 
 Crafting nonstop, level 80 would take about 287 hours of batches; the materials, not the clock, are the limit long before that.
 

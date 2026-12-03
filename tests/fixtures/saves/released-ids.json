@@ -909,7 +909,8 @@
 		"skill_arcane_4",
 		"skill_body_2",
 		"skill_body_3",
-		"skill_body_4"
+		"skill_body_4",
+		"fine_cloth"
 	],
 	"componentIds": [
 		"glass_vial",
@@ -1002,7 +1003,8 @@
 		"ing_skill_body_1",
 		"ing_skill_body_2",
 		"ing_skill_body_3",
-		"ing_skill_body_4"
+		"ing_skill_body_4",
+		"fine_cloth"
 	],
 	"buildingIds": [
 		"granary",
