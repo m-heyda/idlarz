@@ -1,4 +1,4 @@
-# achievements (22 medals)
+# achievements (23 medals)
 
 Round medals with a ribbon, 64x64. The file name without `.png` is the `badge` of an achievement (`src/catalog/achievements.ts`) or of a name badge (`src/catalog/badges.ts`, URL from `badgePicSrc`); `tests/server/achievements.test.ts` fails when a badge points at a file that is not here. **Bronze** = first-time actions, **silver** = milestones.
 
@@ -20,6 +20,7 @@ One family: a round medal with a ribbon. **Bronze** = first-time actions, **silv
 | 14 | `badge_star_silver.png` | gold star | spare |
 | 15 | `badge_shield_silver.png` | blue shield | spare: defence |
 | new | `badge_castle_10_gold.png` | gold medal with a castle tower | castle 10 (Architect) |
+| new | `badge_castle_15_gold.png` | winged gold medal with a castle and a blue gem | castle 15 (Grand Architect) |
 | new | `badge_first_rebirth_fire.png` | fiery medal with a flame | first rebirth (Reborn) |
 | new | `badge_great_auroch_boss.png` | dark iron medal with an auroch skull and red gems | defeat The Great Auroch |
 | new | `badge_golden_monster_gold.png` | gold medal with a golden monster silhouette | kill a golden monster |

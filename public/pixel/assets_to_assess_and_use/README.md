@@ -11,6 +11,7 @@ Art that was added for later features and is **not used by the game yet**. Nothi
 | [misc_map_details](misc_map_details/README.md)                                                              | fantasy trees, ents, tree idols, mushrooms          | 40    | Jungle and Blossom Orchard, Idol buildings         |
 | [map_details_misc](map_details_misc/README.md)                                                              | temple ruin, gargoyles, graves, ghost, cultist      | 7     | Blight and Battlefield, animations                 |
 | [map_details](map_details/README.md)                                                                        | farm plants and trees sheet                         | 1     | farm crops, Fields and Orchard                     |
+| [crafting_spares](crafting_spares/README.md) | crafting items: whetstone, banner, vials, hourglasses | 6 | new crafted goods and potions |
 
 ## Before any of this ships (read this)
 

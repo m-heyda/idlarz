@@ -78,7 +78,7 @@ export const CATEGORIES: readonly { id: AssetCategory; title: string; blurb: str
 	{
 		id: 'buildings',
 		title: 'Buildings',
-		blurb: 'The map buildings, the 10 castle levels and the 14 castle skins (not wired yet), the Idol statues, and the village packs waiting in the pool.',
+		blurb: 'The map buildings, the 15 castle levels and the 14 castle skins (not wired yet), the Idol statues, and the village packs waiting in the pool.',
 	},
 	{ id: 'resources', title: 'Resources', blurb: 'Currencies, materials, farm goods, planned T2/T3 goods and spare resource art.' },
 	{
@@ -448,6 +448,7 @@ export const buildManifest = (): AssetEntry[] => {
 		misc_map_details: { prefix: 'fantasy', category: 'map-details', sub: 'fantasy trees and mushrooms', plain: 'shadow' },
 		map_details_misc: { prefix: 'mapmisc', category: 'map-details', sub: 'creatures and temple sheets' },
 		map_details: { prefix: 'farmplants', category: 'map-details', sub: 'farm plants sheet' },
+		crafting_spares: { prefix: 'spare', category: 'resources', sub: 'crafting spares' },
 	};
 	for (const [pack, def] of Object.entries(PACKS)) {
 		const groups = new Map<string, { variants: Record<string, string>; sheet: boolean }>();
