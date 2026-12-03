@@ -18283,6 +18283,21 @@
 		"usedBy": [
 			"code"
 		],
+		"name": "badge_castle_15_gold",
+		"category": "ui",
+		"subcategory": "achievement badges (not wired)",
+		"src": "/pixel/achievements/badge_castle_15_gold.png",
+		"status": "used",
+		"source": "achievements",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"code"
+		],
 		"name": "badge_chest_bronze",
 		"category": "ui",
 		"subcategory": "achievement badges (not wired)",

@@ -589,8 +589,7 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 		title: 'Grand Architect',
 		description: 'Upgrade the castle to level 15 (the Castle Expansion in the Ember shop lifts the cap past level 10).',
 		when: { kind: 'castle', level: 15 },
-		badge: 'badge_castle_10_gold',
-		badgePlaceholder: true, // a stand-in until the level 11-15 castle art and its own badge exist
+		badge: 'badge_castle_15_gold',
 		rewards: { gems: 125, points: 40 },
 	},
 ];
