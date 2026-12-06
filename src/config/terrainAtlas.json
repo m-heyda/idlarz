@@ -763,10 +763,5 @@
 			]
 		]
 	},
-	"details": {
-		"battlefield": {
-			"id": "p203",
-			"chance": 12
-		}
-	}
+	"details": { "battlefield": { "id": "p203", "chance": 12 } }
 }

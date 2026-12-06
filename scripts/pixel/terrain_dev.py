@@ -24,6 +24,10 @@ import terrain_dev_sprites as S
 DEV_BIOMES = ('jungle', 'fields', 'orchard', 'blight', 'battlefield')
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'biomes')
 
+# A rare tile-sized detail per ground (terrain_build.add_details; src/utils/terrain.ts places it): (picture in ASSETS, chance in thousandths per tile).
+# The battlefield's skeleton was cut from the atlas it was first pasted into by hand (2026-11-17).
+DETAILS = {'battlefield': ('detail_skeleton.png', 12)}
+
 
 # ------------------------------------------------------------------ palettes
 art.PAL.update({
