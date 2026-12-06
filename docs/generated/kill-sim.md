@@ -672,4 +672,4 @@ Gold and XP caps at the monster's reference level and the multiplier per level (
 | Gilded Champion | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
 | Banner Wraith | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
 | Frost-Flame Knight | 32 - 49 (grown) | 380 | 100,000 | 1,150 | 1.08 | 4,021,057 |
-| The Cinder Warlord | 68 - 86 (grown) | 3600 | 10,000,000 | 45,000 | 1.03 | 27,319,053 |
+| The Cinder Warlord | 53 - 71 (grown) | 3600 | 10,000,000 | 45,000 | 1.03 | 17,535,061 |

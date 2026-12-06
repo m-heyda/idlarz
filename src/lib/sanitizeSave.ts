@@ -26,6 +26,7 @@ import { refundOldShop } from '@/lib/emberShopMigration';
 import { castleUpgradeDuration } from '@/utils/game/castle';
 import { castleUpgradeCost } from '@/utils/game/costs';
 import { EMPTY_PRESTIGE, emberSpent } from '@/utils/game/rebirth';
+import { emberTopLevel } from '@/utils/game/emberEffects';
 import { STARTER_FREE_TILES } from '@/utils/game/tiles';
 import { RING } from '@/utils/biomeRules';
 import { EMPTY_WORLD, MAX_OWNED_TILES, inRange, keyX, keyY, setTiles, tileKey, type Placed } from '@/utils/world';
@@ -584,7 +585,7 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 			if (!Object.prototype.hasOwnProperty.call(EMBER_UPGRADES, id)) continue; // an upgrade this version does not know: dropped, its Embers come back below
 			const v = int(lvl, 0, 1e6);
 			if (v === null) return fail('ember upgrade level');
-			const level = Math.min(v, EMBER_UPGRADES[id as EmberUpgradeId].maxLevel);
+			const level = Math.min(v, emberTopLevel(id as EmberUpgradeId)); // the maximum, or the end of the tail (Eternal Tithe, Overseer: up to HARD_LIMITS.emberUpgradeLevel)
 			if (level > 0) upgrades[id as EmberUpgradeId] = level;
 		}
 		// Points are conserved: everything earned is either still unspent or paid for shop levels. The unspent balance absorbs a difference that is not a forgery (an upgrade that was dropped

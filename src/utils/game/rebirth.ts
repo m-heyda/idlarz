@@ -1,6 +1,6 @@
 // Rebirth and the Ember shop: effects, costs, gain and the rebirth requirements (part of the former utils/gameUtils.ts, split in IDL-15).
 import { CASTLE_X, CASTLE_Y } from '@/config/castle';
-import { EMBER_UPGRADES, REBIRTH, SHOP_VERSION, type EmberUpgradeId } from '@/config/rebirth';
+import { EMBER_TAILS, EMBER_UPGRADES, REBIRTH, SHOP_VERSION, type EmberUpgradeId } from '@/config/rebirth';
 import { emberEffect, emberLevel } from '@/utils/game/emberEffects';
 import { INITIAL_RESOURCES } from '@/config/economy';
 import { classPassives } from '@/lib/classPassives';
@@ -24,15 +24,20 @@ export const emberStartGold = (prestige: PrestigeState | undefined): number => {
 };
 
 /**
- * Cost in Embers of buying the next level of an upgrade, given its current level.
+ * Cost in Embers of buying the next level of an upgrade, given its current level. Past the maximum (the tail of Eternal Tithe and Overseer, {@link EMBER_TAILS}) the last finite price grows by the tail's `costGrowth` per level.
  *
  * @category Progression/Ember shop
  * @order 2
  * @formula
- * cost of level N+1 = ceil(baseCost x 1.4^N) Embers
+ * cost of level N+1 = ceil(baseCost x costGrowth^N) Embers                                             N < maxLevel
+ * cost of level N+1 = ceil(baseCost x costGrowth^(maxLevel - 1) x tail.costGrowth^(N - maxLevel + 1))    N >= maxLevel (tail)
  */
-export const emberUpgradeCost = (id: EmberUpgradeId, currentLevel: number): number =>
-	Math.ceil(EMBER_UPGRADES[id].baseCost * Math.pow(EMBER_UPGRADES[id].costGrowth, currentLevel));
+export const emberUpgradeCost = (id: EmberUpgradeId, currentLevel: number): number => {
+	const { baseCost, costGrowth, maxLevel } = EMBER_UPGRADES[id];
+	const tail = EMBER_TAILS[id];
+	if (!tail || currentLevel < maxLevel) return Math.ceil(baseCost * Math.pow(costGrowth, currentLevel));
+	return Math.ceil(baseCost * Math.pow(costGrowth, maxLevel - 1) * Math.pow(tail.costGrowth, currentLevel - maxLevel + 1));
+};
 
 /** Points spent on shop levels so far. */
 export const emberSpent = (upgrades: PrestigeState['upgrades']): number => {

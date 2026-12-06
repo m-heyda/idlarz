@@ -348,6 +348,24 @@
 .cost-chip-num {
 	white-space: nowrap;
 }
+/* the resource tier colour (resourceRarity) as a line under the icon; base materials and currencies (common) have none */
+.cost-chip-icon {
+	display: inline-flex;
+	padding-bottom: 1px;
+	border-bottom: 2px solid transparent;
+}
+.cost-chip-icon[data-tier='uncommon'] {
+	border-bottom-color: var(--ds-r-uncommon, #55c264);
+}
+.cost-chip-icon[data-tier='rare'] {
+	border-bottom-color: var(--ds-r-rare, #5f86ff);
+}
+.cost-chip-icon[data-tier='epic'] {
+	border-bottom-color: var(--ds-r-epic, #b05cf5);
+}
+.cost-chip-icon[data-tier='legendary'] {
+	border-bottom-color: var(--ds-r-legendary, #f4a93c);
+}
 
 /* the level card of the building window: the number and the level gems together, on a small plate */
 .bw-levelcard {
