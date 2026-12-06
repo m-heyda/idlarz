@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EMBER_MODEL, clampPrestige, settleEmbers } from '../../src/lib/cloudSave/emberModel';
+
+/** The loose bound below is the fallback with `requireServerRebirth` off (the rollback of IDL-211); with it on, a rebirth with no server record never passes. */
+const LOOSE = false;
 import { DEFAULT_DERIVED, type SaveSummary } from '../../src/lib/cloudSave/summary';
 import type { Snapshot } from '../../src/lib/cloudSave/verify';
 import { emberGain, emberSpent } from '../../src/utils/game/rebirth';
@@ -41,18 +44,18 @@ const claim = (rebirths: number, legacyEarned: number, playSeconds = 200_000) =>
 
 test('an honest first rebirth (castle 6, 400 tiles, 32 Embers) is untouched', () => {
 	assert.equal(emberGain(6, 400, undefined, 0), 32);
-	const verdict = settleEmbers(snapshot({ castleLevel: 6, purchased: 400 }), claim(1, 32));
+	const verdict = settleEmbers(snapshot({ castleLevel: 6, purchased: 400 }), claim(1, 32), null, LOOSE);
 	assert.deepEqual(verdict, { rebirths: 1, legacyEarned: 32, clamped: false });
 });
 
 test('an honest later rebirth is untouched, tiles bought after the last save included', () => {
 	const gain = emberGain(8, 520, undefined, 2); // 45 tiles more than the previous save held
-	const verdict = settleEmbers(snapshot({ castleLevel: 8, purchased: 475, rebirths: 2, legacyEarned: 60 }), claim(3, 60 + gain));
+	const verdict = settleEmbers(snapshot({ castleLevel: 8, purchased: 475, rebirths: 2, legacyEarned: 60 }), claim(3, 60 + gain), null, LOOSE);
 	assert.equal(verdict.clamped, false);
 });
 
 test('an upgrade that is running to castle 6 counts as castle 6', () => {
-	const verdict = settleEmbers(snapshot({ castleLevel: 5, upgradingTo: 6, purchased: 400 }), claim(1, 32));
+	const verdict = settleEmbers(snapshot({ castleLevel: 5, upgradingTo: 6, purchased: 400 }), claim(1, 32), null, LOOSE);
 	assert.equal(verdict.clamped, false);
 });
 
@@ -62,7 +65,7 @@ test('1,000,000 Embers and a rebirth from a save at castle 1 with 12 tiles are c
 
 test('forty rebirths in one save become at most one, and the Embers at most what that rebirth pays', () => {
 	const before = snapshot({ castleLevel: 6, purchased: 400 });
-	const verdict = settleEmbers(before, claim(40, 900_000));
+	const verdict = settleEmbers(before, claim(40, 900_000), null, LOOSE);
 	assert.equal(verdict.clamped, true);
 	assert.equal(verdict.rebirths, 1);
 	// the bound counts both Tithes at their maximum: the merchant's +50% and the Eternal Tithe's +250%
