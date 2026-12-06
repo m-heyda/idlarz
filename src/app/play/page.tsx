@@ -72,7 +72,7 @@ export default function PlayPage() {
 				return enterGame(player);
 			}
 			const cloudInfo = cloud === 'unavailable' ? null : cloud;
-			// one game, nothing to decide (the landing already showed it): straight in, as the hub's Continue would. `?hub=1` (the landing's "Start over") still opens the hub.
+			// one game, nothing to decide (the landing already showed it): straight in, as the hub's Continue would. `?hub=1` still opens the hub (the landing no longer links it: the owner removed its "Start over" link on 2026-12-06).
 			if (skipsHub(plan, local) && new URLSearchParams(window.location.search).get('hub') !== '1') {
 				writeLink({ userId: player.userId, rev: cloudInfo?.rev ?? 0 });
 				return enterGame(player);

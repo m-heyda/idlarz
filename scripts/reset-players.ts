@@ -18,7 +18,7 @@
  * **Local copies in browsers.** The server side is fully reset, but a browser may still hold its own local save. The tool cannot touch browsers, so the client does it: the reset ships together with a `SAVE_SCHEMA` bump ({@link SAVE_SCHEMA}).
  * A local save of any older schema is refused ("from an older season, start a new game"). Gems stay the server's. After a later restart, bump `SAVE_SCHEMA` again in the same release.
  *
- * **Undoing it**: restore from the JSON backup, or from `save_history` when it was kept (the latest copy per player is at most about 30 minutes older than their last save). There is no automated restore tool yet.
+ * **Undoing it**: restore from the JSON backup, or from `save_history` when it was kept (the latest copy per player is at most about 30 minutes older than their last save). One player's game comes back from `save_history` with `npm run restore-save` (scripts/restore-save.ts).
  *
  * @title Season restart (reset-players)
  * @category Ops/Operator guides

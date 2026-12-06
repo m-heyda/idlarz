@@ -49,6 +49,7 @@ test('the economy perks reach the server summary: gearEconomy reads the same sum
 	assert.equal(aggregateStats(wearing('cindercrescent_glaive')).damagePct, 10);
 	assert.equal(aggregateStats(wearing('cindercrescent_glaive')).burnPct, 30);
 	assert.equal(aggregateStats(wearing('amethyst_spire')).potionRefundPct, 15);
+	assert.equal(aggregateStats(wearing('tyrants_fang')).armorPen, 20, "The Tyrant's Fang: Molten Edge, 20 % of a monster's armor ignored");
 });
 
 test('a perk and the set bonuses share one family cap: income 25 from a legendary plus 26 from the Obsidian set stops at 50', () => {

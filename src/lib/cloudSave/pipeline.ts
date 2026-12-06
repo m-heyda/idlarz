@@ -93,6 +93,40 @@ export const losesProgress = (previous: Headline, next: Headline): boolean =>
  */
 export const MIN_SAVE_INTERVAL_MS = 10_000;
 
+/**
+ * The `core` a stored save keeps: the canonical body without the map, the server's gem balance (`gems`, null = the body's own), and the Idols' combat bonuses
+ * (`idolFx`, absent with none) that the fight profile reads (`profile.ts`). `acceptSave` and the operator's `restore-save` both build it here.
+ */
+export const storedCore = (body: SaveBody, summary: SaveSummary, gems: number | null): SaveBody => {
+	const idol = summary.derived.idol;
+	return {
+		...(gems === null ? body : { ...body, gems }),
+		...(idol &&
+		(idol.damagePct ||
+			idol.hpArmorPct ||
+			idol.merchantSellPct ||
+			idol.maxHpPct ||
+			idol.critDamagePct ||
+			idol.lifeLeechPct ||
+			idol.bossTimerSec ||
+			idol.potionPowerPct)
+			? {
+					idolFx: {
+						damagePct: idol.damagePct,
+						hpArmorPct: idol.hpArmorPct,
+						// the Paragon upgrades the fight profile reads (docs/plan/paragon.md), absent with none
+						...(idol.maxHpPct ? { maxHpPct: idol.maxHpPct } : {}),
+						...(idol.critDamagePct ? { critDamagePct: idol.critDamagePct } : {}),
+						...(idol.lifeLeechPct ? { lifeLeechPct: idol.lifeLeechPct } : {}),
+						...(idol.bossTimerSec ? { bossTimerSec: idol.bossTimerSec } : {}),
+						...(idol.potionPowerPct ? { potionPowerPct: idol.potionPowerPct } : {}),
+						...(idol.merchantSellPct ? { merchantSellPct: idol.merchantSellPct } : {}),
+					},
+				}
+			: {}),
+	};
+};
+
 /** The map: large, changes only when land is bought or built on. Stored apart so a save that did not change it never rewrites it. */
 export interface WorldPart {
 	hash: string;
@@ -428,33 +462,7 @@ export const acceptSave = async (
 	const gems = ledgerUsable ? (ledger ? ledger.gems : Math.max(0, Math.min(summary.gems, STARTING_GEMS))) : summary.gems;
 	summary.gems = gems;
 	const split = splitBody(packBody(BUILDINGS_FLAG.enabled && !ledgerUsable ? { ...state, idolLevels: claimedIdolLevels } : state), summary.tilesOwned);
-	const core = {
-		...(ledgerUsable ? { ...split.core, gems } : split.core),
-		// the Idols' combat bonuses ride in the stored save for the fight profile (profile.ts reads `idolFx`); absent with none
-		...(summary.derived.idol &&
-		(summary.derived.idol.damagePct ||
-			summary.derived.idol.hpArmorPct ||
-			summary.derived.idol.merchantSellPct ||
-			summary.derived.idol.maxHpPct ||
-			summary.derived.idol.critDamagePct ||
-			summary.derived.idol.lifeLeechPct ||
-			summary.derived.idol.bossTimerSec ||
-			summary.derived.idol.potionPowerPct)
-			? {
-					idolFx: {
-						damagePct: summary.derived.idol.damagePct,
-						hpArmorPct: summary.derived.idol.hpArmorPct,
-						// the Paragon upgrades the fight profile reads (docs/plan/paragon.md), absent with none
-						...(summary.derived.idol.maxHpPct ? { maxHpPct: summary.derived.idol.maxHpPct } : {}),
-						...(summary.derived.idol.critDamagePct ? { critDamagePct: summary.derived.idol.critDamagePct } : {}),
-						...(summary.derived.idol.lifeLeechPct ? { lifeLeechPct: summary.derived.idol.lifeLeechPct } : {}),
-						...(summary.derived.idol.bossTimerSec ? { bossTimerSec: summary.derived.idol.bossTimerSec } : {}),
-						...(summary.derived.idol.potionPowerPct ? { potionPowerPct: summary.derived.idol.potionPowerPct } : {}),
-						...(summary.derived.idol.merchantSellPct ? { merchantSellPct: summary.derived.idol.merchantSellPct } : {}),
-					},
-				}
-			: {}),
-	};
+	const core = storedCore(split.core, summary, ledgerUsable ? gems : null);
 	const world = split.world;
 	// A test account's findings are still recorded (they show the checks working); it is never ranked
 	const testAccount = (current?.testAccount ?? false) || nonProduction;
