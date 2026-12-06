@@ -171,11 +171,6 @@ const MemberCard: React.FC<{
 				<button type='button' className='ld-link' onClick={onLogout}>
 					Not you? Log out
 				</button>
-				{game && (
-					<Link className='ld-link' href={`${PLAY_PATH}?hub=1`}>
-						Start over...
-					</Link>
-				)}
 			</div>
 		</div>
 	);
