@@ -22,6 +22,7 @@
 		"e2e": "playwright test",
 		"stat-audit": "tsx scripts/stat-audit.ts",
 		"reset-players": "tsx scripts/reset-players.ts",
+		"restore-save": "tsx scripts/restore-save.ts",
 		"check-live-saves": "tsx scripts/check-live-saves.ts",
 		"migrate-saves": "tsx scripts/migrate-saves.ts",
 		"seed-rehearsal": "tsx scripts/seed-rehearsal-account.ts",
