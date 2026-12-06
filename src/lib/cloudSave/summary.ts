@@ -1,6 +1,7 @@
 import { BUILDINGS_FLAG } from '@/config/buildings';
 import { worldFacts, type WorldFacts } from '@/lib/worldFacts';
-import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '@/config/castle';
+import { CASTLE_X, CASTLE_Y } from '@/config/castle';
+import { castleUpgradeCost } from '@/utils/game/costs';
 import { builderCount, builtBuildings, maxBuildTimeReduction, maxCopiesOf } from '@/lib/buildings';
 import { castleLevelOf } from '@/lib/castleWard';
 import { effectiveStats } from '@/lib/effectiveStats';
@@ -153,7 +154,7 @@ const ratesAfterUpgrade = (state: PersistedGame): Resources | null => {
 	const tiles = setTile(state.tiles, CASTLE_X, CASTLE_Y, {
 		...castle,
 		level: upgrade.toLevel,
-		upgradeCost: CASTLE_UPGRADE.upgradeCosts[upgrade.toLevel - 1] ?? undefined,
+		upgradeCost: castleUpgradeCost(upgrade.toLevel, state.prestige?.rebirths ?? 0),
 	});
 	return calculateResourceRates(
 		tiles,

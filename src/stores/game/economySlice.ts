@@ -48,6 +48,7 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 				state.equipment,
 				paragonBonuses(state.paragonSpent).tileDiscount,
 			),
+			state.prestige.rebirths,
 		);
 		const bundle = tileCostAsResources(cost);
 		if (!canAffordBundle(state.resources, bundle)) return false;
@@ -101,6 +102,7 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 					state.equipment,
 					paragonBonuses(state.paragonSpent).tileDiscount,
 				),
+				state.prestige.rebirths,
 			);
 			if (!canAffordBundle(state.resources, tileCostAsResources(cost))) return false;
 
@@ -121,7 +123,7 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 			const cells = regionCells(state.tiles, x, y, size);
 			if (cells.length === 0) return 0;
 			const owned = economyTiles(state.tiles, state.freeTiles);
-			const { bundle } = regionQuote(owned, cells.length, tileDiscountOf(state));
+			const { bundle } = regionQuote(owned, cells.length, tileDiscountOf(state), state.prestige.rebirths);
 			if (!canAffordBundle(state.resources, bundle)) return 0;
 
 			let world = state.tiles;
@@ -165,12 +167,14 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 			if (builderBusy({ castleUpgrade: null, buildingUpgrades: state.buildingUpgrades, builders: builderCount(limitCtx(state)) })) return false;
 
 			const castle = findCastle(state.tiles);
-			if (!castle || !castle.tile.upgradeCost || !castle.tile.level) return false;
+			// the tile carries the next step's price (`castleUpgradeCost`, with the rebirth price curve: the tick, the away grant and the save reader write it)
+			const cost = castle?.tile.upgradeCost;
+			if (!castle || !cost || !castle.tile.level) return false;
 			if (castle.tile.level >= limitOf('castleMaxLevel', { prestige: state.prestige })) return false; // 10, up to 15 with the Castle Expansion
-			if (!canAffordBundle(state.resources, castle.tile.upgradeCost)) return false;
+			if (!canAffordBundle(state.resources, cost)) return false;
 
 			set({
-				resources: subtractBundle(state.resources, castle.tile.upgradeCost),
+				resources: subtractBundle(state.resources, cost),
 				castleUpgrade: {
 					toLevel: castle.tile.level + 1,
 					remainingSec: castleUpgradeDuration(
