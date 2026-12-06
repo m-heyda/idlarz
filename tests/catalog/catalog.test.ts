@@ -194,3 +194,13 @@ test('the stored resource keys come from the catalog, in the order saves have al
 	assert.equal(INITIAL_RESOURCES.gold, 125);
 	assert.equal(BASE_GENERATION_RATES.xp, 0.25);
 });
+
+test('a cost shows each resource in its tier colour: farm products green, extracts purple, base materials and currencies plain', async () => {
+	const { resourceRarity } = await import('../../src/catalog/resources');
+	assert.equal(resourceRarity('wood'), 'common');
+	assert.equal(resourceRarity('gold'), 'common');
+	assert.equal(resourceRarity('wool'), 'uncommon');
+	assert.equal(resourceRarity('herbs'), 'epic');
+	assert.equal(resourceRarity('xp'), 'common', 'no tier reads as common');
+	assert.equal(resourceRarity('not_a_resource'), 'common');
+});

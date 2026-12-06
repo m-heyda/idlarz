@@ -2,6 +2,18 @@
 
 Written 2026-11-26 from the Linear backlog (about 60 open tickets, all read), the code and the git history, after the 0.9.5 release. The owner plans 1.0 about a month out, together with the new art. **Hand-written plan, like the other files here: it lists what is not built.** Linear is the truth for status; this is the proposed order and the cut line. Sizes: S half a day, M 1-2 days, L about a week.
 
+> **Status 2026-12-06 (read this first; the sections below are the 2026-11-26 proposal, kept for the reasoning).** Closed since: crafting rebalance, paragon 2/3 and 3/3 (IDL-187, IDL-394), the public-readiness checklist (IDL-126), framework upgrades (Next 16, TS 6, ESLint 10), the full Skills v2 (IDL-415..425, more than the "light" slice below), pets and deeds, art for every spawnable monster, crafting materials and castles 11-15. Canceled by the owner: delete-account (IDL-392), privacy and terms pages (IDL-391), landing v2 (IDL-122). Parked (archived in Linear): chest leftovers (IDL-163), stat-audit cleanups (IDL-172), resource mastery (IDL-84), the walk-through (IDL-300), preview map (IDL-115), position bonus (IDL-95). Closed as already solved: the fight polling hot spot (IDL-136).
+>
+> **The last batch before 1.0 (owner, 2026-12-06):**
+> - the server-run rebirth switch, which was marked Done but was still off (IDL-211, PR 424);
+> - long-game scaling: the rest of `docs/superpowers/plans/2026-11-17-long-game-scaling.md` (rebirth20 probe, price curve tuned on the hardcore bot, Ember tails, monster power if the sims are clean). Normal-player runs of 7 to 23 days per rebirth are accepted;
+> - the Cinder Warlord made beatable by a realistic rebirth-5 build;
+> - a **lava biome at rebirth 6** with its own boss, an obelisk Idol with the strongest bonus, and a biome picture (owner-supplied art) (IDL-371);
+> - a **gold-only Gambling tab** (IDL-205);
+> - if time allows: the IDL-402 leftovers, gem shop v2 part 1 (IDL-405) and the QA pass (IDL-408).
+>
+> The World Boss stays a teaser until after 1.0.
+
 ## 0. The cut line
 
 1.0 = the art-complete release (new assets) on top of a game that is safe to open to the public. So: everything **public-readiness** must land, the **balance** work the owner already asked for must land, a **small, finished skills slice** is worth adding, and large new systems (world boss, second realm, gambling, server-run economy) are **after 1.0**.
