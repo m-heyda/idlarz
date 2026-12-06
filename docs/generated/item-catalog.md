@@ -45,6 +45,7 @@ A legendary can carry fixed perks: numbers on the item itself, never rolled and 
 | Amethyst Spire (`amethyst_spire`) | staff | +15% Potion Refund | +26 Damage, +18% Spell Power, +36 Max Mana |
 | Dawnbringer Trident (`dawnbringer_trident`) | spear | +25% Income | +30 Damage, +6 Luck, +12% Gold Find |
 | Cinderflight Bow (`cinderflight_bow`) | bow | +15% Gold Find | +25 Damage, +18% Crit Chance, +10% Super Crit |
+| The Tyrant's Fang (`tyrants_fang`) | sword | +20% Armor Pen | +34 Damage, +8% Crit Chance, +8% Super Crit |
 
 ### Obsidian Set (13 slots)
 
@@ -320,6 +321,7 @@ Rarity chances are the profile weights normalised over the rarities that pass th
   - bonus `king_potions` from pool `potions_king`
 - **boss_lava level 54** (profile `boss_lava`, item level 54): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_lava level 100** (profile `boss_lava`, item level 100): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
+  - bonus `unique` from pool `boss_unique_lava`, chance 0.05
   - bonus `king_potions` from pool `potions_king`
 - **chest** (profile `basic_chest`, item level 4): 33 bases eligible; Common 65.3%, Uncommon 25.3%, Rare 9.5%
   - bonus `chest_legendary` from pool `legendary_weapons`, chance 0.019, replace
@@ -328,7 +330,7 @@ Rarity chances are the profile weights normalised over the rarities that pass th
 - **craft level 1** (profile `craft`, item level 1): 33 bases eligible; Common 70.7%, Uncommon 22.2%, Rare 6.1%, Epic 1.0%
 - **craft level 100** (profile `craft`, item level 100): 31 bases eligible; Common 70.7%, Uncommon 22.2%, Rare 6.1%, Epic 1.0%
 
-Pools: `general_equipment`, `equipment_plains`, `equipment_forest`, `equipment_swamp`, `equipment_tundra`, `equipment_coast`, `equipment_hills`, `equipment_lake`, `equipment_jungle`, `equipment_fields`, `equipment_orchard`, `equipment_blight`, `equipment_battlefield`, `equipment_lava`, `equipment_craft`, `legendary_weapons`, `legendary_top`, `monster_legendary`, `boss_general`, `boss_general_plains`, `boss_general_forest`, `boss_general_swamp`, `boss_general_tundra`, `boss_general_coast`, `boss_general_hills`, `boss_general_lake`, `boss_general_jungle`, `boss_general_fields`, `boss_general_orchard`, `boss_general_blight`, `boss_general_battlefield`, `boss_general_lava`, `boss_unique_forest`, `boss_unique_swamp`, `boss_unique_tundra`, `boss_unique_jungle`, `boss_unique_fields`, `boss_unique_blight`, `potions_rat`, `potions_king`, `potions_chest`
+Pools: `general_equipment`, `equipment_plains`, `equipment_forest`, `equipment_swamp`, `equipment_tundra`, `equipment_coast`, `equipment_hills`, `equipment_lake`, `equipment_jungle`, `equipment_fields`, `equipment_orchard`, `equipment_blight`, `equipment_battlefield`, `equipment_lava`, `equipment_craft`, `legendary_weapons`, `legendary_top`, `monster_legendary`, `boss_general`, `boss_general_plains`, `boss_general_forest`, `boss_general_swamp`, `boss_general_tundra`, `boss_general_coast`, `boss_general_hills`, `boss_general_lake`, `boss_general_jungle`, `boss_general_fields`, `boss_general_orchard`, `boss_general_blight`, `boss_general_battlefield`, `boss_general_lava`, `boss_unique_forest`, `boss_unique_swamp`, `boss_unique_tundra`, `boss_unique_jungle`, `boss_unique_fields`, `boss_unique_blight`, `boss_unique_lava`, `potions_rat`, `potions_king`, `potions_chest`
 
 ## Merchant stock
 
