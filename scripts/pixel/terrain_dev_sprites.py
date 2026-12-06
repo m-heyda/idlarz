@@ -1,4 +1,4 @@
-"""Sprites of the dev biomes (terrain_dev.py): jungle, fields, orchard, blight and the small drawn Battlefield pieces.
+"""Sprites of the dev biomes (terrain_dev.py): jungle, fields, orchard, blight, the small drawn Battlefield pieces and the Lava pieces.
 Same rules as terrain_props.py: 1 px outline in a darker tone of the sprite's own colour, light from the top left, no ground shadows."""
 from math import cos, sin, pi
 from PIL import Image
@@ -564,3 +564,72 @@ def broken_cart():
 
 def crater():
     return _bare(['..dddddd..', '.dkkkkkkd.', 'dkkkkkkkkd', '.dkkkkkkd.', '..dddddd..'], dict(d='#8a7a62', k='#2e2620'))
+
+
+# ------------------------------------------------------------------ lava (rebirth 6, IDL-371): black glass, cinder rock and the glow of the magma under it
+OBSIDIAN = dict(lit='#5a4a5e', mid='#2e2430', dark='#1a1218', crack='#e8641c', outline='#0c0608')
+CINDER = dict(lit='#6a4a3e', mid='#4a2e26', dark='#2e1a16', crack='#f9a52a', outline='#140a08')
+
+
+def _spike(px, w, h, bx, by, cw, ch, lean=0):
+    """One obsidian blade: lit glass on the left, dark on the right, a hot seam where it meets the ground."""
+    for yy in range(ch):
+        frac = yy / ch
+        half = cw / 2 * (1 - frac * 0.85)
+        c = bx + lean * frac
+        for x in range(round(c - half), round(c + half)):
+            rel = (x - (c - half)) / max(1.0, 2 * half)
+            col = '#7a6a80' if rel < 0.25 else '#3e3244' if rel < 0.6 else '#221a26'
+            _put(px, w, h, x, by - yy, C(col))
+    _put(px, w, h, round(bx + lean), by - ch, C('#a898b0'))
+    for x in range(round(bx - cw / 2), round(bx + cw / 2)):
+        _put(px, w, h, x, by, C('#e8641c') if (x + by) % 3 else C('#f9a52a'))
+
+
+def obsidian_spikes(kind):
+    w, h = 28, 30
+    img, px = canvas(w, h)
+    specs = [[(14, 27, 8, 22, 1), (7, 27, 5, 12, -2), (21, 27, 6, 14, 2)],
+             [(10, 27, 7, 17, -1), (19, 27, 8, 24, 1), (25, 27, 4, 9, 2)]][kind]
+    for bx, by, cw, ch, lean in sorted(specs, key=lambda s: s[3]):
+        _spike(px, w, h, bx, by, cw, ch, lean)
+    return _outline(img, '#0c0608')
+
+
+def magma_vent(kind):
+    """A cone of cinder rock with a glowing mouth; the bigger one breathes a wisp of smoke."""
+    w, h = (22, 30)[kind], (16, 22)[kind]
+    img, px = canvas(w, h)
+    cx, base = w // 2, h - 2
+    top = (7, 10)[kind]
+    for y in range(top, base + 1):
+        half = int((y - top) / (base - top) * (w // 2 - 1)) + 2
+        for x in range(cx - half, cx + half + 1):
+            rel = (x - (cx - half)) / max(1, 2 * half)
+            _put(px, w, h, x, y, C('#6a4a3e' if rel < 0.3 else '#4a2e26' if rel < 0.7 else '#2e1a16'))
+    for x in range(cx - 2, cx + 3):
+        _put(px, w, h, x, top, C('#f9a52a'))
+        _put(px, w, h, x, top + 1, C('#e8641c'))
+    _put(px, w, h, cx, top - 1, C('#ffe07a'))
+    for k in range((2, 6)[kind]):
+        _put(px, w, h, cx + (k % 2) - 1, top - 2 - k, C('#8a7a80' if k % 2 else '#5e5258'))
+    for y in range(top + 3, base, 3):                                # a lava drip down the front
+        _put(px, w, h, cx + 1, y, C('#b8321a'))
+    return _outline(img, '#140a08')
+
+
+def magma_pool():
+    return _bare(['..rrrrr...', '.roooaor..', 'rooayaoor.', 'roaayyaor.', '.rooaaoorr', '..rrooor..', '....rrr...'],
+                 dict(r='#7a1c10', o='#b8321a', a='#e8641c', y='#ffe07a'))
+
+
+def ember():
+    return _bare(['.a.', 'aya', '.a.'], dict(a='#e8641c', y='#ffe07a'))
+
+
+def cinder():
+    return _bare(['.dd.', 'dmmd', '.dd.'], dict(d='#2e1a16', m='#6a4a3e'))
+
+
+def glass_shard():
+    return _bare(['.l.', 'lmd', 'mdd'], dict(l='#7a6a80', m='#3e3244', d='#221a26'))

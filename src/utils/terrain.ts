@@ -18,7 +18,7 @@ const SW = 4;
 const SE = 8;
 
 /**
- * Low to high: the higher ground draws its rim over the lower one. The five rebirth biomes (docs/plan/12-rebirth-biomes.md) sit between the shipped
+ * Low to high: the higher ground draws its rim over the lower one. The six rebirth biomes (docs/plan/12-rebirth-biomes.md) sit between the shipped
  * grounds, so every ground has a fixed hash id (`HASH_ID`, append only): a shipped ground's cell variants never move.
  */
 export const RANK = [
@@ -29,6 +29,7 @@ export const RANK = [
 	'orchard',
 	'swamp',
 	'battlefield',
+	'lava',
 	'tundra',
 	'blight',
 	'forest',
@@ -54,6 +55,7 @@ export const HASH_ID: Record<string, number> = {
 	battlefield: 12,
 	blight: 13,
 	jungle: 14,
+	lava: 15,
 };
 export type Ground = (typeof RANK)[number];
 export type GroundGrid = (Ground | null)[][];
@@ -63,7 +65,7 @@ export type GroundFn = (x: number, y: number) => Ground | null;
 export type GroundSrc = GroundGrid | GroundFn;
 
 export const MAX_DEPTH: Record<string, number> = { forest: 1, hills: 2, swamp: 1, tundra: 1, lake: 2, jungle: 1, blight: 1 };
-const LAND: string[] = ['plains', 'forest', 'hills', 'swamp', 'tundra', 'coast', 'jungle', 'fields', 'orchard', 'blight', 'battlefield'];
+const LAND: string[] = ['plains', 'forest', 'hills', 'swamp', 'tundra', 'coast', 'jungle', 'fields', 'orchard', 'blight', 'battlefield', 'lava'];
 const SIDES: [number, number, string][] = [
 	[0, -1, 'n'],
 	[1, 0, 'e'],

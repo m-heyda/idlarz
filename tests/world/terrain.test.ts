@@ -40,6 +40,7 @@ const NAMES: Record<string, { biome: BiomeType; building?: string; level?: numbe
 	O: { biome: 'orchard' },
 	X: { biome: 'blight' },
 	V: { biome: 'battlefield' },
+	R: { biome: 'lava' },
 	// a lowercase letter is a building on that biome's tile
 	t: { biome: 'tundra', building: 'farm' },
 	s: { biome: 'swamp', building: 'farm' },

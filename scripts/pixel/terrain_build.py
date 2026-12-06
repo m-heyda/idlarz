@@ -168,14 +168,14 @@ def parity_layout():
         '.JJJJJJJ.DDDDDDD.OOOOOOO.....',
         '.JJJJJJJ.DDDDDDD.OOOOOOO.....',
         '.JJJJJJJPPPPPPPPPOOOOOOO.....',
-        '.JJJJJJJ.XXXXXXX.VVVVVVV.....',
-        '.JJJJJJJ.XXXXXXX.VVVVVVV.....',
-        '.FFFFFFF.XXXXXXX.VVVVVVV.....',
+        '.JJJJJJJ.XXXXXXX.VVVVVVV.RRR.',
+        '.JJJJJJJ.XXXXXXX.VVVVVVVRRRR.',
+        '.FFFFFFF.XXXXXXX.VVVVVVV.RRR.',
         '.............................',
     ]
     names = {'T': 'tundra', 'H': 'hills', 'P': 'plains', 'S': 'swamp', 'F': 'forest', 'W': 'yard', 'B': 'coast', 'L': 'lake', 'C': 'castle',
              't': 'tundra', 's': 'swamp', 'f': 'forest', 'p': 'plains', 'b': 'coast',
-             'J': 'jungle', 'D': 'fields', 'O': 'orchard', 'X': 'blight', 'V': 'battlefield'}
+             'J': 'jungle', 'D': 'fields', 'O': 'orchard', 'X': 'blight', 'V': 'battlefield', 'R': 'lava'}
     return rows, names
 
 
