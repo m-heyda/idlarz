@@ -100,6 +100,7 @@ const DEV_MAP_SEEDS: [string, number, number][] = [
 	['hills', -12, -19],
 	['blight', 10, -18],
 	['battlefield', 28, -16],
+	['lava', -1, -20],
 	['plains', 2, -5],
 	['plains', -30, -3],
 	['forest', -16, -1],

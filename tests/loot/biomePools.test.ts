@@ -50,6 +50,7 @@ test('a biome pool stops at its grade ceiling: plains, coast, forest and hills G
 		orchard: 'G7',
 		blight: 'G7',
 		battlefield: 'G7',
+		lava: 'G7',
 	} satisfies Record<keyof typeof BIOME_LOOT, Grade>;
 	for (const [biome, ceiling] of Object.entries(ceilings)) {
 		let top = -1;

@@ -104,12 +104,28 @@ export const REBIRTH_HEROES = {
 	strong: { label: 'strong (level 75, item level 80)', level: 75, itemLevel: 80, rebirths: 5 },
 } as const;
 
+/**
+ * The same two heroes one rebirth later, for the Lava Fields (rebirth 6, IDL-371) and their boss, the Magma Tyrant: the steady player a few levels on with the gear the Battlefield drops, the strong one
+ * at level 80. Same build and kit as {@link REBIRTH_HEROES}; `tests/combat/rebirthBoss.test.ts` and the ladder's "Rebirth 6" section use them.
+ *
+ * @category Combat/Balance
+ * @order 21
+ */
+export const LAVA_HEROES = {
+	steady: { label: 'steady (level 64, item level 76)', level: 64, itemLevel: 76, rebirths: 6 },
+	strong: { label: 'strong (level 80, item level 86)', level: 80, itemLevel: 86, rebirths: 6 },
+} as const;
+
 /** The class skill each class wears in the third slot */
 export const CLASS_SKILL: Record<PlayerClassId, string> = { warrior: 'whirlwind', paladin: 'jade_spire', ranger: 'chain_orbs', mage: 'void_meteor' };
 
 /** A fight of one of the {@link REBIRTH_HEROES} as a class, ready for `simulateMany` (add the monster) */
-export const rebirthHeroInput = (hero: keyof typeof REBIRTH_HEROES, playerClass: PlayerClassId): Omit<SimInput, 'seed' | 'monster'> => {
-	const { level, itemLevel, rebirths } = REBIRTH_HEROES[hero];
+export const rebirthHeroInput = (
+	hero: keyof typeof REBIRTH_HEROES,
+	playerClass: PlayerClassId,
+	heroes: typeof REBIRTH_HEROES | typeof LAVA_HEROES = REBIRTH_HEROES,
+): Omit<SimInput, 'seed' | 'monster'> => {
+	const { level, itemLevel, rebirths } = heroes[hero];
 	const points = totalStatPoints(level) + rebirthPoints(rebirths);
 	const intelligence = Math.round(points * 0.15);
 	const strength = Math.round((points - intelligence) * 0.55);

@@ -5,6 +5,7 @@ import { emberEffect, emberLevel } from '@/utils/game/emberEffects';
 import { INITIAL_RESOURCES } from '@/config/economy';
 import { classPassives } from '@/lib/classPassives';
 import { gearTileDiscountPct } from '@/lib/gearEconomy';
+import { idolEconomy } from '@/lib/idolEconomy';
 import type { CharacterStats, Equipment, GameState, PrestigeState, Resources } from '@/types/game';
 import { getTile } from '@/utils/world';
 import { merchantEffect, type MerchantUpgrades } from '@/utils/game/merchant';
@@ -107,18 +108,23 @@ export const startingResources = (prestige: PrestigeState | undefined): Resource
 };
 
 /**
- * Embers a rebirth gives: the castle and territory formula, plus the Ancestral Tithe's bonus.
+ * Embers a rebirth gives: the castle and territory formula, plus the Ancestral Tithe's bonus, times the Molten Heart Obelisk's.
  *
  * `REBIRTH.gain`: `gainScale` 3, `castleExponent` 1.3, `tileExponent` 0.65, `surplusPerTile` 0.03. The Ancestral Tithe merchant upgrade adds +5% per level and the Eternal Tithe Ember upgrade +50% per level (added together).
+ * The Molten Heart Obelisk (the Lava Fields' Idol, rebirth 6 on, IDL-371) is its own multiplier: +3 % per level (`IDOL_RULES.emberPerLevel`, `idolEmberPct` from `idolEconomy(...).emberPct`).
  *
  * @category Progression/Rebirth
  * @order 2
  * @formula
  * base = floor(3 x (castle level - 5)^1.3 x ((tiles / 10)^0.65 + 0.03 x max(0, tiles - tilesNeeded)))
- * gain = floor(base x (1 + 0.05 x Ancestral Tithe level + 0.5 x Eternal Tithe level))
+ * gain = floor(base x (1 + 0.05 x Ancestral Tithe level + 0.5 x Eternal Tithe level) x (1 + 0.03 x Molten Heart Obelisk level))
  */
-export const emberGain = (castleLevel: number, tiles: number, merchant?: MerchantUpgrades, rebirths = 0, prestige?: PrestigeState): number =>
-	Math.floor(REBIRTH.gain(castleLevel, tiles, rebirths) * (1 + merchantEffect(merchant, 'tithe') + emberEffect(prestige, 'tithe')));
+export const emberGain = (castleLevel: number, tiles: number, merchant?: MerchantUpgrades, rebirths = 0, prestige?: PrestigeState, idolEmberPct = 0): number =>
+	Math.floor(
+		REBIRTH.gain(castleLevel, tiles, rebirths) *
+			(1 + merchantEffect(merchant, 'tithe') + emberEffect(prestige, 'tithe')) *
+			(1 + Math.max(0, idolEmberPct) / 100),
+	);
 
 interface RebirthRequirement {
 	id: 'castle' | 'tiles' | 'idle';
@@ -148,12 +154,21 @@ interface RebirthStatus {
  * @formula
  * can rebirth = castle level >= 6  and  economyTiles >= 400 + 50 x rebirths  and  no castle upgrade running  and  Embers gained >= 1
  */
-export const rebirthStatus = (state: Pick<GameState, 'tiles' | 'freeTiles' | 'castleUpgrade' | 'merchantUpgrades' | 'prestige'>): RebirthStatus => {
+export const rebirthStatus = (
+	state: Pick<GameState, 'tiles' | 'freeTiles' | 'castleUpgrade' | 'merchantUpgrades' | 'prestige'> & Partial<Pick<GameState, 'idolLevels'>>,
+): RebirthStatus => {
 	const castleTile = getTile(state.tiles, CASTLE_X, CASTLE_Y);
 	const castleLevel = castleTile && castleTile.biome === 'castle' ? (castleTile.level ?? 1) : 0; // 0: no castle (lost)
 	const ownedTiles = economyTiles(state.tiles, state.freeTiles);
 	const tilesNeeded = REBIRTH.tilesNeeded(state.prestige.rebirths);
-	const gain = emberGain(castleLevel, ownedTiles, state.merchantUpgrades, state.prestige.rebirths, state.prestige);
+	const gain = emberGain(
+		castleLevel,
+		ownedTiles,
+		state.merchantUpgrades,
+		state.prestige.rebirths,
+		state.prestige,
+		idolEconomy(state.tiles, state.idolLevels).emberPct,
+	);
 	const idle = !state.castleUpgrade;
 	const requirements: RebirthRequirement[] = [
 		{

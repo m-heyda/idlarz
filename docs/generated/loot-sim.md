@@ -64,6 +64,7 @@ Each biome's boss drops from a source of its own (`boss_<biome>`, IDL-44): a gua
 | boss_orchard | 74 | nothing yet | 1.00 | - | - | - | - | - |
 | boss_blight | 82 | Runeforged Titanhammer | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
 | boss_battlefield | 90 | nothing yet | 1.00 | - | - | - | - | - |
+| boss_lava | 90 | nothing yet | 1.00 | - | - | - | - | - |
 
 ### A full set from one boss (projection)
 
@@ -115,6 +116,9 @@ Normal monsters drop from the source of their biome (`monster_<biome>`, pool `eq
 | monster_battlefield | 32 | 0.429 | - 0.5%, G4 99.5% | 19.9% | 12.1% | 31.9% | 36.0% |
 | monster_battlefield | 48 | 0.590 | - 0.3%, G5 99.7% | 18.8% | 14.2% | 24.6% | 42.4% |
 | monster_battlefield | 64 | 0.751 | - 0.3%, G6 99.7% | 20.3% | 12.6% | 33.6% | 33.5% |
+| monster_lava | 36 | 0.471 | - 0.4%, G4 99.6% | 19.7% | 11.8% | 32.2% | 36.3% |
+| monster_lava | 52 | 0.632 | - 0.4%, G5 99.6% | 18.8% | 14.1% | 24.7% | 42.5% |
+| monster_lava | 68 | 0.794 | - 0.3%, G6 99.7% | 20.2% | 12.7% | 33.5% | 33.6% |
 | monster | 9 | 0.200 | G1 33.7%, G2 66.3% | 19.3% | 13.1% | 37.7% | 29.9% |
 
 ## First epic (IDL-382)
@@ -168,7 +172,7 @@ A normal kill drops the chest of its biome's tier with a 2 % chance, a boss alwa
 | Mossy chest | forest, swamp, jungle | 2-5 | 3.50 min | 5.8% | ok |
 | Coral chest | coast, lake | 2.5-6 | 4.25 min | 7.1% | ok |
 | Frost chest | tundra | 3-7 | 5.00 min | 8.3% | ok |
-| Magma chest | blight | 3.5-8 | 5.75 min | 9.6% | ok |
+| Magma chest | blight, lava | 3.5-8 | 5.75 min | 9.6% | ok |
 | Royal chest | every boss | 4-8 | 6.00 min | 10.0% | ok |
 | Arcane chest | every golden monster | 4-8 | 6.00 min | 10.0% | ok |
 
@@ -187,6 +191,7 @@ A normal kill drops the chest of its biome's tier with a 2 % chance, a boss alwa
 - **normal_monster_orchard**: 1-1 roll(s), 0 guaranteed, 12% per roll; rarity weights common 64.2%, uncommon 24.9%, rare 9.3%, epic 1.1%, legendary 0.4%; bonus: rat_potion, monster_legendary
 - **normal_monster_blight**: 1-1 roll(s), 0 guaranteed, 12% per roll; rarity weights common 64.2%, uncommon 24.9%, rare 9.3%, epic 1.1%, legendary 0.4%; bonus: rat_potion, monster_legendary
 - **normal_monster_battlefield**: 1-1 roll(s), 0 guaranteed, 12% per roll; rarity weights common 64.2%, uncommon 24.9%, rare 9.3%, epic 1.1%, legendary 0.4%; bonus: rat_potion, monster_legendary
+- **normal_monster_lava**: 1-1 roll(s), 0 guaranteed, 12% per roll; rarity weights common 64.2%, uncommon 24.9%, rare 9.3%, epic 1.1%, legendary 0.4%; bonus: rat_potion, monster_legendary
 - **boss**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
 - **boss_plains**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
 - **boss_forest**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
@@ -200,6 +205,7 @@ A normal kill drops the chest of its biome's tier with a 2 % chance, a boss alwa
 - **boss_orchard**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
 - **boss_blight**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_battlefield**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
+- **boss_lava**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
 - **basic_chest**: 1-1 roll(s), 0 guaranteed, 82% per roll; rarity weights common 62.0%, uncommon 24.0%, rare 9.0%, epic 4.0%, legendary 1.0%; bonus: chest_legendary, chest_potion
 - **craft**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 70.7%, uncommon 22.2%, rare 6.1%, epic 1.0%; bonus: none
 - **merchant_stock**: 12-12 roll(s), 12 guaranteed, 100% per roll; rarity weights common 57.7%, uncommon 38.5%, rare 3.8%; bonus: none

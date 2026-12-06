@@ -15,7 +15,7 @@ On-map size: `src/config/monsterArtSize.ts` (px per monster id, with a default p
 
 ## Unsorted files (2026-11-16)
 
-Drops from Sprite Fusion that still carry their tool names and are not named by the catalog: `sprite-fusion-<hash>.png` in `battlefield/`, `blight/`, `fields/`, `lava/`, `orchard/`, `swamp/` and `tundra/`; `boss.png` in `battlefield/`, `blight/`, `fields/` and `orchard/`; `blight/xas.png`. Rename each to its `<monster-id>.png` when its monster is added to `src/catalog/monsters.ts`, or delete it. `lava/` has no biome in the game yet.
+Drops from Sprite Fusion that still carry their tool names and are not named by the catalog: `sprite-fusion-<hash>.png` in `battlefield/`, `blight/`, `fields/`, `lava/`, `orchard/`, `swamp/` and `tundra/`; `boss.png` in `battlefield/`, `blight/`, `fields/` and `orchard/`; `blight/xas.png`. Rename each to its `<monster-id>.png` when its monster is added to `src/catalog/monsters.ts`, or delete it. (The Lava Fields shipped in 0.9.14; see below.)
 
 ## Hills, jungle and lake (2026-11-18)
 
@@ -32,3 +32,7 @@ Supplied by the owner in chat, each with a 1 px clear margin added: `forest/pine
 ## Last sixteen stand-ins replaced (2026-12-02)
 
 Supplied by the owner (Sprite Fusion, 64 px; a 1 px clear margin added where the picture touched the edge): `plains/gravel-quail`, `plains/stonehorn-bison`, `forest/ember-squirrel`, `hills/quarry-drake`, `hills/highland-gnoll`, `tundra/glacier-yeti`, `coast/tideglass-jelly`, `coast/barnacle-brute`, `lake/silt-eel`, `lake/lilypad-warden`, `jungle/vinewhip-panther`, `jungle/mossback-idol`, `fields/crow-marshal`, `orchard/rootbound-gardener`, `blight/spore-hound` and `battlefield/banner-wraith`. Every one of the 72 monsters that can spawn (5 normal + 1 boss in each of the 12 biomes) now has real art; `placeholder/silhouette.png` is only shown for the retired ids.
+
+## Lava Fields (2026-12-06)
+
+The six monsters of the Lava Fields (rebirth 6, IDL-371) are existing pictures recoloured to the lava palette (owner decision: a gradient map on the shading, so the outline and the detail stay): `lava/boss-magma-tyrant` from `tundra/boss-winter-wyrm`, `lava/cinder-hound` from `blight/spore-hound`, `lava/magma-ooze` from `swamp/bogfire-wisp`, `lava/molten-golem` from `lake/tidepool-golem`, `lava/ash-wraith` from `tundra/rime-wraith` and `lava/obsidian-brute` from `hills/mawhorn-brute`. Each is a new id; the source monsters keep their own pictures.

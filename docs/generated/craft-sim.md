@@ -312,10 +312,10 @@ Every ingredient a recipe needs, traced back through the components it is made o
 | horn_dark | 2 | - | gloomCerberus (0.08) | yes | - | Dawnsplitter | 10 | no rock | 125 | 7 |  |
 | amethyst | 1 | - | Elemental (0.02) | yes | yes | Cut Amethyst | 2 | no rock | 100 | 1 |  |
 | glowberry | 2 | - | mushroomWizard (0.15) | yes | - | Elixir of Arcana | 9 | no rock | 60 | 3 |  |
-| fire_drop | 3 | - | Dragon (0.02) | yes | - | Obsidian Amulet | 1 | no rock | 50 | 1 |  |
+| fire_drop | 3 | - | magmaOoze (0.03) | yes | - | Obsidian Amulet | 1 | no rock | 33 | 0 |  |
 | dried_herbs | 1 | - | Plant (0.21) | - | - | Elixir of Might | 6 | no rock | 29 | none |  |
 | blood | 1 | - | sporeHound (0.15) | yes | - | Elixir of Fortitude | 4 | no rock | 27 | 1 |  |
-| claw | 1 | - | Dragon (0.12) | - | yes | Elixir of Might | 3 | no rock | 25 | none |  |
+| claw | 1 | - | cinderHound (0.15) | yes | yes | Elixir of Might | 3 | no rock | 20 | 1 |  |
 | dark_potion | 2 | - | blightedHusk (0.06) | yes | - | Elixir of Fortitude | 1 | no rock | 17 | 1 |  |
 | grapes | 1 | - | grayGleaner (0.28) | yes | - | Elixir of Fortitude | 4 | no rock | 14 | 1 |  |
 | clay | 1 | - | Construct (0.24) | - | - | Elixir of Ironskin | 3 | no rock | 13 | none |  |
@@ -323,12 +323,12 @@ Every ingredient a recipe needs, traced back through the components it is made o
 | heart_gem | 4 | 0.0001 | gildedChampion (0.004) | yes | - | Runed Charm | 3 | 10,025 | 750 | 3 |  |
 | emerald_star | 3 | 0.0002 | eyeHorror (0.02) | yes | - | Knight Amulet | 4 | 4,010 | 200 | 4 |  |
 | gold_ore | 3 | 0.0124 | gildedChampion (0.045) | yes | - | Dawnsplitter | 100 | 2,021 | 2,222 | 29 |  |
-| obsidian | 2 | 0.0018 | magmaKnight (0.05) | - | - | Ancient Sword | 12 | 1,648 | 240 | none |  |
+| obsidian | 2 | 0.0018 | obsidianBrute (0.12) | yes | - | Ancient Sword | 12 | 1,648 | 100 | 5 |  |
 | ruby | 4 | 0.0005 | eyeHorror (0.006) | - | yes | Runed Ring | 3 | 1,367 | 500 | none |  |
 | sapphire | 4 | 0.0005 | mothwingHexer (0.006) | - | yes | Runed Amulet | 3 | 1,367 | 500 | none |  |
 | dark_shard | 2 | 0.0013 | gloomCerberus (0.05) | yes | - | Dawnsplitter | 5 | 964 | 100 | 3 |  |
 | crystal | 3 | 0.004 | blossomRonin (0.02) | - | - | Elixir of Time Shift | 6 | 376 | 300 | none |  |
-| ember_coal | 3 | 0.0346 | frostFlameKnight (0.24) | yes | - | Dawnsplitter | 50 | 361 | 208 | 13 |  |
+| ember_coal | 3 | 0.0346 | ashWraith (0.28) | yes | - | Dawnsplitter | 50 | 361 | 179 | 6 |  |
 | garnet | 3 | 0.0052 | hedgeBandit (0.02) | - | yes | Cut Garnet | 2 | 95 | 100 | none |  |
 | lapis | 3 | 0.0059 | millstoneGolem (0.02) | - | yes | Cut Lapis | 2 | 84 | 100 | none |  |
 | silver_ore | 2 | 0.0473 | frostguardKnight (0.075) | - | - | Ancient Sword | 8 | 42 | 107 | none |  |

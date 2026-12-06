@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { api, freshGame, growTo, patchTileAt, setResources, store, tileAt } from '../helpers';
 import { EMBER_UPGRADES, REBIRTH } from '../../src/config/rebirth';
-import { EMPTY_PRESTIGE } from '../../src/utils/game/rebirth';
+import { EMPTY_PRESTIGE, emberGain, rebirthStatus } from '../../src/utils/game/rebirth';
 import { memoryLedgers } from '../builders';
 import { BIOMES } from '../../src/config/biomes';
 import { BUILDING_RULES, IDOL_RULES } from '../../src/config/buildings';
@@ -88,10 +88,10 @@ const buildIdol = (a: { x: number; y: number }, id: string) => {
 
 // ---- catalog -----------------------------------------------------------------------------------------------------------------------------------
 
-test('the catalog: twelve Idols, one per biome, with art, a unique id and an effect; every effect is applied', () => {
-	assert.equal(IDOLS.length, 12);
-	assert.equal(new Set(IDOLS.map((i) => i.id)).size, 12);
-	assert.equal(new Set(IDOLS.map((i) => i.biome)).size, 12);
+test('the catalog: thirteen Idols, one per biome, with art, a unique id and an effect; every effect is applied', () => {
+	assert.equal(IDOLS.length, 13);
+	assert.equal(new Set(IDOLS.map((i) => i.id)).size, 13);
+	assert.equal(new Set(IDOLS.map((i) => i.biome)).size, 13);
 	for (const i of IDOLS) {
 		assert.ok(BIOMES[i.biome], i.biome);
 		assert.ok(existsSync(join(process.cwd(), 'public', i.art)), `${i.id}: ${i.art}`);
@@ -104,7 +104,7 @@ test('the catalog: twelve Idols, one per biome, with art, a unique id and an eff
 		[],
 		'every Idol effect is applied end to end',
 	);
-	assert.equal(new Set(IDOLS.map((i) => i.effect)).size, 12, 'twelve different effects');
+	assert.equal(new Set(IDOLS.map((i) => i.effect)).size, 13, 'thirteen different effects');
 });
 
 test('idolMaxLevel is a limit: 5 base, 100 hard, read through limitOf', () => {
@@ -145,6 +145,7 @@ test('every applied Idol feeds exactly its own number; each has its number', () 
 		plains: 'farmOutputPct',
 		coast: 'merchantSellPct',
 		fields: 'clickGoldPct',
+		lava: 'emberPct',
 	};
 	for (const idol of IDOLS) {
 		const [s] = gameWith(idol.biome);
@@ -159,9 +160,23 @@ test('every applied Idol feeds exactly its own number; each has its number', () 
 	}
 });
 
+test('the Molten Heart Obelisk: +3 % Embers from a rebirth per level, in the rebirth status the browser shows and in the summary the server judges', () => {
+	const [l] = gameWith('lava', 1, 6);
+	patchTileAt(l.x, l.y, { building: 'idol_lava', buildingLevel: 4 });
+	assert.equal(idolEconomy(api().tiles, { lava: 4 }).emberPct, 4 * IDOL_RULES.emberPerLevel);
+	assert.equal(idolEconomy(api().tiles, { lava: 2 }).emberPct, 2 * IDOL_RULES.emberPerLevel, 'never above the remembered level');
+	const castle = 6;
+	const without = rebirthStatus({ ...api(), idolLevels: {} }).gain;
+	const withObelisk = rebirthStatus({ ...api(), idolLevels: { lava: 4 } }).gain;
+	assert.equal(withObelisk, emberGain(castle, rebirthStatus(api()).ownedTiles, api().merchantUpgrades, 0, api().prestige, 12));
+	assert.ok(withObelisk >= without);
+	assert.equal(summarize({ ...pickPersisted(api()), idolLevels: { lava: 4 } } as PersistedGame).derived.idolEmberPct, 12);
+});
+
 test('the UI text states the current and the next value', () => {
 	assert.equal(idolValueText(idolDef('idol_forest')!, 3), '+6 % XP gain');
 	assert.equal(idolValueText(idolDef('idol_swamp')!, 3), '+12 Luck');
+	assert.equal(idolValueText(idolDef('idol_lava')!, 3), '+9 % Embers from a rebirth');
 });
 
 // ---- rules: build, free re-placement, upgrade, castle gate, timer, cost ------------------------------------------------------------------------

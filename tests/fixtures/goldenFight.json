@@ -505,6 +505,7 @@
 				"royalJelly": 0,
 				"corruptedCore": 0,
 				"scrapSteel": 0,
+				"magmaShard": 0,
 				"gems": 0
 			},
 			"ratsLeft": [],
@@ -746,6 +747,7 @@
 				"royalJelly": 0,
 				"corruptedCore": 0,
 				"scrapSteel": 0,
+				"magmaShard": 0,
 				"gems": 0
 			},
 			"ratsLeft": [3],
@@ -850,6 +852,7 @@
 				"royalJelly": 0,
 				"corruptedCore": 0,
 				"scrapSteel": 0,
+				"magmaShard": 0,
 				"gems": 0
 			},
 			"ratsLeft": [],
@@ -949,6 +952,7 @@
 				"royalJelly": 0,
 				"corruptedCore": 0,
 				"scrapSteel": 0,
+				"magmaShard": 0,
 				"gems": 0
 			},
 			"ratsLeft": [],

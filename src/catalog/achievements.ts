@@ -6,6 +6,7 @@ import { SKILL_ACHIEVEMENTS, SKILL_DEEDS } from '@/catalog/achievementsSkills';
 import { PET_ACHIEVEMENTS, PET_DEEDS } from '@/catalog/achievementsPets';
 import { BATCH5_ACHIEVEMENTS, BATCH5_DEEDS } from '@/catalog/achievementsBatch5';
 import { GAMBLING_ACHIEVEMENTS, GAMBLING_DEEDS } from '@/catalog/achievementsGambling';
+import { LAVA_ACHIEVEMENTS, LAVA_DEEDS } from '@/catalog/achievementsLava';
 import { AVATAR_UNLOCKS } from '@/catalog/avatarUnlocks';
 import { withFixedGoal } from '@/catalog/deedGoalFixes';
 import { MASTERY_ENTRY_KILLS, TOTAL_MASTERY_TIERS } from '@/catalog/mastery';
@@ -599,6 +600,7 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 		rewards: { gems: 125, points: 40 },
 	},
 	...GAMBLING_ACHIEVEMENTS,
+	...LAVA_ACHIEVEMENTS,
 ];
 
 /**
@@ -878,6 +880,7 @@ export const DEEDS: readonly DeedDef[] = [
 	...PET_DEEDS,
 	...BATCH5_DEEDS,
 	...GAMBLING_DEEDS,
+	...LAVA_DEEDS,
 ];
 
 export const deedById = (id: string): DeedDef | undefined => DEEDS.find((d) => d.id === id);

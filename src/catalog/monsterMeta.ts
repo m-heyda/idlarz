@@ -103,6 +103,13 @@ export const META: Readonly<Record<string, { family: MonsterFamily; tags: readon
 	bannerWraith: { family: 'Undead', tags: ['Night', 'Magic'] },
 	frostFlameKnight: { family: 'Elemental', tags: ['Fire', 'Frost', 'Armored'] },
 	bossCinderWarlord: { family: 'Undead', tags: ['Boss', 'Fire'] },
+	// lava fields
+	ashWraith: { family: 'Undead', tags: ['Fire', 'Night'] },
+	cinderHound: { family: 'Beast', tags: ['Fire', 'Pack', 'Fast'] },
+	magmaOoze: { family: 'Elemental', tags: ['Fire'] },
+	moltenGolem: { family: 'Elemental', tags: ['Fire', 'Armored'] },
+	obsidianBrute: { family: 'Demon', tags: ['Fire', 'Elite'] },
+	bossMagmaTyrant: { family: 'Dragon', tags: ['Boss', 'Fire'] },
 };
 
 /** Lore for the monsters that had none (plains to lake, the jungle, and the 21 of roster v2). Funny where it can be, one or two lines each. The rest of the lore is `LORE` in monsters.ts. */

@@ -150,6 +150,7 @@ const BASE_ICON_SIZES = {
 	res_royal_jelly: [40, 40],
 	res_corrupted_core: [40, 40],
 	res_scrap_steel: [40, 40],
+	res_magma_shard: [40, 40],
 	res_fish: [40, 40],
 	res_mana: [40, 40],
 	res_crystal: [40, 40],
@@ -276,6 +277,7 @@ export const RESOURCE_PIXEL_ICONS: Partial<Record<string, PixelIconName>> = {
 	royalJelly: 'res_royal_jelly',
 	corruptedCore: 'res_corrupted_core',
 	scrapSteel: 'res_scrap_steel',
+	magmaShard: 'res_magma_shard', // the crystal icon recoloured to the lava palette
 };
 
 // Sprites that twinkle: name -> its 6-frame strip (see the .px-shine class)

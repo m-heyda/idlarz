@@ -22,7 +22,8 @@
 		"dye",
 		"royalJelly",
 		"corruptedCore",
-		"scrapSteel"
+		"scrapSteel",
+		"magmaShard"
 	],
 	"biomeCodes": {
 		"castle": "K",
@@ -37,7 +38,8 @@
 		"fields": "d",
 		"orchard": "o",
 		"blight": "b",
-		"battlefield": "w"
+		"battlefield": "w",
+		"lava": "v"
 	},
 	"itemIds": [
 		"wooden_sword",
@@ -640,7 +642,13 @@
 		"sporebackOgre",
 		"sporeHound",
 		"bannerWraith",
-		"frostFlameKnight"
+		"frostFlameKnight",
+		"ashWraith",
+		"cinderHound",
+		"magmaOoze",
+		"moltenGolem",
+		"obsidianBrute",
+		"bossMagmaTyrant"
 	],
 	"recipeIds": [
 		"glass_vial",
@@ -1048,7 +1056,10 @@
 		"trainingyard",
 		"scriptorium",
 		"guildhall",
-		"garrison"
+		"garrison",
+		"glassworks",
+		"magmavent",
+		"idol_lava"
 	],
 	"avatarIds": [
 		"knight",
@@ -1501,7 +1512,10 @@
 		"gamble_resource_25",
 		"gamble_resource_100",
 		"gamble_chest_1",
-		"gamble_chest_3"
+		"gamble_chest_3",
+		"biome_lava",
+		"bane_tyrant",
+		"bane_tyrant_10"
 	],
 	"petIds": ["yuki", "dachshund", "cat", "hamster", "rabbit"],
 	"merchantUpgradeIds": [
@@ -1595,6 +1609,7 @@
 		"hard.buildingMaxLevel": 15,
 		"hard.castleMaxLevel": 15,
 		"hard.builders": 8,
+		"hard.emberUpgradeLevel": 1000,
 		"hard.buildingCopies": 4,
 		"castle.maxLevel": 10,
 		"clickLadder.length": 6,

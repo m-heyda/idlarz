@@ -30,7 +30,7 @@ export interface BestiaryInput {
 /** An input with nothing in it (Storybook's "all unknown"). */
 export const emptyInput = (): BestiaryInput => ({ loaded: true, seen: new Set(), kills: {}, claimed: {}, biomeClaimed: {}, deaths: {}, bestMs: {} });
 
-const REBIRTH_BIOMES: Readonly<Record<string, number>> = { jungle: 1, fields: 2, orchard: 3, blight: 4, battlefield: 5 };
+const REBIRTH_BIOMES: Readonly<Record<string, number>> = { jungle: 1, fields: 2, orchard: 3, blight: 4, battlefield: 5, lava: 6 };
 
 /** "Plains" for a home biome, the capitalised id for a rebirth one. */
 export const biomeLabelOf = (biome: string): string => BIOMES[biome]?.label ?? biome.charAt(0).toUpperCase() + biome.slice(1);
