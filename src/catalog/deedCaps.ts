@@ -1,3 +1,4 @@
+import { GAMBLE } from '@/config/gamble';
 import { ACHIEVEMENTS, type AchievementCondition } from './achievements';
 import { FARM, FARM_PEN, FARM_UPGRADES, ANIMALS } from '@/config/farm';
 import { LEVELING } from '@/config/character';
@@ -47,6 +48,8 @@ export const deedCap = (when: AchievementCondition): number => {
 		}
 		case 'emberCoal':
 			return 400;
+		case 'gamble':
+			return GAMBLE.dailyRolls * 365; // a year of rolls at the daily cap; every face and prize is a share of the rolls
 		case 'chests':
 			return 40_000;
 		case 'embers':

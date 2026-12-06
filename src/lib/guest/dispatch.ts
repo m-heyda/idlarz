@@ -4,6 +4,7 @@ import { runGems } from '@/lib/offline/gemsFlow';
 import { parseGemsBody } from '@/lib/offline/gemsParse';
 import { parseClaimSlot, parseCraft, parseSlot, parseWithdraw } from '@/lib/offline/craft';
 import { parseOp } from '@/lib/offline/inventory';
+import { parseGambleBody } from '@/lib/gambleParse';
 import { claimOffline, type ServiceDeps } from '@/lib/offline/service';
 import {
 	characterStep,
@@ -17,6 +18,7 @@ import {
 	rebirthStep,
 	redeemChest,
 	hitRock,
+	gambleRequest,
 	syncTickets,
 	tutorialStep,
 	type FightRequest,
@@ -180,6 +182,10 @@ export const createGuestTransport = (getGame: () => GameState): GuestTransport =
 					body.clicks <= ROCK.maxBatch
 					? answered(await hitRock(deps, userId, k, { x: body.x, y: body.y }, body.clicks, nowMs, invVer))
 					: bad();
+			case '/api/gamble': {
+				const parsed = parseGambleBody(body);
+				return parsed ? answered(await gambleRequest(deps, userId, parsed.key, parsed.stake, nowMs, invVer)) : bad();
+			}
 			case '/api/fight': {
 				const parsed = fightRequest(body);
 				return parsed ? answered(await fightStep(deps, userId, parsed.key, parsed.request, nowMs, invVer)) : bad();

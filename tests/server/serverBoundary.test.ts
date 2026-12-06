@@ -32,6 +32,7 @@ const SERVER_ONLY = [
 	'@/lib/offline/ledger',
 	'@/lib/offline/inventory',
 	'@/lib/offline/winChance',
+	'@/lib/offline/gamble',
 	'@/lib/offline/supabaseLedger',
 	'@/lib/cloudSave/pipeline',
 ];
@@ -52,6 +53,8 @@ const ROLLERS = [
 	'rockSpots',
 	'advanceRocks',
 	'hitRock',
+	'gambleStep',
+	'pickGambleOutcome',
 	'receiveInto',
 	'applyOp',
 ];
