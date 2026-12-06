@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EMBER_MODEL, clampPrestige, settleEmbers } from '../../src/lib/cloudSave/emberModel';
+import { EMBER_MODEL, clampPrestige, settleEmbers, titheLevelBound } from '../../src/lib/cloudSave/emberModel';
 import { DEFAULT_DERIVED, type SaveSummary } from '../../src/lib/cloudSave/summary';
 import type { Snapshot } from '../../src/lib/cloudSave/verify';
 import { emberGain, emberSpent } from '../../src/utils/game/rebirth';
@@ -85,8 +85,10 @@ test('a first save holds a history: rebirths are bounded by the play time, Ember
 	const hours = (h: number) => h * 3600;
 	const three = settleEmbers(null, claim(3, 1_000_000, hours(3 * 5)));
 	assert.equal(three.rebirths, 3);
-	// the best rebirth the game can pay (castle 15, the first-save territory, both Tithes maxed) three times over
-	const maxTithes = { rebirths: 0, legacyPoints: 0, legacyEarned: 0, upgrades: { tithe: 5 } };
+	// the best rebirth the game can pay (castle 15, the first-save territory, both Tithes maxed, the Eternal Tithe tail as deep as three such rebirths could pay for) three times over
+	const finite = 3 * emberGain(15, EMBER_MODEL.firstSaveTiles, { tithe: 10 }, 0, { rebirths: 0, legacyPoints: 0, legacyEarned: 0, upgrades: { tithe: 5 } });
+	const maxTithes = { rebirths: 0, legacyPoints: 0, legacyEarned: 0, upgrades: { tithe: titheLevelBound(finite) } };
+	assert.ok(titheLevelBound(finite) > 5, 'the tail counts');
 	assert.ok(three.clamped && three.legacyEarned === 3 * emberGain(15, EMBER_MODEL.firstSaveTiles, { tithe: 10 }, 0, maxTithes), `${three.legacyEarned}`);
 	assert.equal(settleEmbers(null, claim(3, 60, hours(3 * 5))).clamped, false, 'an honest early player is untouched');
 	assert.equal(EMBER_MODEL.minRunSec, 4 * 3600);
