@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChipGroup, GlyphButton, TopBar } from '../../../../packages/design-system/src/components/primitives';
 import { ResourceStat } from '../../../../packages/design-system/src/components/tooltips';
-import { RESOURCES, RESOURCE_TIERS, resourcesInTier, type ResourceKey } from '@/catalog';
+import { RESOURCES, RESOURCE_TIERS, RESOURCE_TIER_RARITY, resourcesInTier, type ResourceKey } from '@/catalog';
 import { MERCHANT_RESOURCE_PRICES } from '@/config/merchant';
 import { pixelIconSrc, type PixelIconName, RESOURCE_PIXEL_ICONS } from '@/config/pixelIcons';
 import { resourceDiscovered } from '@/lib/resourceDiscovery';
@@ -12,8 +12,6 @@ import { useGameStore } from '@/stores/gameStore';
 import { useUiStore } from '@/stores/uiStore';
 import { useWindowStore } from '@/stores/windowStore';
 
-/** The tooltip colour of each resource tier: the same ladder the Crafting bag uses for ingredient tiers (grey, green, blue, purple; currencies stay grey) */
-const TIER_RARITY = { currency: 'common', t0: 'common', t1: 'uncommon', t2: 'rare', t3: 'epic', t4: 'legendary' } as const;
 import { formatHeaderAmount, formatPercent, formatRateAuto } from '@/utils/formatters';
 
 const exactOf = (n: number) => Math.floor(n).toLocaleString('en-US');
@@ -78,7 +76,7 @@ const ResourceTrays: React.FC = () => {
 							rows={rows}
 							sources={sources.length ? sources : undefined}
 							footer={footer}
-							rarity={TIER_RARITY[tier.id]}
+							rarity={RESOURCE_TIER_RARITY[tier.id]}
 							subtitle={tier.label.replace(/s$/, '')}
 							chip={{ onClick: act, 'data-tutorial': `res-${key}` }}
 						/>,
