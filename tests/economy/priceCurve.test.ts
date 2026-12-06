@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CASTLE_UPGRADE } from '../../src/config/castle';
+import { api, freshGame, store, tileAt } from '../helpers';
+import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '../../src/config/castle';
+import { patchTile } from '../../src/utils/world';
 import { PRICE_CURVE } from '../../src/config/rebirth';
 import { calculateTileCost, castleUpgradeCost, rebirthPriceMultiplier } from '../../src/utils/game/costs';
 
@@ -44,4 +46,18 @@ test('the castle costs to level 10 never move; levels 11 to 15 follow the multip
 		assert.deepEqual(castleUpgradeCost(from, PRICE_CURVE.from), base);
 	}
 	assert.equal(castleUpgradeCost(15, 12), undefined, 'no step above the top level');
+});
+
+test('a castle that reaches level 10 after rebirth 5 asks the curve price for the Castle Expansion step', () => {
+	freshGame();
+	store.setState((s) => ({
+		prestige: { ...s.prestige, rebirths: 12 },
+		tiles: patchTile(s.tiles, CASTLE_X, CASTLE_Y, { level: 9 }),
+		castleUpgrade: { toLevel: 10, remainingSec: 1 },
+	}));
+	api().tick(10_000);
+	const castle = tileAt(api().tiles, CASTLE_X, CASTLE_Y);
+	assert.equal(castle.level, 10);
+	assert.deepEqual(castle.upgradeCost, castleUpgradeCost(10, 12));
+	assert.ok((castle.upgradeCost?.gold ?? 0) > (CASTLE_UPGRADE.upgradeCosts[9].gold ?? 0));
 });

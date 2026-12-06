@@ -3,7 +3,7 @@
 
 import { paragonBonuses } from '@/lib/offline/paragon';
 import { CLICK_LADDER, clickGold, RESOURCE_CAP, XP_CAP } from '@/config/economy';
-import { calculateTileCost, canAffordBundle, castleUpgradeCost, subtractBundle, tileCostAsResources } from '@/utils/game/costs';
+import { calculateTileCost, canAffordBundle, subtractBundle, tileCostAsResources } from '@/utils/game/costs';
 import { calculateResourceRates } from '@/utils/game/income';
 import { calculateXpGain } from '@/utils/game/character';
 import { castleUpgradeDuration } from '@/utils/game/castle';
@@ -167,11 +167,11 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 			if (builderBusy({ castleUpgrade: null, buildingUpgrades: state.buildingUpgrades, builders: builderCount(limitCtx(state)) })) return false;
 
 			const castle = findCastle(state.tiles);
-			if (!castle || !castle.tile.level) return false;
+			// the tile carries the next step's price (`castleUpgradeCost`, with the rebirth price curve: the tick, the away grant and the save reader write it)
+			const cost = castle?.tile.upgradeCost;
+			if (!castle || !cost || !castle.tile.level) return false;
 			if (castle.tile.level >= limitOf('castleMaxLevel', { prestige: state.prestige })) return false; // 10, up to 15 with the Castle Expansion
-			// priced here, never from the tile: the Castle Expansion steps follow the rebirth price curve
-			const cost = castleUpgradeCost(castle.tile.level, state.prestige.rebirths);
-			if (!cost || !canAffordBundle(state.resources, cost)) return false;
+			if (!canAffordBundle(state.resources, cost)) return false;
 
 			set({
 				resources: subtractBundle(state.resources, cost),

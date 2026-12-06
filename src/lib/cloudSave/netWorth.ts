@@ -70,7 +70,9 @@ export const minimumSpend = (state: PersistedGame): number => {
 	let spent = 0;
 	for (let k = 1; k <= purchases; k++) spent += calculateTileCost(k, discount, state.prestige?.rebirths ?? 0).gold;
 
-	return spent + castleGoldSpent(castleLevelOf(state.tiles), state.prestige?.rebirths ?? 0) + merchantGoldSpent(state.merchantUpgrades) + buildingGoldSpent(state);
+	return (
+		spent + castleGoldSpent(castleLevelOf(state.tiles), state.prestige?.rebirths ?? 0) + merchantGoldSpent(state.merchantUpgrades) + buildingGoldSpent(state)
+	);
 };
 
 /** Gold the stock of sellable resources is worth at the merchant (with the player's own sell bonuses). */
