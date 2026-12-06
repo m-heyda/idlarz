@@ -288,6 +288,7 @@ Per-second output of one tile before adjacency and modifiers (already multiplied
 | Blossom Orchard | gold 0.227, food 0.455, wood 0.227 |
 | Blight | gold 0.247, coal 0.865 |
 | Battlefield | stone 0.78, wood 0.52 |
+| Lava Fields | gold 0.293, coal 0.585, stone 0.439 |
 
 
 ## 6. Stats
@@ -346,6 +347,7 @@ A real game rolls its 4 start tiles at random; this table uses one fixed ring (s
 | royalJelly | 0 | 0 | 0.000 | 20.0% | 0.000 |
 | corruptedCore | 0 | 0 | 0.000 | 20.0% | 0.000 |
 | scrapSteel | 0 | 0 | 0.000 | 20.0% | 0.000 |
+| magmaShard | 0 | 0 | 0.000 | 20.0% | 0.000 |
 
 ## 8. Click power and merchant
 
@@ -381,6 +383,7 @@ A real game rolls its 4 start tiles at random; this table uses one fixed ring (s
 | royalJelly | 5 | not for sale |
 | corruptedCore | 5 | not for sale |
 | scrapSteel | 5 | not for sale |
+| magmaShard | 5 | not for sale |
 
 ### Merchant bonuses and gear shop
 

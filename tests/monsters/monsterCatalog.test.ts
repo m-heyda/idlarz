@@ -21,14 +21,14 @@ test('ids are unique and every biome has five monsters and one boss', () => {
 	for (const m of MONSTER_CATALOG.filter((entry) => !RETIRED_MONSTERS.has(entry.id))) {
 		byBiome.set(m.biomes[0], [...(byBiome.get(m.biomes[0]) ?? []), m]);
 	}
-	assert.equal(byBiome.size, 12);
+	assert.equal(byBiome.size, 13);
 	for (const [biome, list] of byBiome) {
 		assert.equal(list.filter((m) => m.grade === 'normal').length, NORMALS[biome] ?? 5, `${biome}: monsters`);
 		assert.equal(list.filter((m) => m.grade === 'boss').length, 1, `${biome}: 1 boss`);
 	}
 });
 
-test('the rats are gone: the seven home biomes and the five rebirth biomes are enabled, and exactly the enabled ones exist in MONSTERS', () => {
+test('the rats are gone: the seven home biomes and the six rebirth biomes are enabled, and exactly the enabled ones exist in MONSTERS', () => {
 	assert.ok(!('rat' in MONSTERS) && !('ratKing' in MONSTERS));
 	const enabledBiomes = new Set(MONSTER_CATALOG.filter((m) => m.enabled).map((m) => m.biomes[0]));
 	assert.deepEqual([...enabledBiomes].sort(), [
@@ -40,12 +40,13 @@ test('the rats are gone: the seven home biomes and the five rebirth biomes are e
 		'hills',
 		'jungle',
 		'lake',
+		'lava',
 		'orchard',
 		'plains',
 		'swamp',
 		'tundra',
 	]);
-	assert.equal(MONSTER_CATALOG.filter((m) => m.enabled).length, 72);
+	assert.equal(MONSTER_CATALOG.filter((m) => m.enabled).length, 78);
 	assert.ok(
 		MONSTER_CATALOG.filter((m) => RETIRED_MONSTERS.has(m.id)).every((m) => !m.enabled),
 		'a retired stand-in is not enabled',

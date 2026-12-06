@@ -1,4 +1,6 @@
 import { HARD_LIMITS } from '@/config/limits';
+import { IDOL_RULES } from '@/config/buildings';
+import { BIOME_RULES } from '@/config/biomeRules';
 import { MERCHANT_UPGRADES } from '@/config/merchant';
 import { EMBER_UPGRADES, REBIRTH } from '@/config/rebirth';
 import { emberGain, emberSpent, emberUpgradeCost } from '@/utils/game/rebirth';
@@ -18,8 +20,9 @@ import type { Snapshot } from './verify';
  *    next rebirth needs, give or take the tiles bought since; at most one rebirth fits between two saves.
  *  - The gain is at most what the previous save's castle and territory pay, with the Ancestral Tithe at its maximum and the Eternal Tithe at the highest level the account's Embers could
  *    have paid for, its endless tail included ({@link titheLevelBound}; the merchant upgrades bought without gold are put back by the trusted economy, IDL-168, but a Tithe bought since the last upload is not known here).
+ *  - The Molten Heart Obelisk (the Lava Fields' Idol) multiplies the gain: the bound takes the bonus the previous save's map gives (`derived.idolEmberPct`).
  *  - A first save (nothing to compare with) holds a whole history: its rebirths are bounded by the play time and its Embers by the
- *    best rebirth the game can pay.
+ *    best rebirth the game can pay (the rebirths after the one that unlocks the Lava Fields with the Obelisk at the highest level a save may hold).
  *
  * In short: Embers only rise with the rebirth count; one rebirth fits between two saves and it must be believable from the previous castle and land; a first save is bounded by 4 hours of play per rebirth and a 1,000-tile best case.
  * `requireServerRebirth` is **on** (IDL-211, 0.9.14): every client since the new chapter asks the server to rebirth (`askServerRebirth`), so a signed-in save that claims a rebirth the server never ran keeps its old rebirth count and Embers. Guest games have no cloud save and rebirth locally (`local` in `ServerRebirthResult`). Rollback: `false`, no data migration. `tests/server/serverRebirth.test.ts` pins the value.
@@ -83,9 +86,14 @@ export interface EmberVerdict {
 	clamped: boolean;
 }
 
-/** The most Embers one rebirth can pay with the previous save's castle and territory (the merchant Tithe maxed, the Eternal Tithe as deep as `embers` pay for, the territory margin included). */
-const maxGainFrom = (castleLevel: number, tiles: number, rebirths: number, embers: number): number =>
-	emberGain(castleLevel, tiles, MAX_TITHE, rebirths, emberTitheFor(embers));
+/** The most Embers one rebirth can pay with the previous save's castle and territory (the merchant Tithe maxed, the Eternal Tithe as deep as `embers` pay for, the territory margin included, the Obelisk's `idolEmberPct`). */
+const maxGainFrom = (castleLevel: number, tiles: number, rebirths: number, embers: number, idolEmberPct = 0): number =>
+	emberGain(castleLevel, tiles, MAX_TITHE, rebirths, emberTitheFor(embers), idolEmberPct);
+
+/** The rebirth that unlocks the Lava Fields, where the Molten Heart Obelisk stands: only the rebirths after it can carry its bonus. */
+const LAVA_REBIRTH = BIOME_RULES.unlockAfterRebirths.lava;
+/** The Obelisk at the highest level a save may hold, for a first save's bound */
+const MAX_IDOL_EMBER_PCT = HARD_LIMITS.idolMaxLevel * IDOL_RULES.emberPerLevel;
 
 const settled = (claim: EmberClaim, rebirths: number, legacyEarned: number): EmberVerdict => {
 	// the pair stays consistent (sanitizeSave refuses 0 rebirths with Embers, or rebirths with none, or fewer Embers than rebirths)
@@ -111,8 +119,11 @@ export const settleEmbers = (
 		const rebirths = Math.min(claim.rebirths, Math.floor(Math.max(0, claim.playSeconds) / EMBER_MODEL.minRunSec));
 		// the Eternal Tithe tail is bounded by what these rebirths could pay with the Tithe at its finite maximum (one round, so a forged claim cannot buy itself a deeper tail)
 		const finite = rebirths * maxGainFrom(MAX_CASTLE_LEVEL, EMBER_MODEL.firstSaveTiles, 0, 0);
-		const best = maxGainFrom(MAX_CASTLE_LEVEL, EMBER_MODEL.firstSaveTiles, 0, Math.min(Math.max(0, claim.legacyEarned), finite));
-		return settled(claim, rebirths, Math.min(claim.legacyEarned, rebirths * best));
+		const tithe = Math.min(Math.max(0, claim.legacyEarned), finite);
+		const best = maxGainFrom(MAX_CASTLE_LEVEL, EMBER_MODEL.firstSaveTiles, 0, tithe);
+		const withObelisk = maxGainFrom(MAX_CASTLE_LEVEL, EMBER_MODEL.firstSaveTiles, 0, tithe, MAX_IDOL_EMBER_PCT);
+		const lava = Math.max(0, rebirths - LAVA_REBIRTH);
+		return settled(claim, rebirths, Math.min(claim.legacyEarned, (rebirths - lava) * best + lava * withObelisk));
 	}
 	const before = prev.summary;
 	// a lower rebirth count (a New Game, an older save) is the player's choice and is judged elsewhere (`prestige_regress`)
@@ -129,7 +140,11 @@ export const settleEmbers = (
 	const believable = castle >= REBIRTH.minCastleLevel && tiles >= REBIRTH.tilesNeeded(before.rebirths);
 	if (!believable) return settled(claim, before.rebirths, before.legacyEarned);
 	const rebirths = before.rebirths + 1; // one rebirth fits between two saves
-	return settled(claim, rebirths, Math.min(claim.legacyEarned, before.legacyEarned + maxGainFrom(castle, tiles, before.rebirths, before.legacyEarned)));
+	return settled(
+		claim,
+		rebirths,
+		Math.min(claim.legacyEarned, before.legacyEarned + maxGainFrom(castle, tiles, before.rebirths, before.legacyEarned, before.derived.idolEmberPct ?? 0)),
+	);
 };
 
 /** The prestige state with the verdict applied: unspent points follow the Embers, and shop levels the Embers cannot pay for are dropped. */

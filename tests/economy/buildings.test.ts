@@ -73,9 +73,9 @@ test('the flag ships on (owner decision: live on merge)', () => {
 	assert.equal(BUILDINGS_FLAG.enabled, true);
 });
 
-test('the catalog: a Producer and an Extractor for each of the twelve biomes, with real art', () => {
-	const homes = ['battlefield', 'blight', 'coast', 'fields', 'forest', 'hills', 'jungle', 'lake', 'orchard', 'plains', 'swamp', 'tundra'];
-	assert.equal(BUILDINGS.length, 24 + 12 + 6, 'twelve Producers, twelve Extractors, the twelve Idols and six general buildings');
+test('the catalog: a Producer and an Extractor for each of the thirteen biomes, with real art', () => {
+	const homes = ['battlefield', 'blight', 'coast', 'fields', 'forest', 'hills', 'jungle', 'lake', 'lava', 'orchard', 'plains', 'swamp', 'tundra'];
+	assert.equal(BUILDINGS.length, 26 + 13 + 6, 'thirteen Producers, thirteen Extractors, the thirteen Idols and six general buildings');
 	assert.equal(new Set(BUILDINGS.map((b) => b.id)).size, BUILDINGS.length);
 	for (const kind of ['producer', 'extractor'] as const)
 		assert.deepEqual(
@@ -98,12 +98,12 @@ test('the catalog: a Producer and an Extractor for each of the twelve biomes, wi
 		assert.ok(existsSync(join(process.cwd(), 'public', file)), `${b.id}: ${file}`);
 		assert.equal(buildingDef(b.id), b);
 	}
-	// the twelve extracts are the T3 materials of the twelve biomes, each made by one Extractor
+	// the thirteen extracts are the T3 materials of the thirteen biomes, each made by one Extractor
 	assert.deepEqual(
 		BUILDINGS.filter((b) => b.kind === 'extractor')
 			.map((b) => b.produces[0])
 			.sort(),
-		['corruptedCore', 'dye', 'frostshard', 'herbs', 'ironOre', 'pearls', 'royalJelly', 'salt', 'sap', 'scrapSteel', 'spores', 'venom'],
+		['corruptedCore', 'dye', 'frostshard', 'herbs', 'ironOre', 'magmaShard', 'pearls', 'royalJelly', 'salt', 'sap', 'scrapSteel', 'spores', 'venom'],
 	);
 	assert.equal(buildingsOfBiome('forest').length, 9, 'Producer, Extractor, Idol and the six general buildings');
 	assert.equal(buildingsOfBiome('lake').length, 3, 'no general building on water');

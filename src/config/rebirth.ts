@@ -50,7 +50,7 @@ export const REBIRTH = {
 };
 
 /**
- * The rebirth price curve (IDL-277, approach A of the long-game design): the content ends at rebirth 5, so after it every tile and every Castle Expansion step (castle levels 11 to 15) costs more with each rebirth,
+ * The rebirth price curve (IDL-277, approach A of the long-game design): new land ends at rebirth 6 (the Lava Fields), and after rebirth 5 every tile and every Castle Expansion step (castle levels 11 to 15) costs more with each rebirth,
  * calibrated with the `human-rebirth20` sim so a human run (rebirth to rebirth) stays about 4 to 6 days and then drifts slowly longer. It is config, never stored in a save: a save loads at any rebirth and reads the price from here.
  * Rebirths 0 to 5 pay exactly the old prices (the multiplier is 1). {@link rebirthPriceMultiplier} applies it; {@link calculateTileCost} and {@link castleUpgradeCost} read it.
  *

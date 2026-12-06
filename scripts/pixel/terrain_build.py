@@ -10,7 +10,7 @@ import json
 import os
 from PIL import Image
 import terrain_art as art
-import terrain_dev  # noqa: F401  registers the rebirth biomes (jungle, fields, orchard, blight, battlefield) before STYLES is read
+import terrain_dev  # registers the rebirth biomes (jungle, fields, orchard, blight, battlefield) before STYLES is read, and holds DETAILS
 import terrain_logic as logic
 import terrain_pads as pads
 import terrain_props as props
@@ -168,14 +168,14 @@ def parity_layout():
         '.JJJJJJJ.DDDDDDD.OOOOOOO.....',
         '.JJJJJJJ.DDDDDDD.OOOOOOO.....',
         '.JJJJJJJPPPPPPPPPOOOOOOO.....',
-        '.JJJJJJJ.XXXXXXX.VVVVVVV.....',
-        '.JJJJJJJ.XXXXXXX.VVVVVVV.....',
-        '.FFFFFFF.XXXXXXX.VVVVVVV.....',
+        '.JJJJJJJ.XXXXXXX.VVVVVVV.RRR.',
+        '.JJJJJJJ.XXXXXXX.VVVVVVVRRRR.',
+        '.FFFFFFF.XXXXXXX.VVVVVVV.RRR.',
         '.............................',
     ]
     names = {'T': 'tundra', 'H': 'hills', 'P': 'plains', 'S': 'swamp', 'F': 'forest', 'W': 'yard', 'B': 'coast', 'L': 'lake', 'C': 'castle',
              't': 'tundra', 's': 'swamp', 'f': 'forest', 'p': 'plains', 'b': 'coast',
-             'J': 'jungle', 'D': 'fields', 'O': 'orchard', 'X': 'blight', 'V': 'battlefield'}
+             'J': 'jungle', 'D': 'fields', 'O': 'orchard', 'X': 'blight', 'V': 'battlefield', 'R': 'lava'}
     return rows, names
 
 
@@ -244,10 +244,37 @@ def build_parity(m):
     }
 
 
+def add_details(images, atlas, rects):
+    """The rare tile-sized details (`terrain_dev.DETAILS`, e.g. the battlefield's skeleton) go in one row below the packed sprites, so they never shift
+    a packed sprite; their ids continue the pN numbering. Returns (atlas, details table for src/utils/terrain.ts)."""
+    if not terrain_dev.DETAILS:
+        return atlas, {}
+    n = sum(1 for k in images if k[0] == 'p' and k[1:].isdigit())
+    x, y, row_h, table, placed = 0, atlas.size[1], 0, {}, []
+    for ground, (name, chance) in terrain_dev.DETAILS.items():
+        img = Image.open(os.path.join(terrain_dev.ASSETS, name)).convert('RGBA')
+        sid = f'p{n}'
+        n += 1
+        images[sid] = img
+        rects[sid] = [x, y, img.size[0], img.size[1]]
+        placed.append((img, x))
+        x += img.size[0] + 1
+        row_h = max(row_h, img.size[1])
+        table[ground] = {'id': sid, 'chance': chance}
+    grown = Image.new('RGBA', (atlas.size[0], y + row_h), (0, 0, 0, 0))
+    grown.paste(atlas, (0, 0))
+    for img, px in placed:
+        grown.paste(img, (px, y))
+    return grown, table
+
+
 def manifest():
     images, table, decor = collect()
     atlas, rects = pack(images)
+    atlas, details = add_details(images, atlas, rects)
     m = {'cell': CELL, 'tex': art.TEX, 'styles': STYLES, 'square': SQUARE, 'sprites': rects, 'props': table, 'decor': decor, 'water': water_spots()}
+    if details:
+        m['details'] = details
     return m, images, atlas
 
 

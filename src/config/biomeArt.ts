@@ -2,7 +2,7 @@ import { BIOME_RULES } from './biomeRules';
 
 /**
  * The picture of each rebirth biome: an 80x80 framed landscape vignette (Sprite Fusion, supplied by the owner on 2026-11-10) in `public/pixel/ui/biomes/`. Only the "New land
- * unlocked" window shows them (`RebirthUnlockModal`); the five rebirth biomes have one each, the unused vignettes were deleted on 2026-11-16.
+ * unlocked" window shows them (`RebirthUnlockModal`); the six rebirth biomes have one each, the unused vignettes were deleted on 2026-11-16.
  * The file name is `biome_<name>.png`; change the value here to use another one.
  *
  * @category Architecture/Art
@@ -14,7 +14,6 @@ export const BIOME_ART: Readonly<Record<string, string>> = {
 	orchard: 'biome_orchard_1',
 	blight: 'biome_blight_1',
 	battlefield: 'biome_battlefield_1',
-	// planned (IDL-371, the land after the battlefield): the picture is ready for its "New land unlocked" window, the biome itself is not built yet
 	lava: 'biome_lava_1',
 };
 

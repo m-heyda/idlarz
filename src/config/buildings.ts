@@ -47,7 +47,7 @@ export const BUILDING_RULES = {
  * | --- | --- |
  * | plains, forest | 75 / 150 / 300 |
  * | swamp, tundra | 100 / 200 / 400 |
- * | the five rebirth biomes (jungle, fields, orchard, blight, battlefield) | 125 / 250 / 500 |
+ * | the six rebirth biomes (jungle, fields, orchard, blight, battlefield, lava) | 125 / 250 / 500 |
  * | hills, lake, coast | none |
  *
  * The rebirth biomes are read from `REBIRTH_BIOME_OUTPUT` (`milestoneThresholds`), not listed twice.
@@ -91,6 +91,8 @@ export const GENERAL_RULES = { perLevel: 1 };
 export const IDOL_RULES = {
 	perLevel: 2,
 	luckPerLevel: 4,
+	/** The Molten Heart Obelisk (Lava Fields, IDL-371): % more Embers from a rebirth per level, its own multiplier on `emberGain` (the strongest Idol, owner 2026-12-06) */
+	emberPerLevel: 3,
 	buildTimeCap: 60,
 	t3Costs: [10000, 100000, 500000],
 	t3Growth: 5,

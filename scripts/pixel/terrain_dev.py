@@ -8,7 +8,8 @@ Art sources: every ground, rim and the Jungle / Fields / Orchard / Blight props 
 in the style of terrain_props.py.
 Concepts: Jungle = river-cut teal rainforest with palms, bamboo, banyans and exotic flowers; Fields = a patchwork of farm plots;
 Orchard = blossom trees in six shapes and five colours; Blight = a violet spore wasteland of giant mushrooms and amethyst crystal;
-Battlefield = churned mud with graves and bones.
+Battlefield = churned mud with graves and bones; Lava (rebirth 6, IDL-371) = black crust split by glowing magma veins, in the palette of the
+owner's lava reference sheet (crust #2a1714 / #4a2620, magma #b8321a / #e8641c, glow #f9a52a, vein #ffe07a).
 """
 import os
 from PIL import Image
@@ -21,8 +22,12 @@ from terrain_art import _banded, _tufts, _sprinkle, _warped, _put, TEX
 from terrain_props import boulder
 import terrain_dev_sprites as S
 
-DEV_BIOMES = ('jungle', 'fields', 'orchard', 'blight', 'battlefield')
+DEV_BIOMES = ('jungle', 'fields', 'orchard', 'blight', 'battlefield', 'lava')
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'biomes')
+
+# A rare tile-sized detail per ground (terrain_build.add_details; src/utils/terrain.ts places it): (picture in ASSETS, chance in thousandths per tile).
+# The battlefield's skeleton was cut from the atlas it was first pasted into by hand (2026-11-17).
+DETAILS = {'battlefield': ('detail_skeleton.png', 12)}
 
 
 # ------------------------------------------------------------------ palettes
@@ -36,12 +41,14 @@ art.PAL.update({
     'blight_d1': dict(tones=['#3c2058', '#44265f', '#4c2c68'], dk='#30184a', lt='#5a3680', tuft='#6a3a90', tuft_lt='#a070d0', edge='#2a1648',
                       pool='#8a2ea8', pool_lt='#b858d0', lip='#e0a0f0', drip='#c050d0', mist='#8a5ab0'),
     'battlefield': dict(tones=['#6a5a48', '#725f4a', '#7a6650'], ash='#8a7a62', mud='#4e4034', dark='#3a3028', rut='#3e3228', edge='#3e3228', ash_lt='#a89a84'),
+    'lava': dict(tones=['#2a1714', '#331c17', '#3c211b'], crust_lt='#4a2620', dk='#1e100d', red='#7a1c10', magma='#b8321a', glow='#e8641c', amber='#f9a52a', vein='#ffe07a', edge='#1e100d'),
 })
 art.STYLES.update({
     'jungle': dict(amp=5.0, lobe=3.0), 'jungle_d1': dict(amp=6.0, lobe=2.5),
     'fields': dict(amp=4.0, lobe=0.0), 'orchard': dict(amp=5.0, lobe=1.5),
     'blight': dict(amp=6.0, lobe=3.0), 'blight_d1': dict(amp=6.0, lobe=2.5),
     'battlefield': dict(amp=6.0, lobe=2.0),
+    'lava': dict(amp=6.0, lobe=2.5),
 })
 
 
@@ -148,7 +155,38 @@ def tex_battlefield():
     return img
 
 
+def tex_lava():
+    """Black crust in three tones with lighter cooled plates, split by a net of glowing veins (yellow core, orange, a red rim) and a few magma pools."""
+    p = art.PAL['lava']
+    img, px = _banded(p['tones'], 361, cells=(3, 7))
+    for y in range(TEX):
+        for x in range(TEX):
+            v = _warped(x, y, 3, 363)
+            if v > 0.7:
+                px[x, y] = C(p['crust_lt'])
+            elif v < 0.26:
+                px[x, y] = C(p['dk'])
+    for y in range(TEX):
+        for x in range(TEX):
+            d = min(abs(_warped(x, y, 4, 367, 26) - 0.5), abs(_warped(x, y, 5, 371, 34) - 0.5) + 0.004)
+            pool = _warped(x, y, 2, 375, 20)
+            if pool > 0.865:
+                px[x, y] = C(p['vein'] if pool > 0.9 else p['amber'] if pool > 0.885 else p['glow'])
+            elif pool > 0.85:
+                px[x, y] = C(p['red'])
+            elif d < 0.008:
+                px[x, y] = C(p['vein'])
+            elif d < 0.016:
+                px[x, y] = C(p['amber'])
+            elif d < 0.025:
+                px[x, y] = C(p['magma'])
+            elif d < 0.032:
+                px[x, y] = C(p['red'])
+    return img
+
+
 art.TEXTURES.update({
+    'lava': tex_lava,
     'jungle': tex_jungle, 'jungle_d1': lambda: tex_jungle(1), 'fields': tex_fields, 'orchard': tex_orchard,
     'blight': tex_blight, 'blight_d1': lambda: tex_blight(1), 'battlefield': tex_battlefield,
 })
@@ -193,6 +231,11 @@ def _paint_dev(style, sd, lit, r, x, y):
             return C(p['edge'])
         if -2 <= sd < 0 and r < 0.35:
             return C(p['ash_lt']) if r < 0.15 else C(p['dark'])
+    elif fam == 'lava':
+        if 0 <= sd < 1.8:
+            return C(p['glow']) if r < 0.12 else C(p['edge'])        # a crust lip with a few hot glints
+        if -2 <= sd < 0 and r < 0.25:
+            return C(p['amber']) if r < 0.06 else C(p['dk'])        # embers and soot creep onto the neighbour
     return None
 
 
@@ -255,6 +298,10 @@ props.PROPS.update({
                              [A('skull_pile', 2), A('ribs', 1), A('bones', 2), A('pale_tree_0', 2, 1), A('pale_tree_1', 3), A('pale_stump', 2),
                               A('hand_green', 1), A('crypt_s', 1, 1), ('sword', (S.sword_in_ground,), 3, 0), ('banner', (S.banner,), 4, 0),
                               ('spear', (S.spear,), 2, 0), ('cart', (S.broken_cart,), 1, 1)]),
+    'lava': dict(edge=[0.5, 0.36, 0.12, 0.02], deep=[0.32, 0.4, 0.22, 0.06],
+                 opts=[('ospike0', (S.obsidian_spikes, 0), 3, 0), ('ospike1', (S.obsidian_spikes, 1), 2, 1), ('vent0', (S.magma_vent, 0), 3, 0),
+                       ('vent1', (S.magma_vent, 1), 2, 1), ('opool', (S.magma_pool,), 3, 0), ('orock0', (boulder, 31, 0, S.OBSIDIAN), 3, 0),
+                       ('orock1', (boulder, 32, 1, S.OBSIDIAN), 2, 0), ('crock0', (boulder, 33, 0, S.CINDER), 3, 0), ('crock1', (boulder, 34, 2, S.CINDER), 1, 1)]),
 })
 props.DECOR.update({
     'jungle': dict(edge=[0.4, 0.34, 0.18, 0.08], deep=[0.3, 0.36, 0.22, 0.12],
@@ -268,4 +315,5 @@ props.DECOR.update({
     'blight': dict(edge=[0.4, 0.34, 0.18, 0.08], deep=[0.3, 0.36, 0.22, 0.12],
                    opts=[('spore', (S.glow_spore,), 4, 0), ('mini', (S.mini_shroom, 0), 3, 0), ('mini1', (S.mini_shroom, 1), 2, 0), ('shard', (S.shard,), 3, 0)]),
     'battlefield': dict(edge=[0.5, 0.32, 0.14, 0.04], deep=[0.5, 0.32, 0.14, 0.04], opts=[('crater', (S.crater,), 3, 0), A('bone_a', 2), A('bone_c', 2), A('skull', 1)]),
+    'lava': dict(edge=[0.4, 0.34, 0.18, 0.08], deep=[0.3, 0.36, 0.22, 0.12], opts=[('ember', (S.ember,), 4, 0), ('cinder', (S.cinder,), 3, 0), ('gshard', (S.glass_shard,), 2, 0)]),
 })

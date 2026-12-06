@@ -36,6 +36,8 @@ export interface IdolEconomy {
 	clickGoldPct: number;
 	/** % more gold from everything sold to the merchant (Lighthouse) */
 	merchantSellPct: number;
+	/** % more Embers from a rebirth (Molten Heart Obelisk), its own multiplier on `emberGain` */
+	emberPct: number;
 	/** The Paragon upgrades that have no Idol counterpart (docs/plan/paragon.md); the Paragon points that do (XP, kill rewards, damage, Luck, away income, crafting XP, click gold, build time) are added to the fields above. */
 	/** % more max HP (Paragon: Maximum life), life only, not armor */
 	maxHpPct: number;
@@ -76,6 +78,7 @@ export const NO_IDOL_ECONOMY: IdolEconomy = {
 	farmOutputPct: 0,
 	clickGoldPct: 0,
 	merchantSellPct: 0,
+	emberPct: 0,
 	maxHpPct: 0,
 	critDamagePct: 0,
 	lifeLeechPct: 0,
@@ -110,12 +113,12 @@ export const effectiveIdolLevel = (tileLevel: number, remembered: number | undef
 	Math.max(0, remembered === undefined ? tileLevel : Math.min(tileLevel, remembered));
 
 /**
- * The economy effects of the standing Idols. Each level adds `perLevel` (2 %) of its effect, the Bog Witch Totem `luckPerLevel` (4) Luck points. Only the effects the game applies are counted (`IdolDef.applied`).
+ * The economy effects of the standing Idols. Each level adds `perLevel` (2 %) of its effect, the Bog Witch Totem `luckPerLevel` (4) Luck points, the Molten Heart Obelisk `emberPerLevel` (3 %) Embers. Only the effects the game applies are counted (`IdolDef.applied`).
  *
  * @category Economy/Buildings
  * @order 8
  * @formula
- * effect = IDOL_RULES.perLevel x level  (percent)          Luck: luckPerLevel x level points
+ * effect = IDOL_RULES.perLevel x level  (percent)          Luck: luckPerLevel x level points          Embers: emberPerLevel x level (percent)
  * level = min(level on the tile, level the account remembers for the biome)
  */
 export const idolEconomy = (tiles: World, idolLevels?: Record<string, number>, paragon?: Partial<Record<ParagonId, number>>): IdolEconomy => {
@@ -162,6 +165,9 @@ export const idolEconomy = (tiles: World, idolLevels?: Record<string, number>, p
 				break;
 			case 'coast':
 				out.merchantSellPct += pct;
+				break;
+			case 'lava':
+				out.emberPct += level * IDOL_RULES.emberPerLevel;
 				break;
 		}
 	}
@@ -240,5 +246,7 @@ export const noIdolEffect = (e: IdolEconomy): boolean => Object.values(e).every(
 /** The value of an Idol at `level` as the UI states it: "+6 %" (Luck: "+12"), and the text after it. */
 export const idolValueText = (def: IdolDef, level: number): string => {
 	if (level <= 0) return '+0';
-	return def.effect === 'luck' ? `+${level * IDOL_RULES.luckPerLevel} ${def.effectText}` : `+${level * IDOL_RULES.perLevel} % ${def.effectText}`;
+	if (def.effect === 'luck') return `+${level * IDOL_RULES.luckPerLevel} ${def.effectText}`;
+	if (def.effect === 'emberGain') return `+${level * IDOL_RULES.emberPerLevel} % ${def.effectText}`;
+	return `+${level * IDOL_RULES.perLevel} % ${def.effectText}`;
 };

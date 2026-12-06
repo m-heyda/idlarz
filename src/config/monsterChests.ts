@@ -11,7 +11,7 @@ export const monsterChestItemId = (tier: MonsterChestTier): string => `chest_${t
  * Monster drop chests: what drops them and what an opened one pays.
  *
  * - **Drops** (`dropChance`, `tierOfBiome`): a normal kill drops the chest of its biome's tier with a 2 % chance (`placement: extra`, rolled last so the rest of a kill is exactly what it was); a boss **always** drops a Royal chest; a golden (lucky) monster always drops an Arcane chest on top.
- * - **Tiers by biome**: Wooden (plains, fields, orchard), Iron Strongbox (hills, battlefield), Mossy (forest, swamp, jungle), Coral (coast, lake), Frost (tundra), Magma (blight). No keys: a chest opens free.
+ * - **Tiers by biome**: Wooden (plains, fields, orchard), Iron Strongbox (hills, battlefield), Mossy (forest, swamp, jungle), Coral (coast, lake), Frost (tundra), Magma (blight, lava). No keys: a chest opens free.
  * - **Contents** (`kinds`, `minutes`): an opened chest pays **minutes of the player's own income** of one kind, picked by weight (gold, one of wood / stone / coal / food, or XP; the XP carries the XP bonus), and half the time (`potionChance`) a potion of the tier's kind on top. No gems and no stat gifts. The size is `minutes` per tier, rolled between its two numbers.
  * - **Cap**: the average chest of every tier is worth at most `maxHourlyShare` (10 %) of an hour of income, i.e. 6 minutes (`tests/economy/monsterChestBudget.test.ts` holds it, and `npm run loot-sim` prints the table). The potion is outside the share like every drop; it is a minor or greater potion.
  * - The chest's own level is the castle level at the moment it is opened (like the map chests, `LOOT_SOURCES.chest.level`), so income-based contents grow with the kingdom and no level has to be stored on the bag stack.
@@ -38,6 +38,7 @@ export const MONSTER_CHEST = {
 		lake: 'coral',
 		tundra: 'frost',
 		blight: 'magma',
+		lava: 'magma',
 	} as Record<string, MonsterChestTier>,
 	/** What a tier of chest is called, how many minutes of income it pays (the two ends of the roll), and the potion that may come with it */
 	tiers: {

@@ -6,7 +6,7 @@ import { BIOMES } from '../../src/config/biomes';
 import { COMBAT_BACKGROUND_STYLE, COMBAT_BACKGROUNDS, combatBackgroundUrl } from '../../src/config/combatBackground';
 
 test('every biome a monster can live in has a combat picture and the file exists', () => {
-	const biomes = [...Object.keys(BIOMES).filter((b) => b !== 'empty' && b !== 'castle'), 'lava'];
+	const biomes = [...Object.keys(BIOMES).filter((b) => b !== 'empty' && b !== 'castle')];
 	for (const biome of biomes) {
 		const url = combatBackgroundUrl(biome);
 		assert.ok(url, `${biome} has no combat picture in COMBAT_BACKGROUNDS`);

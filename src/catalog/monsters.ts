@@ -7,7 +7,7 @@ import type { BiomeType } from '@/types/game';
  *
  * This is a roster, not a balance sheet. It carries no stats, rewards or loot. A monster spawns when it has an entry in `MONSTERS`
  * (config/combatConfig.ts) under the same id (`enabled` follows that), which is where stats, spawn window and loot go. The rats are gone:
- * the seven home biomes (plains, forest, hills, coast, swamp, lake, tundra) and the five rebirth biomes have three monsters and a boss each (the home swamp and tundra got a fourth, the blight has a fourth elite one) (docs/plan/20-monster-families-and-rewards.md). On-map size of the art: `config/monsterArtSize.ts` (tuned in /map-lab, used by `MonsterSprite` for real game monsters too).
+ * the seven home biomes (plains, forest, hills, coast, swamp, lake, tundra) and the six rebirth biomes have three monsters and a boss each (the home swamp and tundra got a fourth, the blight has a fourth elite one) (docs/plan/20-monster-families-and-rewards.md). On-map size of the art: `config/monsterArtSize.ts` (tuned in /map-lab, used by `MonsterSprite` for real game monsters too).
  */
 
 /** Biomes planned in docs/plan/12-rebirth-biomes.md that are not in `BIOMES` yet (unlocked by rebirth). */
@@ -197,6 +197,14 @@ const ROSTER: readonly RosterRow[] = [
 	normal('bannerWraith', 'Banner Wraith', 'battlefield', true),
 	normal('frostFlameKnight', 'Frost-Flame Knight', 'battlefield', true),
 	boss('bossCinderWarlord', 'The Cinder Warlord', 'battlefield', true),
+
+	// lava fields (rebirth 6, IDL-371): the pictures are existing sprites recoloured to the lava palette (owner decision 2026-12-06), so each id is new
+	normal('ashWraith', 'Ash Wraith', 'lava', true),
+	normal('cinderHound', 'Cinder Hound', 'lava', true),
+	normal('magmaOoze', 'Magma Ooze', 'lava', true),
+	normal('moltenGolem', 'Molten Golem', 'lava', true),
+	normal('obsidianBrute', 'Obsidian Brute', 'lava', true),
+	boss('bossMagmaTyrant', 'The Magma Tyrant', 'lava', true),
 ];
 
 /**
@@ -242,6 +250,15 @@ export const LORE: Readonly<Record<string, string>> = {
 	frostguardKnight: 'The northern guard marched south to the last battle and froze where they stood. The ice melted from the armour; the oath did not.',
 	gildedChampion: 'He won the great tournament before the war and was buried in his prizes. The gold kept shining, and so did the sword.',
 	bossCinderWarlord: 'The warlord burned every banner on the field, then his own. What stands in the ash now is armour with a cleaver and a very long memory.',
+	// lava fields: past the last battle the ground itself cracks open, and the realm's oldest fire comes up to see who woke it
+	ashWraith:
+		'What the volcano burns does not always leave. The wraith is the ash of a village that would not move, still walking its streets in a coat of cinders.',
+	cinderHound: 'A hound that lay down by the magma to keep warm and never got up the same. Its paws leave little fires, and it brings them back to you.',
+	magmaOoze: 'A slow, hot puddle with one patient eye. It eats rock, and it has decided you are rock.',
+	moltenGolem: 'The crust cooled around a heart of magma and called itself a body. The cracks still glow when it is angry, which is always.',
+	obsidianBrute: 'Horns of black glass, teeth that drip fire. Even the other monsters of the lava fields give it the whole path.',
+	bossMagmaTyrant:
+		'The first fire of the world curled up under the realm and slept through every rebirth but this one. Now it wants to know who keeps moving the border onto its back.',
 };
 
 export const MONSTER_CATALOG: readonly MonsterCatalogEntry[] = ROSTER.map((m) => {

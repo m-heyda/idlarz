@@ -59,6 +59,7 @@ export const BIOME_CODES: Readonly<Record<string, string>> = {
 	orchard: 'o',
 	blight: 'b',
 	battlefield: 'w',
+	lava: 'v', // IDL-371, rebirth 6
 };
 const CODE_BIOMES = new Map(Object.entries(BIOME_CODES).map(([biome, code]) => [code, biome]));
 

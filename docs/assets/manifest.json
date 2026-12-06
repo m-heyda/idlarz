@@ -9744,6 +9744,96 @@
 	},
 	{
 		"usedBy": [
+			"bossMagmaTyrant"
+		],
+		"name": "monster_boss_magma_tyrant",
+		"category": "monsters",
+		"subcategory": "lava boss",
+		"src": "/pixel/enemies/lava/boss-magma-tyrant.png",
+		"status": "used",
+		"source": "monster roster",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"ashWraith"
+		],
+		"name": "monster_ash_wraith",
+		"category": "monsters",
+		"subcategory": "lava normal",
+		"src": "/pixel/enemies/lava/ash-wraith.png",
+		"status": "used",
+		"source": "monster roster",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"cinderHound"
+		],
+		"name": "monster_cinder_hound",
+		"category": "monsters",
+		"subcategory": "lava normal",
+		"src": "/pixel/enemies/lava/cinder-hound.png",
+		"status": "used",
+		"source": "monster roster",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"magmaOoze"
+		],
+		"name": "monster_magma_ooze",
+		"category": "monsters",
+		"subcategory": "lava normal",
+		"src": "/pixel/enemies/lava/magma-ooze.png",
+		"status": "used",
+		"source": "monster roster",
+		"size": [
+			70,
+			70
+		]
+	},
+	{
+		"usedBy": [
+			"moltenGolem"
+		],
+		"name": "monster_molten_golem",
+		"category": "monsters",
+		"subcategory": "lava normal",
+		"src": "/pixel/enemies/lava/molten-golem.png",
+		"status": "used",
+		"source": "monster roster",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
+			"obsidianBrute"
+		],
+		"name": "monster_obsidian_brute",
+		"category": "monsters",
+		"subcategory": "lava normal",
+		"src": "/pixel/enemies/lava/obsidian-brute.png",
+		"status": "used",
+		"source": "monster roster",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
 			"bossBlossomReaper"
 		],
 		"name": "monster_boss_blossom_reaper",
@@ -11169,12 +11259,14 @@
 		]
 	},
 	{
-		"usedBy": [],
+		"usedBy": [
+			"building:glassworks"
+		],
 		"name": "building_village_glassmakers_house",
 		"category": "buildings",
 		"subcategory": "village pack 80px (named)",
 		"src": "/pixel/assets_to_assess_and_use/more_buildings/Glassmakers House.png",
-		"status": "unused",
+		"status": "used",
 		"source": "assets_to_assess_and_use/more_buildings",
 		"size": [
 			80,
@@ -11262,6 +11354,21 @@
 		"category": "buildings",
 		"subcategory": "village pack 80px (named)",
 		"src": "/pixel/assets_to_assess_and_use/more_buildings/Lumberjack House.png",
+		"status": "used",
+		"source": "assets_to_assess_and_use/more_buildings",
+		"size": [
+			80,
+			80
+		]
+	},
+	{
+		"usedBy": [
+			"building:magmavent"
+		],
+		"name": "building_village_magma_vent",
+		"category": "buildings",
+		"subcategory": "village pack 80px (named)",
+		"src": "/pixel/assets_to_assess_and_use/more_buildings/Magma Vent.png",
 		"status": "used",
 		"source": "assets_to_assess_and_use/more_buildings",
 		"size": [
@@ -12866,6 +12973,21 @@
 		]
 	},
 	{
+		"usedBy": [
+			"resource:magmaShard"
+		],
+		"name": "res_magma_shard",
+		"category": "resources",
+		"subcategory": "res",
+		"src": "/pixel/icons/res_magma_shard.png",
+		"status": "used",
+		"source": "public/pixel/icons",
+		"size": [
+			40,
+			40
+		]
+	},
+	{
 		"usedBy": [],
 		"name": "res_mana",
 		"category": "resources",
@@ -13657,6 +13779,21 @@
 		"category": "resources",
 		"subcategory": "t3",
 		"src": "/pixel/resources/iron-ore.png",
+		"status": "used",
+		"source": "resource roster",
+		"size": [
+			32,
+			32
+		]
+	},
+	{
+		"usedBy": [
+			"magmaShard"
+		],
+		"name": "resource_magma_shard",
+		"category": "resources",
+		"subcategory": "t3",
+		"src": "/pixel/resources/magma-shard.png",
 		"status": "used",
 		"source": "resource roster",
 		"size": [
@@ -35631,7 +35768,7 @@
 		"source": "pixel/terrain",
 		"size": [
 			1024,
-			513
+			515
 		]
 	},
 	{
@@ -35867,6 +36004,21 @@
 		"category": "map-ground",
 		"subcategory": "pixel/terrain",
 		"src": "/pixel/terrain/shapes_lake_d2.png",
+		"status": "used",
+		"source": "pixel/terrain",
+		"size": [
+			768,
+			192
+		]
+	},
+	{
+		"usedBy": [
+			"TerrainLayer"
+		],
+		"name": "ground_terrain_shapes_lava",
+		"category": "map-ground",
+		"subcategory": "pixel/terrain",
+		"src": "/pixel/terrain/shapes_lava.png",
 		"status": "used",
 		"source": "pixel/terrain",
 		"size": [
@@ -36257,6 +36409,21 @@
 		"category": "map-ground",
 		"subcategory": "pixel/terrain",
 		"src": "/pixel/terrain/tex_lake_d2.png",
+		"status": "used",
+		"source": "pixel/terrain",
+		"size": [
+			192,
+			192
+		]
+	},
+	{
+		"usedBy": [
+			"TerrainLayer"
+		],
+		"name": "ground_terrain_tex_lava",
+		"category": "map-ground",
+		"subcategory": "pixel/terrain",
+		"src": "/pixel/terrain/tex_lava.png",
 		"status": "used",
 		"source": "pixel/terrain",
 		"size": [

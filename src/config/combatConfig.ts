@@ -131,10 +131,10 @@ export interface MonsterSpawnRule {
 }
 
 /**
- * The biomes that have a monster roster today (catalog/monsters.ts): the seven home biomes and the five rebirth biomes (jungle 1, fields 2, orchard 3, blight 4, battlefield 5). A monster stands on tiles of its own biome, water included (a coast or lake tile holds
+ * The biomes that have a monster roster today (catalog/monsters.ts): the seven home biomes and the six rebirth biomes (jungle 1, fields 2, orchard 3, blight 4, battlefield 5, lava 6). A monster stands on tiles of its own biome, water included (a coast or lake tile holds
  * a monster like any other owned tile; IDL-58), so there is no shoreline rule. The rebirth biomes only get tiles once `config/biomeStage.ts` turns them on; until then their monsters wait.
  */
-type MonsterBiome = 'plains' | 'forest' | 'hills' | 'coast' | 'swamp' | 'lake' | 'tundra' | 'jungle' | 'fields' | 'orchard' | 'blight' | 'battlefield';
+type MonsterBiome = 'plains' | 'forest' | 'hills' | 'coast' | 'swamp' | 'lake' | 'tundra' | 'jungle' | 'fields' | 'orchard' | 'blight' | 'battlefield' | 'lava';
 
 export interface RewardPart {
 	rewardSec: number;
@@ -465,7 +465,7 @@ const BIOME_TIER = {
 			stunResist: 65,
 		},
 	},
-	// battlefield (rebirth 5): the last land there is today (the Lava biome of rebirth 6 brings its own boss). Measured with the rebirth-5 hero of `docs/generated/monster-ladder.md` (`REBIRTH_HEROES`, 2026-12-06):
+	// battlefield (rebirth 5): the land before the Lava Fields (rebirth 6, which brings its own boss). Measured with the rebirth-5 hero of `docs/generated/monster-ladder.md` (`REBIRTH_HEROES`, 2026-12-06):
 	// the normals are as quick to farm as the Blight ones that hero also meets (HP 400, below the Blight's 550, because they stand 4 levels higher and HP grows 22 % a level), and the Cinder Warlord takes the steady hero a few tries and the strong one wins most fights.
 	// His window starts lower than the Eyed Maw's on purpose: every rebirth lifts every window by `levelsPerRebirth`, so at rebirth 5 he stands at level 73, where that hero can reach him (he was 50M HP and unbeatable until 0.9.14).
 	battlefield: {
@@ -485,6 +485,27 @@ const BIOME_TIER = {
 			window: { base: 53, perCastleLevel: 0.8, spread: 3, cap: 75 },
 			crit: 18,
 			stunResist: 70,
+		},
+	},
+	// lava fields (rebirth 6, IDL-371): a step above the Battlefield, tuned like it against the rebirth-6 heroes (`LAVA_HEROES`, `src/lib/fightSim.ts`); kept by `tests/combat/rebirthBoss.test.ts`.
+	// Every window is 4 levels above the Battlefield's, and the rebirth lifts it 4 more, so the Magma Tyrant first stands at level 78 (rebirth 6, castle 1).
+	lava: {
+		hp: 430,
+		attack: 16.5,
+		armor: 9,
+		rewardSec: 420,
+		cap: { gold: 125_000, xp: 1400 },
+		window: { base: 36, perCastleLevel: 0.8, spread: 2, cap: 58 },
+		boss: {
+			hp: 40_000,
+			attack: 150,
+			armor: 160,
+			refLevel: 57,
+			cap: { gold: 12_500_000, xp: 45_000 },
+			timeLimitSec: 125,
+			window: { base: 54, perCastleLevel: 0.8, spread: 3, cap: 79 },
+			crit: 19,
+			stunResist: 75,
 		},
 	},
 } as const satisfies Record<MonsterBiome, Tier>;
@@ -601,7 +622,7 @@ export const FALLBACK_MONSTER = 'thistleBoar' as const;
 export const FALLBACK_BOSS = 'bossGreatAuroch' as const;
 
 /**
- * The roster: 72 monsters in twelve biomes that can appear, five normal ones and a boss each (IDL-360: a glass cannon and an armored wall or a brute were added to every biome), plus seven retired stand-ins and duplicates that never do (`RETIRED_MONSTERS`): plains, forest, swamp and tundra, since IDL-201 hills, coast and lake, and the five rebirth biomes (each only after its rebirth, the jungle after the first). A monster may only stand on a biome in its `spawn.biomes`, which is its own biome, water included (an owned coast or lake tile holds a monster like any other). The rebirth biomes only get tiles once `config/biomeStage.ts` turns them on; until then their monsters wait.
+ * The roster: 78 monsters in thirteen biomes that can appear, five normal ones and a boss each (IDL-360: a glass cannon and an armored wall or a brute were added to every biome), plus seven retired stand-ins and duplicates that never do (`RETIRED_MONSTERS`): plains, forest, swamp and tundra, since IDL-201 hills, coast and lake, and the six rebirth biomes (each only after its rebirth, the jungle after the first, the Lava Fields after the sixth). A monster may only stand on a biome in its `spawn.biomes`, which is its own biome, water included (an owned coast or lake tile holds a monster like any other). The rebirth biomes only get tiles once `config/biomeStage.ts` turns them on; until then their monsters wait.
  * Stats are at level 1 (bosses at their `refLevel`), straight from {@link monsterStats}; speed is attacks per second; the spawn window shows castle level 1 to castle level 10.
  *
  * - Builds (`BUILD`): even x1 HP x1 attack, speed 0.5; tough x1.3 HP x0.8 attack, 0.4; fierce x0.8 HP x1.25 attack, 0.6; elite x2 HP x1.5 attack, 0.45, +8 armor.
@@ -609,6 +630,7 @@ export const FALLBACK_BOSS = 'bossGreatAuroch' as const;
  * - Tier numbers per biome (`BIOME_TIER`), HP / attack: plains 100 / 4; coast 130 / 5; forest 160 / 6; hills 190 / 6.5; swamp 220 / 7; lake 260 / 7.5; tundra 300 / 8; jungle 340 / 9.
  * - The ladder against gear: `docs/generated/monster-ladder.md`.
  * - The Battlefield (rebirth 5) and its boss, the Cinder Warlord, are tuned against the rebirth-5 heroes (`REBIRTH_HEROES`, `src/lib/fightSim.ts`): the steady hero beats the Warlord within a few tries at the level he first appears at (73 after five rebirths) and the strong one wins most fights; the normals are won every time. Kept by `tests/combat/rebirthBoss.test.ts`; the table is the ladder's "Rebirth 5" section.
+ * - The Lava Fields (rebirth 6, IDL-371) and the Magma Tyrant are tuned the same way against the rebirth-6 heroes (`LAVA_HEROES`): the steady hero beats the Tyrant in about half his fights at the level he first appears at (78 after six rebirths), the strong one wins every one. Its burn is a venom (stacks from each landed hit), and it speeds up as the fight goes on.
  *
  * @category Monsters/Roster
  * @order 1
@@ -748,5 +770,16 @@ export const MONSTERS = {
 	bossCinderWarlord: withModifiers(
 		boss('battlefield', 'The Cinder Warlord', ['The Warlord drags his cleaver through the ash.', 'Kneel, or be the next to fall on this field.'], 5),
 		{ brutal: { attackPct: 40 }, enrage: { everySec: 15, speedPct: 15, maxSteps: 4 } },
+	),
+	// lava fields (rebirth 6, IDL-371)
+	ashWraith: normal('lava', 'Ash Wraith', 'even', 6),
+	cinderHound: normal('lava', 'Cinder Hound', 'fierce', 6),
+	magmaOoze: normal('lava', 'Magma Ooze', 'glass', 6),
+	moltenGolem: normal('lava', 'Molten Golem', 'armored', 6),
+	obsidianBrute: normal('lava', 'Obsidian Brute', 'tough', 6),
+	bossMagmaTyrant: withModifiers(
+		boss('lava', 'The Magma Tyrant', ['The ground splits and the Tyrant rises through it.', 'You built your border on my back.', 'Burn, little king.'], 6),
+		// its burn works like venom: every hit leaves a burning stack
+		{ venom: { pctPerSec: 0.4, durationSec: 6, maxStacks: 4, regenCutPct: 40 }, enrage: { everySec: 15, speedPct: 12, maxSteps: 4 } },
 	),
 } as const satisfies Record<string, MonsterDef>;

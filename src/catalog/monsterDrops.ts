@@ -127,6 +127,12 @@ export const MONSTER_DROPS: Readonly<Record<string, readonly IngredientDrop[]>> 
 	// the only places the Hourglass Sand (tier 4, the Elixir of Time Shift needs 5) falls: the battlefield's time-worn dead and the Cinder Warlord (IDL-381; a starting point for the balance pass)
 	bannerWraith: [d('moon', 0.03, [1, 1], 0.02, 12), d('coins', 0.1, [1, 3]), d('hourglass_sand', 0.01, [1, 1], 0.01, 20)],
 	frostFlameKnight: [d('ember_coal', 0.12, [1, 3]), d('obsidian', 0.05, [1, 1], 0.03, 12)],
+	// lava fields: the fire ingredients, a step richer than anywhere else
+	ashWraith: [d('ember_coal', 0.14, [1, 3]), d('bones', 0.1, [1, 3])],
+	cinderHound: [d('ember_coal', 0.12, [1, 3]), d('claw', 0.1, [1, 2])],
+	magmaOoze: [d('fire_drop', 0.03, [1, 1], 0.02, 12), d('ember_coal', 0.1, [1, 2])],
+	moltenGolem: [d('obsidian', 0.07, [1, 1], 0.03, 12), d('geode', 0.04, [1, 1], 0.03, 12)],
+	obsidianBrute: [d('obsidian', 0.08, [1, 2], 0.03, 12), d('horn_dark', 0.08, [1, 1], 0.04, 12)],
 };
 
 /**
@@ -152,6 +158,7 @@ export const BOSS_DROPS: Readonly<Record<string, readonly IngredientDrop[]>> = {
 		d('hourglass_sand', 1, [1, 2], 0.03),
 		d('gold_ore', 1, [3, 4], 0.15),
 	],
+	bossMagmaTyrant: [d('fire_drop', 1, [2, 3], 0.06), d('obsidian', 1, [2, 3], 0.08), d('ember_coal', 1, [6, 10], 0.3), d('claw', 1, [2, 4], 0.1)],
 };
 
 /** The ingredient table of a monster: its family's, its own, and for a boss the guaranteed ones (an ingredient listed twice keeps the most specific row). Empty for a type the catalog does not know. */

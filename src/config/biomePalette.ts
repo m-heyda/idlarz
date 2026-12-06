@@ -13,12 +13,13 @@ export const BIOME_COLORS: Readonly<Record<string, string>> = {
 	tundra: '#e3edf7',
 	lake: '#35a6d8',
 	coast: '#dcc791',
-	// dev-only biomes (config/biomeStage.ts): the average look of each ground
+	// the rebirth biomes: the average look of each ground
 	jungle: '#195f52',
 	fields: '#d8b84e',
 	orchard: '#88c850',
 	blight: '#523070',
 	battlefield: '#725f4a',
+	lava: '#3c211b',
 };
 
 /** The unexplored ring next to explored land, (a terrain ground that is no biome). */
@@ -42,6 +43,7 @@ export const HIGHLIGHT_COLORS: Readonly<Record<string, string>> = {
 	orchard: '#ff70c0',
 	blight: '#c050ff',
 	battlefield: '#ff3030',
+	lava: '#ffa020',
 };
 
 const FALLBACK_HIGHLIGHT = '#ffffff';

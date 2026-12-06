@@ -7,8 +7,6 @@
  * a black layer of `dim` opacity (`dimDead` once the monster is dead, so the loot reads) keeps the monster and the text clear. `prefers-reduced-motion` stops the glide.
  * The values reach the stylesheet as CSS variables set by `CombatPanel`.
  *
- * `lava` is the planned land after the battlefield (IDL-371): its picture is ready, no monster lives there yet.
- *
  * @category Architecture/Art
  * @order 6
  */
