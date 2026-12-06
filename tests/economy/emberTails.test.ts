@@ -117,7 +117,7 @@ test("the server's Ember bound counts the Eternal Tithe tail the account's Ember
 	assert.equal(titheLevelBound(155 + 176 + 387), max + 1);
 	assert.equal(titheLevelBound(155 + 176 + 388), max + 2);
 	assert.ok(titheLevelBound(1e9) < max + 25, 'a billion Embers buys only a short tail');
-	// a rebirth from a save with a deep enough account may claim the tail's extra Embers, one with too few Embers may not
+	// a rebirth from a save with a deep enough account may claim the tail's extra Embers, one with too few Embers may not (the loose bound: `requireServerRebirth` off, its rollback path)
 	const prev = (legacyEarned: number) => ({
 		summary: {
 			rebirths: 9,
@@ -129,8 +129,8 @@ test("the server's Ember bound counts the Eternal Tithe tail the account's Ember
 	});
 	const tail = { ...REBIRTH_PRESTIGE, upgrades: { tithe: max + 1 } };
 	const gain = emberGain(6, 1100, { tithe: 10 }, 9, tail);
-	const rich = settleEmbers(prev(10_000), { rebirths: 10, legacyEarned: 10_000 + gain, playSeconds: 1e7 });
+	const rich = settleEmbers(prev(10_000), { rebirths: 10, legacyEarned: 10_000 + gain, playSeconds: 1e7 }, null, false);
 	assert.equal(rich.clamped, false);
-	const poor = settleEmbers(prev(200), { rebirths: 10, legacyEarned: 200 + gain, playSeconds: 1e7 });
+	const poor = settleEmbers(prev(200), { rebirths: 10, legacyEarned: 200 + gain, playSeconds: 1e7 }, null, false);
 	assert.equal(poor.clamped, true);
 });

@@ -22,7 +22,7 @@ import type { Snapshot } from './verify';
  *    best rebirth the game can pay.
  *
  * In short: Embers only rise with the rebirth count; one rebirth fits between two saves and it must be believable from the previous castle and land; a first save is bounded by 4 hours of play per rebirth and a 1,000-tile best case.
- * `requireServerRebirth` is off; turn it on after the new chapter flip, once no client that does not ask the server to rebirth (`askServerRebirth`) can still be open (a deploy plus a grace period) and the real flow was walked in a browser (Rebirth dialog "Asking the server...", refused toast, retry with the same key). Rollback: `false`, no data migration. `tests/server/serverRebirth.test.ts` pins the default.
+ * `requireServerRebirth` is **on** (IDL-211, 0.9.14): every client since the new chapter asks the server to rebirth (`askServerRebirth`), so a signed-in save that claims a rebirth the server never ran keeps its old rebirth count and Embers. Guest games have no cloud save and rebirth locally (`local` in `ServerRebirthResult`). Rollback: `false`, no data migration. `tests/server/serverRebirth.test.ts` pins the value.
  *
  * @category Saves & Server/Accepting a save
  * @order 5
@@ -36,9 +36,9 @@ export const EMBER_MODEL = {
 	firstSaveTiles: 1000,
 	/**
 	 * Once the browser asks the server to run every rebirth (`POST /api/rebirth`, IDL-102), a rebirth with no server record can be refused.
-	 * Off while old tabs and builds may still rebirth on their own: those fall back to the bound above.
+	 * On: a signed-in rebirth must go through the route. Setting it back to `false` makes a rebirth with no record fall back to the bound above.
 	 */
-	requireServerRebirth: false as boolean,
+	requireServerRebirth: true as boolean,
 } as const;
 
 const MAX_CASTLE_LEVEL = HARD_LIMITS.castleMaxLevel;
