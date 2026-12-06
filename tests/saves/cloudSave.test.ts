@@ -2,6 +2,7 @@ import test from 'node:test';
 import { zeroTotals, type GrantTotals } from '../../src/lib/offline/ledger';
 import assert from 'node:assert/strict';
 import { api, growTo, rebirthReadyGame, store } from '../helpers';
+import { withLooseRebirths } from '../builders';
 import { pickPersisted, type PersistedGame } from '../../src/lib/sanitizeSave';
 import { decodeSave, encodeSave, sealWire } from '../../src/lib/saveFormat';
 import {
@@ -474,33 +475,34 @@ const rebirthed = (state: PersistedGame, rebirths: number, legacyEarned: number)
 	prestige: { ...state.prestige, rebirths, legacyEarned, legacyPoints: legacyEarned },
 });
 
-test('a rebirth is recorded from the save before it: the run that ended, once, with the Embers it paid', async () => {
-	const { repo, rebirths } = memoryRepo();
-	const run = rebirthReadyGame();
-	await accept(repo, 'u1', run, 0, T0);
-	const before = (await repo.load('u1'))!.summary; // the stored summary: this fixture is a huge map after 1000 s, so the server pays it from cut rates (IDL-167)
-	const next = rebirthed(run, 1, 4);
-	assert.equal((await accept(repo, 'u1', next, 1, T0 + MIN_SAVE_INTERVAL_MS + 1000)).kind, 'ok');
-	assert.equal(rebirths.length, 1);
-	const [record] = rebirths;
-	assert.equal(record.rebirthNo, 1);
-	assert.equal(record.tiles, before.tilesOwned, 'the tiles of the run that ended, not of the fresh one');
-	assert.equal(record.goldPerSec, before.rates.gold);
-	assert.equal(record.embersGained, 4);
-	assert.equal(record.legacyEarned, 4);
+test('a rebirth is recorded from the save before it: the run that ended, once, with the Embers it paid (switch off: these saves skip /api/rebirth)', () =>
+	withLooseRebirths(async () => {
+		const { repo, rebirths } = memoryRepo();
+		const run = rebirthReadyGame();
+		await accept(repo, 'u1', run, 0, T0);
+		const before = (await repo.load('u1'))!.summary; // the stored summary: this fixture is a huge map after 1000 s, so the server pays it from cut rates (IDL-167)
+		const next = rebirthed(run, 1, 4);
+		assert.equal((await accept(repo, 'u1', next, 1, T0 + MIN_SAVE_INTERVAL_MS + 1000)).kind, 'ok');
+		assert.equal(rebirths.length, 1);
+		const [record] = rebirths;
+		assert.equal(record.rebirthNo, 1);
+		assert.equal(record.tiles, before.tilesOwned, 'the tiles of the run that ended, not of the fresh one');
+		assert.equal(record.goldPerSec, before.rates.gold);
+		assert.equal(record.embersGained, 4);
+		assert.equal(record.legacyEarned, 4);
 
-	// an ordinary save after it records nothing; the next rebirth is number 2 with only its own Embers
-	assert.equal((await accept(repo, 'u1', { ...next, playSeconds: next.playSeconds + 12 }, 2, T0 + 2 * (MIN_SAVE_INTERVAL_MS + 1000))).kind, 'ok');
-	assert.equal(rebirths.length, 1);
-	assert.equal((await accept(repo, 'u1', rebirthed(next, 2, 9), 3, T0 + 3 * (MIN_SAVE_INTERVAL_MS + 1000))).kind, 'ok');
-	assert.deepEqual(
-		rebirths.map((r) => [r.rebirthNo, r.embersGained]),
-		[
-			[1, 4],
-			[2, 5],
-		],
-	);
-});
+		// an ordinary save after it records nothing; the next rebirth is number 2 with only its own Embers
+		assert.equal((await accept(repo, 'u1', { ...next, playSeconds: next.playSeconds + 12 }, 2, T0 + 2 * (MIN_SAVE_INTERVAL_MS + 1000))).kind, 'ok');
+		assert.equal(rebirths.length, 1);
+		assert.equal((await accept(repo, 'u1', rebirthed(next, 2, 9), 3, T0 + 3 * (MIN_SAVE_INTERVAL_MS + 1000))).kind, 'ok');
+		assert.deepEqual(
+			rebirths.map((r) => [r.rebirthNo, r.embersGained]),
+			[
+				[1, 4],
+				[2, 5],
+			],
+		);
+	}));
 
 test('the rebirth history ignores a New Game, a repeat and a save that is not a rebirth', () => {
 	const base = summarize(game());

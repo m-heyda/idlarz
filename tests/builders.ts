@@ -2,6 +2,7 @@
 // Only pure, behaviour-free helpers live here; helpers.ts builds whole games.
 import { CASTLE_X, CASTLE_Y } from '../src/config/castle';
 import type { Ledger, LedgerRepo } from '../src/lib/offline/ledger';
+import { EMBER_MODEL } from '../src/lib/cloudSave/emberModel';
 import { fullSet, kit } from '../src/lib/fightSim';
 import { plainItem } from '../src/lib/itemInstance';
 import type { Equipment, Monster } from '../src/types/game';
@@ -44,3 +45,18 @@ export { kit };
  * Fixtures that need "a strong character" use this, so when the grade ladder goes live (a stronger kit exists) swapping it is this line.
  */
 export const STRONG_KIT: Equipment = { ...fullSet('obsidian'), mainHand: plainItem('titan_maul') };
+
+/**
+ * Runs `body` with `EMBER_MODEL.requireServerRebirth` off: for tests whose saves rebirth without `POST /api/rebirth` (the rollback path of IDL-211).
+ * The switch is back as it was afterwards, also when `body` throws.
+ */
+export const withLooseRebirths = async <T>(body: () => Promise<T> | T): Promise<T> => {
+	const model = EMBER_MODEL as { requireServerRebirth: boolean };
+	const was = model.requireServerRebirth;
+	model.requireServerRebirth = false;
+	try {
+		return await body();
+	} finally {
+		model.requireServerRebirth = was;
+	}
+};

@@ -86,7 +86,7 @@ button.f.on{background:var(--ink);color:var(--bg)}
   <div class="op">x</div>
   <div class="stage MULT"><div class="k">MULT buckets</div><ul>
     <li><b>Ember</b>: 1 + 0.12 x earned^0.6</li>
-    <li><b>Foreman</b>: 1 + 1%/lvl + Overseer 3%/lvl + Royal Treasury 2%/lvl (not XP)</li>
+    <li><b>Foreman</b>: 1 + 1%/lvl + Overseer 3%/lvl (then +0.75%/tail level) + Royal Treasury 2%/lvl (not XP)</li>
     <li><b>Gear income</b> (cap 50) x <b>Paragon income</b> (0.8%/pt, 25 pts) (not XP)</li></ul></div>
   <div class="op">&rarr;</div>
   <div class="stage CAP"><div class="k">CAP</div><ul><li>Stockpile 1e63</li><li>Offline: 72 h, 100% efficiency</li></ul></div>
@@ -159,6 +159,7 @@ button.f.on{background:var(--ink);color:var(--bg)}
 <tr data-g="Economy"><td>Gear tile discount</td><td class="num">10 <!-- cap:gear.tileDiscount=10 --></td><td><code>STAT_RULES.tileDiscountGearCap</code></td><td>percentage points</td><td><span class="tag">Economy</span></td></tr>
 <tr data-g="Economy"><td>Charisma tile discount</td><td class="num">25 <!-- cap:tile.charismaDiscountCap=25 --></td><td><code>CHARACTER_STAT_CONFIG.tileDiscountCapPercent</code></td><td>0.5 per point</td><td><span class="tag">Economy</span></td></tr>
 <tr data-g="Economy"><td>Tile discount base cap (total)</td><td class="num">45 <!-- cap:tile.discountBaseCap=45 --></td><td><code>REBIRTH.discountCapPercent</code></td><td>+3 per Treasury Charter level, all sources summed</td><td><span class="tag">Economy</span></td></tr>
+<tr data-g="Economy"><td>Ember upgrade level, tail included</td><td class="num">1000 <!-- cap:ember.upgradeLevelMax=1000 --></td><td><code>HARD_LIMITS.emberUpgradeLevel</code></td><td>Eternal Tithe and Overseer tails (x2.2 price a level)</td><td><span class="tag">Economy</span></td></tr>
 <tr data-g="Economy"><td>Tile discount hard max</td><td class="num">80 <!-- cap:tile.discountMax=80 --></td><td><code>REBIRTH.discountMaxPercent</code></td><td>whatever raises the cap</td><td><span class="tag">Economy</span></td></tr>
 <tr data-g="Economy"><td>Gear Build Speed</td><td class="num">15 <!-- cap:gear.buildSpeed=15 --></td><td><code>STAT_RULES.buildSpeedCap</code></td><td>% off build timers</td><td><span class="tag">Economy</span></td></tr>
 <tr data-g="Economy"><td>Total build time cut</td><td class="num">60 <!-- cap:build.timeCap=60 --></td><td><code>IDOL_RULES.buildTimeCap</code></td><td>all sources summed</td><td><span class="tag">Economy</span></td></tr>

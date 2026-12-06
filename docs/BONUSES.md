@@ -54,7 +54,7 @@ total[r]    = base[r] x (1 + modifier[r])         then clamp to RESOURCE_CAP at 
 | Plains meat | ADD% (meat only) | `CHARACTER_STAT_CONFIG.plainsMeatModifier` 5 % per owned plains tile | `src/config/character.ts` | none |
 | Attributes | ADD% | `resourceModifierPerPoint` 2.5 % per point (STR → stone/coal, DEX → wood/food, INT → gold, VIT → food/wood, CHA → gold/coal) | `src/config/character.ts` | points budget |
 | Ember income | MULT | `REBIRTH.incomePerPoint` <!-- cap:ember.incomePerPoint=0.12 --> x earned^`incomeExponent` <!-- cap:ember.incomeExponent=0.6 --> | `src/config/rebirth.ts` | none (diminishing exponent) |
-| Foreman / Overseer / Royal Treasury | MULT bucket, ADD inside | Foreman 1 %/lvl (max 10, merchant), Overseer 3 %/lvl (max 10, Ember shop), Royal Treasury 2 %/lvl (max 20, Ember shop) | `src/config/merchant.ts`, `rebirth.ts` | level caps |
+| Foreman / Overseer / Royal Treasury | MULT bucket, ADD inside | Foreman 1 %/lvl (max 10, merchant), Overseer 3 %/lvl (max 10, Ember shop; then an endless tail of +0.75 %/lvl, `EMBER_TAILS`), Royal Treasury 2 %/lvl (max 20, Ember shop) | `src/config/merchant.ts`, `rebirth.ts` | level caps |
 | Gear income % | MULT | `aggregateStats` → `capPerks` | `src/lib/inventory.ts` | `PERK_CAPS.incomePct` <!-- cap:perk.incomePct=50 --> |
 | Paragon Income | MULT (own bucket, on top of gear) | `rate x min(points, PARAGON_CAP_POINTS)` = 0.8 %/pt → max 20 % | `src/config/paragon.ts`, `src/lib/gearEconomy.ts` | 25 points |
 | Producer | BASE | `15 x biome rate x 1.3 x (1 + 0.5 x (lvl-1)) x (1 + sizeBonus + milestones)`; sizeBonus `min(bonusCap, 0.02 x ownedOfBiome)` <!-- cap:producer.bonusCap=1 -->; biome milestones +0.25 each | `src/config/buildings.ts` (`BUILDING_RULES`, `BIOME_MILESTONES`), `src/lib/buildingOutput.ts` | building level <!-- cap:building.maxLevel=5 --> (hard 15), +100 % size bonus |
@@ -170,6 +170,7 @@ Every hard clamp, one row each. Value markers are test-checked.
 | Offline | 72 h, 100 % | `HARD_LIMITS` in `src/config/limits.ts` | away grant |
 | Building / Idol / castle level | 5 / 5 / 10 (hard 15 / 100 / 15; an Idol level also needs the same castle level) | `BUILDING_RULES.maxLevel`, `LIMITS`, `HARD_LIMITS` | levels |
 | Builders | 3 (gem) / hard 8 | `GEM_BUILDERS_MAX`, `HARD_LIMITS.builders` | builder count |
+| Ember upgrade level (with the tail) | 1000 <!-- cap:ember.upgradeLevelMax=1000 --> | `HARD_LIMITS.emberUpgradeLevel`, `EMBER_TAILS` | Eternal Tithe (+12.5 % Embers per tail level) and Overseer (+0.75 % income per tail level) past their maximum; tail price x2.2 a level |
 
 ## 6. Known drift and loose ends (documented, not decided)
 

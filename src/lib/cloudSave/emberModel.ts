@@ -1,7 +1,8 @@
 import { HARD_LIMITS } from '@/config/limits';
 import { MERCHANT_UPGRADES } from '@/config/merchant';
 import { EMBER_UPGRADES, REBIRTH } from '@/config/rebirth';
-import { emberGain, emberSpent } from '@/utils/game/rebirth';
+import { emberGain, emberSpent, emberUpgradeCost } from '@/utils/game/rebirth';
+import { emberTopLevel } from '@/utils/game/emberEffects';
 import type { PrestigeState } from '@/types/game';
 import type { Snapshot } from './verify';
 
@@ -15,13 +16,13 @@ import type { Snapshot } from './verify';
  *    (buying shop levels lowers the unspent points, never the Embers ever earned).
  *  - A rebirth is believable when the previous save was at castle level 6 or more (a running upgrade counts) with the territory the
  *    next rebirth needs, give or take the tiles bought since; at most one rebirth fits between two saves.
- *  - The gain is at most what the previous save's castle and territory pay, with the Ancestral Tithe and the Eternal Tithe at their maximum (the merchant
- *    upgrades bought without gold are put back by the trusted economy, IDL-168, but a Tithe bought since the last upload is not known here).
+ *  - The gain is at most what the previous save's castle and territory pay, with the Ancestral Tithe at its maximum and the Eternal Tithe at the highest level the account's Embers could
+ *    have paid for, its endless tail included ({@link titheLevelBound}; the merchant upgrades bought without gold are put back by the trusted economy, IDL-168, but a Tithe bought since the last upload is not known here).
  *  - A first save (nothing to compare with) holds a whole history: its rebirths are bounded by the play time and its Embers by the
  *    best rebirth the game can pay.
  *
  * In short: Embers only rise with the rebirth count; one rebirth fits between two saves and it must be believable from the previous castle and land; a first save is bounded by 4 hours of play per rebirth and a 1,000-tile best case.
- * `requireServerRebirth` is off; turn it on after the new chapter flip, once no client that does not ask the server to rebirth (`askServerRebirth`) can still be open (a deploy plus a grace period) and the real flow was walked in a browser (Rebirth dialog "Asking the server...", refused toast, retry with the same key). Rollback: `false`, no data migration. `tests/server/serverRebirth.test.ts` pins the default.
+ * `requireServerRebirth` is **on** (IDL-211, 0.9.14): every client since the new chapter asks the server to rebirth (`askServerRebirth`), so a signed-in save that claims a rebirth the server never ran keeps its old rebirth count and Embers. Guest games have no cloud save and rebirth locally (`local` in `ServerRebirthResult`). Rollback: `false`, no data migration. `tests/server/serverRebirth.test.ts` pins the value.
  *
  * @category Saves & Server/Accepting a save
  * @order 5
@@ -35,15 +36,38 @@ export const EMBER_MODEL = {
 	firstSaveTiles: 1000,
 	/**
 	 * Once the browser asks the server to run every rebirth (`POST /api/rebirth`, IDL-102), a rebirth with no server record can be refused.
-	 * Off while old tabs and builds may still rebirth on their own: those fall back to the bound above.
+	 * On: a signed-in rebirth must go through the route. Setting it back to `false` makes a rebirth with no record fall back to the bound above.
 	 */
-	requireServerRebirth: false as boolean,
+	requireServerRebirth: true as boolean,
 } as const;
 
 const MAX_CASTLE_LEVEL = HARD_LIMITS.castleMaxLevel;
 const MAX_TITHE = { tithe: MERCHANT_UPGRADES.tithe.maxLevel };
-/** The Eternal Tithe (Ember shop) at its maximum: +50% Embers per level, so the bound below counts the most a save could have bought since the last upload. */
-const MAX_EMBER_TITHE: PrestigeState = { rebirths: 0, legacyPoints: 0, legacyEarned: 0, upgrades: { tithe: EMBER_UPGRADES.tithe.maxLevel } };
+
+/**
+ * The highest Eternal Tithe level `embers` Embers ever earned could have paid for, and never below its finite maximum (the bound before the tail): every level is paid from earned Embers, so a save
+ * cannot hold a deeper tail than its own Embers explain. The tail price grows x2.2 a level, so this is a few levels past the maximum even for millions of Embers.
+ *
+ * @category Saves & Server/Accepting a save
+ * @order 6
+ * @formula
+ * titheLevelBound(E) = max(maxLevel, the largest L with sum of emberUpgradeCost('tithe', l) for l < L <= E)
+ */
+export const titheLevelBound = (embers: number): number => {
+	const top = emberTopLevel('tithe');
+	let level = 0;
+	let spent = 0;
+	while (level < top) {
+		const next = emberUpgradeCost('tithe', level);
+		if (spent + next > embers) break;
+		spent += next;
+		level++;
+	}
+	return Math.max(EMBER_UPGRADES.tithe.maxLevel, level);
+};
+
+/** The Eternal Tithe at the most `embers` could have bought: the bound below counts the most a save could have bought since the last upload. */
+const emberTitheFor = (embers: number): PrestigeState => ({ rebirths: 0, legacyPoints: 0, legacyEarned: 0, upgrades: { tithe: titheLevelBound(embers) } });
 
 export interface EmberClaim {
 	rebirths: number;
@@ -59,8 +83,9 @@ export interface EmberVerdict {
 	clamped: boolean;
 }
 
-/** The most Embers one rebirth can pay with the previous save's castle and territory (Tithe maxed, the territory margin included). */
-const maxGainFrom = (castleLevel: number, tiles: number, rebirths: number): number => emberGain(castleLevel, tiles, MAX_TITHE, rebirths, MAX_EMBER_TITHE);
+/** The most Embers one rebirth can pay with the previous save's castle and territory (the merchant Tithe maxed, the Eternal Tithe as deep as `embers` pay for, the territory margin included). */
+const maxGainFrom = (castleLevel: number, tiles: number, rebirths: number, embers: number): number =>
+	emberGain(castleLevel, tiles, MAX_TITHE, rebirths, emberTitheFor(embers));
 
 const settled = (claim: EmberClaim, rebirths: number, legacyEarned: number): EmberVerdict => {
 	// the pair stays consistent (sanitizeSave refuses 0 rebirths with Embers, or rebirths with none, or fewer Embers than rebirths)
@@ -84,7 +109,9 @@ export const settleEmbers = (
 ): EmberVerdict => {
 	if (!prev) {
 		const rebirths = Math.min(claim.rebirths, Math.floor(Math.max(0, claim.playSeconds) / EMBER_MODEL.minRunSec));
-		const best = maxGainFrom(MAX_CASTLE_LEVEL, EMBER_MODEL.firstSaveTiles, 0);
+		// the Eternal Tithe tail is bounded by what these rebirths could pay with the Tithe at its finite maximum (one round, so a forged claim cannot buy itself a deeper tail)
+		const finite = rebirths * maxGainFrom(MAX_CASTLE_LEVEL, EMBER_MODEL.firstSaveTiles, 0, 0);
+		const best = maxGainFrom(MAX_CASTLE_LEVEL, EMBER_MODEL.firstSaveTiles, 0, Math.min(Math.max(0, claim.legacyEarned), finite));
 		return settled(claim, rebirths, Math.min(claim.legacyEarned, rebirths * best));
 	}
 	const before = prev.summary;
@@ -102,7 +129,7 @@ export const settleEmbers = (
 	const believable = castle >= REBIRTH.minCastleLevel && tiles >= REBIRTH.tilesNeeded(before.rebirths);
 	if (!believable) return settled(claim, before.rebirths, before.legacyEarned);
 	const rebirths = before.rebirths + 1; // one rebirth fits between two saves
-	return settled(claim, rebirths, Math.min(claim.legacyEarned, before.legacyEarned + maxGainFrom(castle, tiles, before.rebirths)));
+	return settled(claim, rebirths, Math.min(claim.legacyEarned, before.legacyEarned + maxGainFrom(castle, tiles, before.rebirths, before.legacyEarned)));
 };
 
 /** The prestige state with the verdict applied: unspent points follow the Embers, and shop levels the Embers cannot pay for are dropped. */
