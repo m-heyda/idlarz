@@ -24,5 +24,7 @@ export const LEGENDARY_LORE: Record<string, string> = {
 	amethyst_spire:
 		'Five crystals orbit the head and they bicker constantly about who is the brightest. The staff stays out of it, which is why it is the wisest thing you own.',
 	dawnbringer_trident: 'It was forged at the exact moment the sun came up, and it has never forgiven anyone for oversleeping. It hums at dawn. Loudly.',
+	tyrants_fang:
+		'The Tyrant lost a tooth and did not notice. The tooth noticed. It still burns with everything the old fire ever learned, and it shares, slowly, with whoever holds it.',
 	cinderflight_bow: 'Arrows leave it already on fire and arrive already forgiven. Bring a bucket, and a friend with a bucket, and a second friend to explain.',
 };
