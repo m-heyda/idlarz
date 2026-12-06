@@ -55,6 +55,7 @@ const LIVE: Record<string, number> = {
 	'tile.discountMax': REBIRTH.discountMaxPercent,
 	'build.timeCap': IDOL_RULES.buildTimeCap,
 	'idol.perLevel': IDOL_RULES.perLevel,
+	'idol.emberPerLevel': IDOL_RULES.emberPerLevel,
 	'general.perLevel': GENERAL_RULES.perLevel,
 	'resource.cap': RESOURCE_CAP,
 	'crit.maxChance': COMBAT.crit.maxCritChance,

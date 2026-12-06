@@ -5,13 +5,13 @@
 // The server's own fight engine. The hero is a level 30 character with 25 points spent (12 Strength, 8 Vitality, 5 Dexterity) and auto-use
 // (Heal and Stun) on, no potions. Gear is worn at the item level of the monster (drops come at the level of what they drop from), so the table
 // shows which tier of gear a fight asks for, not whether a player has levelled it.
-// A second table puts the rebirth-5 heroes (`REBIRTH_HEROES`, lib/fightSim.ts) against the last two rebirth biomes at the levels a rebirth-5 player meets them.
+// Two more tables put the rebirth-5 heroes (`REBIRTH_HEROES`, lib/fightSim.ts) against the Battlefield and the rebirth-6 heroes (`LAVA_HEROES`) against the Lava Fields, at the levels such a player meets them.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { STARTER_EQUIPMENT } from '../src/config/itemCatalog';
 import { MONSTERS } from '../src/config/combatConfig';
 import { GRADE_INFO } from '../src/catalog/items/grades';
-import { REBIRTH_HEROES, atItemLevel, fullSet, kit, rebirthHeroInput, simulateMany, spentCharacter } from '../src/lib/fightSim';
+import { LAVA_HEROES, REBIRTH_HEROES, atItemLevel, fullSet, kit, rebirthHeroInput, simulateMany, spentCharacter } from '../src/lib/fightSim';
 import { PLAYER_CLASS_ORDER } from '../src/config/playerClasses';
 import { isBoss, spawnLevelRange } from '../src/lib/monsters';
 import type { Equipment, MonsterType } from '../src/types/game';
@@ -98,26 +98,24 @@ for (const type of types) {
 	}
 }
 
-// ---- rebirth 5: the Battlefield and its boss, with the heroes the late game is tuned against ----------------------------------------------
-const REBIRTHS = 5;
-// the Battlefield, and the Blight's boss beside it (the boss a rebirth-5 player met last); normals fight 20 times a cell (they are long), bosses 40
-const lateTypes = types.filter((type) => !MONSTERS[type].retired && (MONSTERS[type].spawn.biomes.includes('battlefield') || type === 'bossEyedMaw'));
+// ---- rebirth 5 and 6: the last two lands and their bosses, with the heroes the late game is tuned against --------------------------------
 const lateRuns = (type: MonsterType) => (isBoss(type) ? RUNS : RUNS / 2);
-const heroColumns = (Object.keys(REBIRTH_HEROES) as (keyof typeof REBIRTH_HEROES)[]).flatMap((hero) => PLAYER_CLASS_ORDER.map((cls) => ({ hero, cls })));
-if (lateTypes.length > 0) {
+const lateSection = (rebirths: number, heroes: typeof REBIRTH_HEROES | typeof LAVA_HEROES, heroesName: string, lateTypes: MonsterType[], intro: string) => {
+	if (lateTypes.length === 0) return;
+	const heroColumns = (Object.keys(heroes) as (keyof typeof REBIRTH_HEROES)[]).flatMap((hero) => PLAYER_CLASS_ORDER.map((cls) => ({ hero, cls })));
 	out();
-	out('## Rebirth 5');
+	out(`## Rebirth ${rebirths}`);
 	out();
 	out(
-		`Win % of the rebirth-5 heroes (\`REBIRTH_HEROES\` in \`src/lib/fightSim.ts\`: Obsidian set and Titan Maul, Heal, Stun and the class skill, 5 Greater Healing Potions; **steady** is level 60 with gear at item level 70, **strong** level 75 at item level 80) against the Battlefield (and the Blight's boss) at the levels a player meets them after ${REBIRTHS} rebirths (every rebirth lifts every window by ${spawnLevelRange('thistleBoar', 1, 1).min - spawnLevelRange('thistleBoar', 1, 0).min} levels): the lowest level at castle 1, the highest at castle 6 and that one grown by 10. ${RUNS} seeded fights per boss cell, ${RUNS / 2} per normal monster; the mean seconds of the wins in brackets.`,
+		`Win % of the rebirth-${rebirths} heroes (\`${heroesName}\` in \`src/lib/fightSim.ts\`: Obsidian set and Titan Maul, Heal, Stun and the class skill, 5 Greater Healing Potions; ${(Object.values(heroes) as { label: string }[]).map((h) => `**${h.label}**`).join(', ')}) against ${intro} at the levels a player meets them after ${rebirths} rebirths (every rebirth lifts every window by ${spawnLevelRange('thistleBoar', 1, 1).min - spawnLevelRange('thistleBoar', 1, 0).min} levels): the lowest level at castle 1, the highest at castle 6 and that one grown by 10. ${RUNS} seeded fights per boss cell, ${RUNS / 2} per normal monster; the mean seconds of the wins in brackets.`,
 	);
 	out();
 	out(`| Monster | Level | ${heroColumns.map(({ hero, cls }) => `${hero} ${cls}`).join(' | ')} |`);
 	out(`|---|---|${heroColumns.map(() => '---').join('|')}|`);
 	for (const type of lateTypes) {
 		const def = MONSTERS[type];
-		const early = spawnLevelRange(type, 1, REBIRTHS);
-		const late = spawnLevelRange(type, 6, REBIRTHS);
+		const early = spawnLevelRange(type, 1, rebirths);
+		const late = spawnLevelRange(type, 6, rebirths);
 		const rows: [string, number][] = [
 			['castle 1', early.min],
 			['castle 6', late.max],
@@ -125,13 +123,34 @@ if (lateTypes.length > 0) {
 		];
 		for (const [label, level] of rows) {
 			const cells = heroColumns.map(({ hero, cls }) => {
-				const r = simulateMany({ ...rebirthHeroInput(hero, cls), monster: { type, level } }, lateRuns(type), `r5-${type}-${level}-${hero}-${cls}`);
+				const r = simulateMany(
+					{ ...rebirthHeroInput(hero, cls, heroes), monster: { type, level } },
+					lateRuns(type),
+					`r${rebirths}-${type}-${level}-${hero}-${cls}`,
+				);
 				return r.winRate > 0 ? `${Math.round(r.winRate * 100)}% (${Math.round(r.meanTimeSec)} s)` : '0%';
 			});
 			out(`| ${def.label} | ${level} (${label}) | ${cells.join(' | ')} |`);
 		}
 	}
-}
+};
+const livesIn = (type: MonsterType, biome: string) => !MONSTERS[type].retired && (MONSTERS[type].spawn.biomes as readonly string[]).includes(biome);
+// the Battlefield, and the Blight's boss beside it (the boss a rebirth-5 player met last); normals fight 20 times a cell (they are long), bosses 40
+lateSection(
+	5,
+	REBIRTH_HEROES,
+	'REBIRTH_HEROES',
+	types.filter((type) => livesIn(type, 'battlefield') || type === 'bossEyedMaw'),
+	"the Battlefield (and the Blight's boss)",
+);
+// the Lava Fields (IDL-371) and the Cinder Warlord beside it
+lateSection(
+	6,
+	LAVA_HEROES,
+	'LAVA_HEROES',
+	types.filter((type) => livesIn(type, 'lava') || type === 'bossCinderWarlord'),
+	'the Lava Fields (and the Cinder Warlord)',
+);
 
 if (process.argv.includes('--md')) {
 	const path = resolve(__dirname, '..', 'docs', 'generated', 'monster-ladder.md');

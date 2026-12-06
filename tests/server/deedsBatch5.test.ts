@@ -28,7 +28,8 @@ test('the deeds are new, climbing and their goals fit what the game holds', () =
 	}
 	const goalOf = (id: string) => conditionProgress(ACHIEVEMENTS.find((a) => a.id === id)!.when, facts()).goal;
 	assert.equal(goalOf('maxed_11'), ROSTER_IDS.length, 'every skill of the roster');
-	assert.equal(goalOf('bosstypes_14'), BOSSES.length, 'every boss');
+	// the Magma Tyrant (Lava Fields, 0.9.14) came after this deed shipped: it keeps its goal, every boss there was then
+	assert.equal(goalOf('bosstypes_14'), BOSSES.length - 1, 'every boss of 0.9.11');
 	assert.equal(goalOf('dressed_14'), 14, 'every equipment slot');
 	assert.ok(goalOf('menagerie_4') <= 5, 'four deed pets plus the gift');
 });

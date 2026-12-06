@@ -147,6 +147,7 @@ export const BIOME_LOOT = {
 	orchard: { ceiling: 7, levels: { min: 24, max: 56 } },
 	blight: { ceiling: 7, levels: { min: 28, max: 60 } },
 	battlefield: { ceiling: 7, levels: { min: 32, max: 64 } },
+	lava: { ceiling: 7, levels: { min: 36, max: 68 } },
 } as const satisfies Record<string, { ceiling: number; levels: { min: number; max: number } }>;
 export type LootBiome = keyof typeof BIOME_LOOT;
 
@@ -237,6 +238,8 @@ export const BOSS_LOOT: Record<LootBiome, BossLootDef> = {
 	blight: { uniques: ['runeforged_titanhammer'], setId: null, levels: { min: 60, max: 92 } },
 	// the Cinder Warlord's window starts at 53 since 0.9.14 (he was unbeatable before); the top stays at 100
 	battlefield: { uniques: [], setId: null, levels: { min: 53, max: 100 } },
+	// the Magma Tyrant (rebirth 6, IDL-371): general roll and potions, no unique of its own yet
+	lava: { uniques: [], setId: null, levels: { min: 54, max: 100 } },
 };
 
 /**

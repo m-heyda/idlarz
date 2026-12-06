@@ -252,10 +252,28 @@ Win % of a gear tier (level 30 hero, 25 points spent, Heal and Stun on, gear at 
 | The Cinder Warlord | 53 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
 | The Cinder Warlord | 61 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
 | The Cinder Warlord | 71 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Ash Wraith | 36 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Ash Wraith | 43 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Ash Wraith | 53 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Cinder Hound | 36 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Cinder Hound | 43 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Cinder Hound | 53 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Magma Ooze | 36 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Magma Ooze | 43 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Magma Ooze | 53 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Molten Golem | 36 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Molten Golem | 43 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Molten Golem | 53 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Obsidian Brute | 36 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Obsidian Brute | 43 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
+| Obsidian Brute | 53 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+| The Magma Tyrant | 54 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
+| The Magma Tyrant | 62 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
+| The Magma Tyrant | 72 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
 
 ## Rebirth 5
 
-Win % of the rebirth-5 heroes (`REBIRTH_HEROES` in `src/lib/fightSim.ts`: Obsidian set and Titan Maul, Heal, Stun and the class skill, 5 Greater Healing Potions; **steady** is level 60 with gear at item level 70, **strong** level 75 at item level 80) against the Battlefield (and the Blight's boss) at the levels a player meets them after 5 rebirths (every rebirth lifts every window by 4 levels): the lowest level at castle 1, the highest at castle 6 and that one grown by 10. 40 seeded fights per boss cell, 20 per normal monster; the mean seconds of the wins in brackets.
+Win % of the rebirth-5 heroes (`REBIRTH_HEROES` in `src/lib/fightSim.ts`: Obsidian set and Titan Maul, Heal, Stun and the class skill, 5 Greater Healing Potions; **steady (level 60, item level 70)**, **strong (level 75, item level 80)**) against the Battlefield (and the Blight's boss) at the levels a player meets them after 5 rebirths (every rebirth lifts every window by 4 levels): the lowest level at castle 1, the highest at castle 6 and that one grown by 10. 40 seeded fights per boss cell, 20 per normal monster; the mean seconds of the wins in brackets.
 
 | Monster | Level | steady warrior | steady paladin | steady ranger | steady mage | strong warrior | strong paladin | strong ranger | strong mage |
 |---|---|---|---|---|---|---|---|---|---|
@@ -280,3 +298,31 @@ Win % of the rebirth-5 heroes (`REBIRTH_HEROES` in `src/lib/fightSim.ts`: Obsidi
 | The Cinder Warlord | 73 (castle 1) | 85% (105 s) | 38% (111 s) | 65% (98 s) | 20% (103 s) | 100% (40 s) | 100% (53 s) | 100% (42 s) | 100% (46 s) |
 | The Cinder Warlord | 80 (castle 6) | 0% | 0% | 0% | 0% | 100% (74 s) | 100% (89 s) | 100% (76 s) | 98% (78 s) |
 | The Cinder Warlord | 90 (grown) | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+
+## Rebirth 6
+
+Win % of the rebirth-6 heroes (`LAVA_HEROES` in `src/lib/fightSim.ts`: Obsidian set and Titan Maul, Heal, Stun and the class skill, 5 Greater Healing Potions; **steady (level 64, item level 76)**, **strong (level 80, item level 86)**) against the Lava Fields (and the Cinder Warlord) at the levels a player meets them after 6 rebirths (every rebirth lifts every window by 4 levels): the lowest level at castle 1, the highest at castle 6 and that one grown by 10. 40 seeded fights per boss cell, 20 per normal monster; the mean seconds of the wins in brackets.
+
+| Monster | Level | steady warrior | steady paladin | steady ranger | steady mage | strong warrior | strong paladin | strong ranger | strong mage |
+|---|---|---|---|---|---|---|---|---|---|
+| The Cinder Warlord | 77 (castle 1) | 100% (76 s) | 100% (96 s) | 100% (75 s) | 100% (84 s) | 100% (30 s) | 100% (42 s) | 100% (31 s) | 100% (34 s) |
+| The Cinder Warlord | 84 (castle 6) | 0% | 0% | 0% | 0% | 100% (53 s) | 100% (68 s) | 100% (53 s) | 100% (64 s) |
+| The Cinder Warlord | 94 (grown) | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| Ash Wraith | 60 (castle 1) | 100% (154 s) | 100% (187 s) | 100% (158 s) | 100% (164 s) | 100% (64 s) | 100% (77 s) | 100% (65 s) | 100% (74 s) |
+| Ash Wraith | 66 (castle 6) | 100% (258 s) | 100% (286 s) | 100% (256 s) | 100% (277 s) | 100% (110 s) | 100% (120 s) | 100% (103 s) | 100% (115 s) |
+| Ash Wraith | 76 (grown) | 85% (559 s) | 0% | 75% (550 s) | 25% (572 s) | 100% (228 s) | 100% (273 s) | 100% (232 s) | 100% (256 s) |
+| Cinder Hound | 60 (castle 1) | 100% (130 s) | 100% (145 s) | 100% (124 s) | 100% (136 s) | 100% (49 s) | 100% (62 s) | 100% (48 s) | 100% (53 s) |
+| Cinder Hound | 66 (castle 6) | 100% (200 s) | 100% (232 s) | 100% (199 s) | 100% (224 s) | 100% (80 s) | 100% (100 s) | 100% (86 s) | 100% (91 s) |
+| Cinder Hound | 76 (grown) | 100% (456 s) | 100% (518 s) | 30% (457 s) | 20% (495 s) | 100% (187 s) | 100% (222 s) | 100% (176 s) | 100% (210 s) |
+| Magma Ooze | 60 (castle 1) | 100% (90 s) | 100% (101 s) | 100% (86 s) | 100% (97 s) | 100% (33 s) | 100% (45 s) | 100% (34 s) | 100% (42 s) |
+| Magma Ooze | 66 (castle 6) | 100% (144 s) | 100% (161 s) | 100% (138 s) | 100% (163 s) | 100% (54 s) | 100% (73 s) | 100% (61 s) | 100% (65 s) |
+| Magma Ooze | 76 (grown) | 30% (312 s) | 100% (370 s) | 0% | 0% | 100% (128 s) | 100% (164 s) | 100% (127 s) | 100% (144 s) |
+| Molten Golem | 60 (castle 1) | 100% (272 s) | 100% (333 s) | 100% (274 s) | 100% (302 s) | 100% (113 s) | 100% (132 s) | 100% (109 s) | 100% (123 s) |
+| Molten Golem | 66 (castle 6) | 100% (443 s) | 100% (518 s) | 100% (433 s) | 100% (483 s) | 100% (182 s) | 100% (219 s) | 100% (179 s) | 100% (199 s) |
+| Molten Golem | 76 (grown) | 0% | 0% | 0% | 0% | 100% (400 s) | 100% (480 s) | 100% (399 s) | 100% (445 s) |
+| Obsidian Brute | 60 (castle 1) | 100% (197 s) | 100% (246 s) | 100% (199 s) | 100% (222 s) | 100% (83 s) | 100% (98 s) | 100% (84 s) | 100% (87 s) |
+| Obsidian Brute | 66 (castle 6) | 100% (335 s) | 100% (378 s) | 100% (328 s) | 100% (355 s) | 100% (131 s) | 100% (166 s) | 100% (132 s) | 100% (144 s) |
+| Obsidian Brute | 76 (grown) | 0% | 0% | 0% | 0% | 100% (301 s) | 100% (352 s) | 100% (300 s) | 100% (341 s) |
+| The Magma Tyrant | 78 (castle 1) | 78% (113 s) | 33% (120 s) | 63% (111 s) | 43% (116 s) | 100% (48 s) | 100% (59 s) | 100% (49 s) | 100% (52 s) |
+| The Magma Tyrant | 85 (castle 6) | 0% | 0% | 0% | 0% | 100% (87 s) | 100% (101 s) | 100% (81 s) | 100% (93 s) |
+| The Magma Tyrant | 95 (grown) | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |

@@ -21,13 +21,13 @@ export const BIOME_RULES = {
 	 * Rebirths a biome needs before it can turn up (the count of completed rebirths, `prestige.rebirths`). Not listed = no rebirth needed. The map resets on every
 	 * rebirth, so a run only ever holds the biomes of its own rebirth count or fewer.
 	 */
-	unlockAfterRebirths: { jungle: 1, fields: 2, orchard: 3, blight: 4, battlefield: 5 } as Record<string, number>,
+	unlockAfterRebirths: { jungle: 1, fields: 2, orchard: 3, blight: 4, battlefield: 5, lava: 6 } as Record<string, number>,
 
 	/**
 	 * How far from the castle (Chebyshev, `castleDistance`) a swamp, tundra or rebirth biome may first turn up; nearer tiles are never that biome (not rolled, not copied from a neighbour).
 	 * Not listed = no distance rule. Numbers decided with the owner (docs/plan/12-rebirth-biomes.md); the base minimums are what is live.
 	 */
-	minCastleDistance: { swamp: 6, tundra: 10, jungle: 10, fields: 14, orchard: 18, blight: 22, battlefield: 22 } as Record<string, number>,
+	minCastleDistance: { swamp: 6, tundra: 10, jungle: 10, fields: 14, orchard: 18, blight: 22, battlefield: 22, lava: 26 } as Record<string, number>,
 
 	/** How the weighted roll leans with the castle distance d of the tile (the cluster-copy chance is not affected). */
 	distanceWeights: {
@@ -51,6 +51,10 @@ export const BIOME_RULES = {
 		['blight', 'orchard'],
 		['battlefield', 'swamp'],
 		['jungle', 'tundra'],
+		// the lava fields (IDL-371) never touch water or ice
+		['lava', 'lake'],
+		['lava', 'coast'],
+		['lava', 'tundra'],
 	] as [string, string][],
 
 	/** Biomes that only exist beside water (a lake or coast among the 8 neighbours). */
@@ -74,6 +78,7 @@ export const BIOME_RULES = {
 			orchard: 55,
 			blight: 60,
 			battlefield: 55,
+			lava: 60,
 		} as Record<string, number>,
 		perExtraNeighbourPct: 10, // +10 for every same-biome 4-neighbour beyond the first
 		capPct: 90,

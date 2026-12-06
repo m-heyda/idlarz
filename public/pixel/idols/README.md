@@ -16,7 +16,7 @@ Idol statues for the new building system (IDL-96), 64x64 transparent pixel art, 
 | orchard | `idol_orchard_blossom_shrine` | Blossom Shrine | `idol_alt_torii_gate` |
 | blight | `idol_blight_maw_crystal` | Maw Idol | |
 | battlefield | `idol_battlefield_war_memorial` | War Memorial | `idol_alt_lava_obelisk` |
-| lava (planned, IDL-371) | `idol_lava_obelisk` | Lava Obelisk (not in the Idol catalog yet: the lava biome, its Biome Core and this Idol come later) | |
+| lava (IDL-371, 0.9.14) | `idol_lava_obelisk` | Molten Heart Obelisk (+3 % Embers from a rebirth per level) | |
 
 **Not sorted yet:** `forest.png`, `hills.png`, `lake.png`, `orchid.png` and `tundra.png` (64x64) were added 2026-11-16 without the `idol_<biome>_<name>` naming and are named by nothing in the code. Rename each to match a row above (as a new primary or an `idol_alt_`) or remove it; `orchid` has no biome of its own (the orchard idol is `idol_orchard_blossom_shrine`).
 

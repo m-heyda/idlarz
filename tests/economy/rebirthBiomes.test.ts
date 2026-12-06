@@ -20,14 +20,14 @@ import { ownedEntries, patchTile } from '../../src/utils/world';
 import { CASTLE_X, CASTLE_Y } from '../../src/config/castle';
 import type { MonsterType } from '../../src/types/game';
 
-// IDL-258: the five rebirth biomes are live, one per rebirth (jungle 1, fields 2, orchard 3, blight 4, battlefield 5).
+// IDL-258: the rebirth biomes are live, one per rebirth (jungle 1, fields 2, orchard 3, blight 4, battlefield 5; lava 6 since IDL-371).
 
-const NEW_BIOMES = ['jungle', 'fields', 'orchard', 'blight', 'battlefield'];
+const NEW_BIOMES = ['jungle', 'fields', 'orchard', 'blight', 'battlefield', 'lava'];
 const BASIC_RESOURCES = ['gold', 'wood', 'food', 'stone', 'coal']; // no hide, eggs, milk or T2 materials
 const needs = (b: string) => BIOME_RULES.unlockAfterRebirths[b] ?? 0;
 
-test('the unlock table: one biome per rebirth, 1 to 5, and all five are live', () => {
-	assert.deepEqual(BIOME_RULES.unlockAfterRebirths, { jungle: 1, fields: 2, orchard: 3, blight: 4, battlefield: 5 });
+test('the unlock table: one biome per rebirth, 1 to 6, and all six are live', () => {
+	assert.deepEqual(BIOME_RULES.unlockAfterRebirths, { jungle: 1, fields: 2, orchard: 3, blight: 4, battlefield: 5, lava: 6 });
 	assert.deepEqual(BIOME_STAGE, {}, 'no biome is dev-only any more');
 	for (const b of NEW_BIOMES) {
 		assert.ok(isLiveBiome(b), b);
@@ -36,7 +36,7 @@ test('the unlock table: one biome per rebirth, 1 to 5, and all five are live', (
 });
 
 test('a biome is never rolled (or even allowed) before its rebirth', () => {
-	for (let rebirths = 0; rebirths <= 6; rebirths++) {
+	for (let rebirths = 0; rebirths <= 7; rebirths++) {
 		const seen = new Set<string>();
 		for (let seed = 1; seed <= 12; seed++) {
 			for (const e of ownedEntries(growWorld(220, seed, 'nearest', rebirths))) {
@@ -116,13 +116,16 @@ test("the buy action rolls with the run's rebirth count: rebirth 0 never grows a
 	}
 });
 
-test('conflicts: blight keeps off lake, coast and orchard; battlefield off swamp; jungle off tundra (never touching in 8 directions)', () => {
+test('conflicts: blight keeps off lake, coast and orchard; battlefield off swamp; jungle off tundra; lava off lake, coast and tundra (never touching in 8 directions)', () => {
 	const pairs: [string, string][] = [
 		['blight', 'lake'],
 		['blight', 'coast'],
 		['blight', 'orchard'],
 		['battlefield', 'swamp'],
 		['jungle', 'tundra'],
+		['lava', 'lake'],
+		['lava', 'coast'],
+		['lava', 'tundra'],
 	];
 	for (const pair of pairs)
 		assert.ok(
@@ -130,7 +133,7 @@ test('conflicts: blight keeps off lake, coast and orchard; battlefield off swamp
 			pair.join('-'),
 		);
 	for (let seed = 1; seed <= 10; seed++) {
-		const world = growWorld(300, seed, 'nearest', 6);
+		const world = growWorld(300, seed, 'nearest', 7);
 		const biomeAt = new Map(ownedEntries(world).map((e) => [`${e.x},${e.y}`, e.tile.biome as string]));
 		for (const e of ownedEntries(world)) {
 			for (let dx = -1; dx <= 1; dx++)
@@ -143,7 +146,7 @@ test('conflicts: blight keeps off lake, coast and orchard; battlefield off swamp
 	}
 });
 
-test('output: existing resources only, a flat multiple x1.5 to x2 of the basic tile, rising with the rebirth', () => {
+test('output: existing resources only, a flat multiple x1.5 to x2.25 of the basic tile, rising with the rebirth', () => {
 	// pinned: change these numbers on purpose, together with docs/plan and the pacing baseline
 	assert.deepEqual(Object.fromEntries(NEW_BIOMES.map((b) => [b, REBIRTH_BIOME_OUTPUT[b].multiplier])), {
 		jungle: 1.5,
@@ -151,18 +154,20 @@ test('output: existing resources only, a flat multiple x1.5 to x2 of the basic t
 		orchard: 1.75,
 		blight: 1.9,
 		battlefield: 2,
+		lava: 2.25,
 	});
 	assert.deepEqual(BIOMES.jungle.resourceGeneration, { gold: 0.15, wood: 0.45 });
 	assert.deepEqual(BIOMES.fields.resourceGeneration, { gold: 0.16, food: 0.48 });
 	assert.deepEqual(BIOMES.orchard.resourceGeneration, { gold: 0.175, food: 0.35, wood: 0.175 });
 	assert.deepEqual(BIOMES.blight.resourceGeneration, { gold: 0.19, coal: 0.665 });
 	assert.deepEqual(BIOMES.battlefield.resourceGeneration, { stone: 0.6, wood: 0.4 });
+	assert.deepEqual(BIOMES.lava.resourceGeneration, { gold: 0.225, coal: 0.45, stone: 0.3375 });
 
 	let last = 0;
 	for (const b of NEW_BIOMES) {
 		const { multiplier, base, rebirth } = REBIRTH_BIOME_OUTPUT[b];
 		assert.equal(rebirth, needs(b), `${b}: the output table and the unlock rule name the same rebirth`);
-		assert.ok(multiplier >= 1.5 && multiplier <= 2 && multiplier > last, `${b}: ${multiplier}`);
+		assert.ok(multiplier >= 1.5 && multiplier <= 2.25 && multiplier > last, `${b}: ${multiplier}`);
 		last = multiplier;
 		const sum = (o: Record<string, number | undefined>) => Object.values(o).reduce((s: number, v) => s + (v ?? 0), 0);
 		assert.ok(Math.abs(sum(BIOMES[b].resourceGeneration as Record<string, number>) / sum(base) - multiplier) < 1e-3, `${b}: output / base = multiplier`);
@@ -174,7 +179,7 @@ test('a save that holds the new biomes round-trips (letters, sanitizeSave, encod
 	freshGame();
 	growTo(20);
 	let tiles = api().tiles;
-	// connected land: turn five owned tiles (not the castle) into the five new biomes
+	// connected land: turn six owned tiles (not the castle) into the six new biomes
 	const spots = ownedEntries(tiles)
 		.filter((e) => e.tile.biome !== 'castle')
 		.slice(0, NEW_BIOMES.length);
@@ -183,7 +188,7 @@ test('a save that holds the new biomes round-trips (letters, sanitizeSave, encod
 	for (const b of NEW_BIOMES) assert.ok(BIOME_CODES[b], `${b} has a save letter`);
 	assert.deepEqual(
 		NEW_BIOMES.map((b) => BIOME_CODES[b]),
-		['j', 'd', 'o', 'b', 'w'],
+		['j', 'd', 'o', 'b', 'w', 'v'],
 		'the letters are frozen',
 	);
 	const decoded = decodeSave(encodeSave(pickPersisted(api())));
@@ -218,7 +223,7 @@ test('monsters: the roster of a rebirth biome spawns only on tiles of its own bi
 				assert.equal(canSpawnOn(type, CASTLE_X + distance, CASTLE_Y, { biome }, 1, 9), false, `${type} on ${biome} at ${distance}`);
 });
 
-test('the "what you unlocked" screen: one biome per rebirth 1-5, with its output, multiplier and the later-update note; nothing from the sixth', () => {
+test('the "what you unlocked" screen: one biome per rebirth 1-6, with its output, multiplier and the later-update note; nothing from the seventh', () => {
 	const expected: Record<number, { biome: string; label: string; multiplier: number; outputs: [string, number][] }> = {
 		1: {
 			biome: 'jungle',
@@ -266,6 +271,16 @@ test('the "what you unlocked" screen: one biome per rebirth 1-5, with its output
 				['wood', 0.52],
 			],
 		},
+		6: {
+			biome: 'lava',
+			label: 'Lava Fields',
+			multiplier: 2.25,
+			outputs: [
+				['gold', 0.293],
+				['coal', 0.585],
+				['stone', 0.439],
+			],
+		},
 	};
 	assert.equal(BIOME_YIELD.scale, 1.3, 'the screen shows the real per-second output (config x BIOME_YIELD.scale); update the numbers above if the scale moves');
 	for (const [rebirths, want] of Object.entries(expected)) {
@@ -283,6 +298,6 @@ test('the "what you unlocked" screen: one biome per rebirth 1-5, with its output
 		assert.match(intro.note, /monsters and buildings/i);
 	}
 	assert.equal(rebirthUnlockIntro(0), null);
-	assert.equal(rebirthUnlockIntro(6), null);
+	assert.equal(rebirthUnlockIntro(7), null);
 	assert.equal(rebirthUnlockIntro(40), null);
 });

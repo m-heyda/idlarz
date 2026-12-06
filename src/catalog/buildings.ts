@@ -73,6 +73,9 @@ export const BUILDING_LORE: Readonly<Record<string, string>> = {
 	rotworks: 'What the Blight kills, the Rot Works burns. The smoke is black and the coin is real.',
 	coresiphon: 'A tall pipe, a deep well and a hum you feel in your teeth. The cores come up warm and unwilling.',
 	warcamp: 'Banners without an army, tents without a cook. The old lines still hold good stone and better timber.',
+	glassworks: 'The glassblowers work barefoot on the warm crust. Black glass, hot coal and a little gold: the lava fields pay whoever dares to stand on them.',
+	magmavent: 'A shaft dug straight into the glow. The miners lower buckets on chains, and what comes up hardens into shards before it reaches the top.',
+	idol_lava: 'A black spire with a heart that still beats red. Every rebirth it drinks a little of the old realm and gives back more fire than it took.',
 	scrapforge: "Hammers all night over the bones of old wars. Every ingot has someone's last stand in it.",
 	watchtower: 'From the top you can see the whole kingdom, and the kingdom can see you looking. Both behave a little better for it.',
 	marketplace: 'Stalls, awnings and haggling from sunrise on. Whatever you bring, someone will offer a little more for it.',
@@ -84,7 +87,7 @@ export const BUILDING_LORE: Readonly<Record<string, string>> = {
 };
 
 /**
- * The Producer and the Extractor of each of the seven home biomes (docs/plan/18 section 3; the five rebirth biomes and their buildings follow with IDL-99). Each makes the resources listed in `produces` at `BUILDING_RULES.producer.tileEquivalents`
+ * The Producer and the Extractor of each biome: the seven home biomes (docs/plan/18 section 3) and the six rebirth biomes (IDL-99; the Lava Fields' with IDL-371). Each makes the resources listed in `produces` at `BUILDING_RULES.producer.tileEquivalents`
  * tiles' worth, so the land under it decides what it is good at. The sprite is first-pass art from the village pack, one `art` field per building.
  *
  * @category Economy/Buildings
@@ -306,6 +309,25 @@ export const BUILDINGS: readonly BuildingDef[] = [
 		produces: ['scrapSteel'],
 		art: `${VILLAGE}Blacksmith%20House.png`,
 		blurb: 'Melts down the battlefield scrap.',
+	},
+	// the Lava Fields (rebirth 6, IDL-371): the Magma Vent's picture is the Mine Entrance recoloured to the lava palette
+	{
+		id: 'glassworks',
+		label: 'Obsidian Glassworks',
+		kind: 'producer',
+		biome: 'lava',
+		produces: ['coal', 'stone', 'gold'],
+		art: `${VILLAGE}Glassmakers%20House.png`,
+		blurb: 'Coal, stone and gold from the warm crust.',
+	},
+	{
+		id: 'magmavent',
+		label: 'Magma Vent',
+		kind: 'extractor',
+		biome: 'lava',
+		produces: ['magmaShard'],
+		art: `${VILLAGE}Magma%20Vent.png`,
+		blurb: 'Draws magma shards out of the glowing ground.',
 	},
 	// the general buildings: stand on any land biome (not the lake or the castle), make nothing, and each level of each copy adds a small bonus (`GENERAL_RULES`)
 	{

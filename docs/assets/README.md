@@ -29,13 +29,13 @@ One name per picture, grouped by what it is. Biomes, terrain atlases and ground 
 | [Weapons](weapons.md) | 235 | 195 | 13 | 27 |
 | [Armor](armor.md) | 174 | 95 | 27 | 52 |
 | [Accessories](accessories.md) | 53 | 45 | 8 | 0 |
-| [Monsters](monsters.md) | 73 | 73 | 0 | 0 |
-| [Buildings](buildings.md) | 114 | 44 | 32 | 38 |
-| [Resources](resources.md) | 145 | 105 | 9 | 31 |
+| [Monsters](monsters.md) | 79 | 79 | 0 | 0 |
+| [Buildings](buildings.md) | 115 | 46 | 32 | 37 |
+| [Resources](resources.md) | 147 | 107 | 9 | 31 |
 | [Map details](map-details.md) | 303 | 53 | 1 | 249 |
 | [UI](ui.md) | 113 | 103 | 5 | 5 |
 | [Portraits](portraits.md) | 58 | 52 | 6 | 0 |
 | [Biomes](biomes.md) | 6 | 6 | 0 | 0 |
 | [Equipment sets](sets.md) | 990 | 55 | 0 | 935 |
-| [Map ground and backdrops](map-ground.md) | 78 | 70 | 0 | 8 |
+| [Map ground and backdrops](map-ground.md) | 80 | 72 | 0 | 8 |
 | [Unsorted cuts](unsorted.md) | 240 | 37 | 15 | 188 |

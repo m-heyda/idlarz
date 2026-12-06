@@ -66,6 +66,8 @@ export interface SaveDerived {
 	goldFind: number;
 	/** Lake tiles owned: they hold no monster or chest, so the server's ticket cap subtracts them (spawnLimits.freeLand). Absent on rows from before (read as 0). */
 	lakesOwned?: number;
+	/** % more Embers the standing Molten Heart Obelisk gives a rebirth (`idolEconomy(...).emberPct`, from the map and the trusted Idol levels): the server's rebirth (`judgeRebirth`) and the Ember bound read it. Absent on rows from before (read as 0). */
+	idolEmberPct?: number;
 	/** The character's Intelligence attribute: it leans the quality of crafted gear (src/lib/craftGear.ts). Absent on rows from before (read as 0). */
 	intelligence?: number;
 	/** What the standing Idols add that the server applies beyond the numbers above (absent with none): chest speed, crafting XP, damage and max HP and armor, in % */
@@ -213,6 +215,7 @@ export const summarize = (state: PersistedGame): SaveSummary => {
 		playSeconds: state.playSeconds,
 		derived: {
 			lakesOwned: biomeCount(state.tiles, 'lake'),
+			idolEmberPct: idol.emberPct,
 			deedWorld: worldFacts(state.tiles, state.farmLevels, BUILDINGS_FLAG.enabled),
 			...(BUILDINGS_FLAG.enabled
 				? {

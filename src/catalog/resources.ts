@@ -378,6 +378,20 @@ export const RESOURCES = {
 		craftValue: 50,
 		merchant: { price: 5, description: 'Twisted steel salvaged from old battlefields.', pitch: 'Smiths melt it down gladly.' },
 	},
+	// the Lava Fields' extract (rebirth 6, IDL-371); appended: resource keys are positional in some stored forms
+	magmaShard: {
+		stored: true,
+		optionalInSave: true,
+		tier: 't3',
+		emoji: '🔥',
+		label: 'Magma Shard',
+		description: 'A crafting extract of the Lava Fields.',
+		usedFor: 'Producer, Extractor and Idol upgrades in the Lava Fields from level 3 (sells to the merchant for just 5 gold).',
+		source: 'The Magma Vent on a lava tile. Sells to the merchant (he does not sell it back).',
+		color: '#f07a24',
+		craftValue: 50,
+		merchant: { price: 5, description: 'A splinter of cooled magma that never quite stops glowing.', pitch: 'Keeps a forge warm all winter.' },
+	},
 } as const satisfies Record<string, ResourceDef>;
 
 export type ResourceKey = keyof typeof RESOURCES;

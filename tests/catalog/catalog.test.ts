@@ -164,6 +164,7 @@ test('the stored resource keys come from the catalog, in the order saves have al
 			'royalJelly',
 			'corruptedCore',
 			'scrapSteel',
+			'magmaShard',
 		],
 	);
 	assert.deepEqual(
@@ -185,6 +186,7 @@ test('the stored resource keys come from the catalog, in the order saves have al
 			'royalJelly',
 			'corruptedCore',
 			'scrapSteel',
+			'magmaShard',
 		],
 	);
 	assert.deepEqual([...FARM_KEYS], ['meat', 'eggs', 'milk', 'hide', 'wool']);

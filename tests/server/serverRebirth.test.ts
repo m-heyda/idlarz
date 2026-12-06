@@ -27,6 +27,7 @@ import { MIN_SAVE_INTERVAL_MS, acceptSave, type SaveRepo, type StoredSave, type 
 import type { ServiceDeps } from '../../src/lib/offline/service';
 import { rebirthStep, type Online } from '../../src/lib/offline/online';
 import { judgeRebirth } from '../../src/lib/cloudSave/serverRebirth';
+import { REBIRTH } from '../../src/config/rebirth';
 import { EMBER_MODEL, settleEmbers } from '../../src/lib/cloudSave/emberModel';
 import { summarize } from '../../src/lib/cloudSave/summary';
 import { rebirthKit } from '../../src/lib/inventory';
@@ -115,6 +116,16 @@ test("the judgement is the game's own rule from the stored save: castle level, t
 	// the Tithe level of the stored save raises the gain
 	const withTithe = judgeRebirth(summary, { tithe: 10 });
 	assert.ok(withTithe.ok && judged.ok && withTithe.gain > judged.gain);
+});
+
+test('the Molten Heart Obelisk (Lava Fields Idol) multiplies the gain: +3 % per level, read from the stored save and bounded the same way', () => {
+	const summary = summarize(rebirthReadyGame());
+	const plain = judgeRebirth(summary, {});
+	const obelisk = judgeRebirth({ ...summary, derived: { ...summary.derived, idolEmberPct: 15 } }, {});
+	assert.ok(plain.ok && obelisk.ok);
+	assert.equal(obelisk.ok && obelisk.gain, emberGain(summary.castleLevel, summary.derived.purchased, {}, 0, undefined, 15));
+	assert.equal(obelisk.ok && plain.ok && obelisk.gain, Math.floor(REBIRTH.gain(summary.castleLevel, summary.derived.purchased, 0) * 1.15));
+	assert.equal(summary.derived.idolEmberPct, 0, 'no Obelisk on the map: no bonus');
 });
 
 test("the server runs the rebirth: it answers with the Embers and the starter kit, and the ledger's bag and gear are wiped", async () => {

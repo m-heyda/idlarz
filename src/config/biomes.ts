@@ -21,9 +21,9 @@ export const BIOME_SPAWN = {
 };
 
 /**
- * Output of the five rebirth biomes (unlocked one per rebirth, `BIOME_RULES.unlockAfterRebirths`): a **flat multiple of a basic tile's output**, existing resources only. `base` is the
- * output of the basic tile it is measured against (per second, before `BIOME_YIELD.scale`); `multiplier` rises with the rebirth that unlocks it, from x1.5 (jungle) to x2
- * (battlefield). No new resource types: T2 materials, monsters and buildings for these biomes come after the release. Pinned by tests/economy/rebirthBiomes.test.ts.
+ * Output of the six rebirth biomes (unlocked one per rebirth, `BIOME_RULES.unlockAfterRebirths`): a **flat multiple of a basic tile's output**, existing resources only. `base` is the
+ * output of the basic tile it is measured against (per second, before `BIOME_YIELD.scale`); `multiplier` rises with the rebirth that unlocks it, from x1.5 (jungle) to x2.25
+ * (lava, IDL-371). No new resource types: T2 materials, monsters and buildings for these biomes come after the release. Pinned by tests/economy/rebirthBiomes.test.ts.
  *
  * @category Economy/Biomes
  * @order 3
@@ -34,6 +34,7 @@ export const REBIRTH_BIOME_OUTPUT: Record<string, { rebirth: number; multiplier:
 	orchard: { rebirth: 3, multiplier: 1.75, base: { gold: 0.1, food: 0.2, wood: 0.1 }, measuredAgainst: 'a plains and forest mix' },
 	blight: { rebirth: 4, multiplier: 1.9, base: { gold: 0.1, coal: 0.35 }, measuredAgainst: 'tundra' },
 	battlefield: { rebirth: 5, multiplier: 2, base: { stone: 0.3, wood: 0.2 }, measuredAgainst: 'hills (stone) and swamp (wood)' },
+	lava: { rebirth: 6, multiplier: 2.25, base: { gold: 0.1, coal: 0.2, stone: 0.15 }, measuredAgainst: 'a tundra (coal) and hills (stone) mix' },
 };
 
 /** The per-second output of a rebirth biome tile: its `base` times its `multiplier`, rounded to four places. */
@@ -163,8 +164,8 @@ export const BIOMES: Record<string, BiomeInfo> = {
 		resourceIcons: [RESOURCE_ICONS.gold, RESOURCE_ICONS.food],
 		description: 'Sandy shores provide gold and food, and border the water',
 	},
-	// The five rebirth biomes (docs/plan/12-rebirth-biomes.md), one per rebirth (BIOME_RULES.unlockAfterRebirths). MVP output: existing resources only, a flat
-	// multiple of a basic tile's output (REBIRTH_BIOME_OUTPUT); the T2 materials, monsters and buildings of these biomes come after the new chapter ships.
+	// The six rebirth biomes (docs/plan/12-rebirth-biomes.md), one per rebirth (BIOME_RULES.unlockAfterRebirths): existing resources only, a flat
+	// multiple of a basic tile's output (REBIRTH_BIOME_OUTPUT). The Lava Fields (rebirth 6, IDL-371) came last, with its monsters, buildings and Idol in one change.
 	jungle: {
 		name: 'jungle',
 		label: 'Jungle',
@@ -214,6 +215,16 @@ export const BIOMES: Record<string, BiomeInfo> = {
 		resourceGeneration: rebirthBiomeOutput('battlefield'),
 		resourceIcons: [RESOURCE_ICONS.stone, RESOURCE_ICONS.wood],
 		description: 'Churned mud, graves and bones: double the stone and wood of a basic tile',
+	},
+	lava: {
+		name: 'lava',
+		label: 'Lava Fields',
+		baseColor: BIOME_COLORS.lava,
+		unique: false,
+		upgradeable: false,
+		resourceGeneration: rebirthBiomeOutput('lava'),
+		resourceIcons: [RESOURCE_ICONS.coal, RESOURCE_ICONS.stone],
+		description: 'Cracked black crust over rivers of magma: coal, stone and gold at x2.25',
 	},
 } as const;
 

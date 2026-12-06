@@ -76,4 +76,5 @@ export const RESOURCE_ART: readonly ResourceArtEntry[] = [
 	live('royalJelly', 'Royal Jelly', 't3'),
 	live('corruptedCore', 'Corrupted Core', 't3'),
 	live('scrapSteel', 'Scrap Steel', 't3'),
+	live('magmaShard', 'Magma Shard', 't3'),
 ];

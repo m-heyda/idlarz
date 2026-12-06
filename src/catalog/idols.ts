@@ -14,7 +14,8 @@ export type IdolEffectKey =
 	| 'clickGold'
 	| 'craftXp'
 	| 'damage'
-	| 'hpArmor';
+	| 'hpArmor'
+	| 'emberGain';
 
 export interface IdolDef {
 	/** Also the building id on the tile (`Tile.building`) */
@@ -31,8 +32,8 @@ export interface IdolDef {
 }
 
 /**
- * The twelve Idols, one per biome (`src/catalog/buildings.ts` has the buildings they belong to): a permanent bonus of +2 % per level (Luck in points), one effect each, so nothing is stacked twice.
- * An Idol's level is kept across rebirths (the building is not): see {@link IDOL_RULES}. All twelve effects are applied end to end: the server derives XP gain, kill rewards, offline efficiency, Luck, chest speed, crafting XP, damage, max HP and armor, farm output (in the income rates), the merchant's sell price (inventory sales and drops) and judges the shortened build timers; click gold is paid by the browser like the gear's Click % (bounded by the server's gold plausibility check).
+ * The thirteen Idols, one per biome (`src/catalog/buildings.ts` has the buildings they belong to): a permanent bonus of +2 % per level (Luck in points; the Molten Heart Obelisk of the Lava Fields +3 % Embers, `IDOL_RULES.emberPerLevel`), one effect each, so nothing is stacked twice.
+ * An Idol's level is kept across rebirths (the building is not): see {@link IDOL_RULES}. All thirteen effects are applied end to end: the server derives XP gain, kill rewards, offline efficiency, Luck, chest speed, crafting XP, damage, max HP and armor, farm output (in the income rates), the merchant's sell price (inventory sales and drops) and judges the shortened build timers; click gold is paid by the browser like the gear's Click % (bounded by the server's gold plausibility check); the Embers of a rebirth are computed by the server from the stored save (`judgeRebirth`).
  *
  * @category Economy/Buildings
  * @order 6
@@ -157,6 +158,16 @@ export const IDOLS: readonly IdolDef[] = [
 		applied: true,
 		art: `${ART}idol_battlefield_war_memorial.png`,
 		blurb: 'The fallen stand behind you.',
+	},
+	{
+		id: 'idol_lava',
+		label: 'Molten Heart Obelisk',
+		biome: 'lava',
+		effect: 'emberGain',
+		effectText: 'Embers from a rebirth',
+		applied: true,
+		art: `${ART}idol_lava_obelisk.png`,
+		blurb: 'The first fire answers every rebirth.',
 	},
 ];
 
