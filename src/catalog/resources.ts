@@ -20,6 +20,23 @@ export const RESOURCE_TIERS: readonly { id: ResourceTier; label: string }[] = [
 	{ id: 't4', label: 'Relics' },
 ];
 
+/**
+ * The colour of each resource tier, as a rarity name of the design system (grey, green, blue, purple, orange): the header tooltips and every cost list (`CostGrid`: building, Build here and castle windows) use it,
+ * the same ladder the Crafting bag uses for ingredient tiers. Currencies and base materials stay grey.
+ *
+ * @category Economy/Resources
+ */
+export const RESOURCE_TIER_RARITY = { currency: 'common', t0: 'common', t1: 'uncommon', t2: 'rare', t3: 'epic', t4: 'legendary' } as const satisfies Record<
+	ResourceTier,
+	string
+>;
+
+/** The tier colour of one resource ({@link RESOURCE_TIER_RARITY}); a key outside the catalog, or one without a tier (xp), reads as common. */
+export const resourceRarity = (key: string): (typeof RESOURCE_TIER_RARITY)[ResourceTier] => {
+	const tier = (RESOURCES as Record<string, ResourceDef | undefined>)[key]?.tier;
+	return tier ? RESOURCE_TIER_RARITY[tier] : 'common';
+};
+
 export interface ResourceDef {
 	/** Lives in the save's `resources` object and in the ledger totals (gold ... xp). Gems and Embers have their own balance and are not stored here. */
 	stored?: true;

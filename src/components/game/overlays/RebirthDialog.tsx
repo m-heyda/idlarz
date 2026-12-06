@@ -7,7 +7,7 @@ import { EMBER_UPGRADES, REBIRTH, type LiveEmberUpgradeId } from '@/config/rebir
 import { limitOf } from '@/lib/limits';
 import { castleModifier } from '@/utils/game/castle';
 import { economyTiles } from '@/utils/game/tiles';
-import { emberLockedBy } from '@/utils/game/emberEffects';
+import { emberEffectAt, emberLockedBy, emberTopLevel } from '@/utils/game/emberEffects';
 import { emberIncomeBonus, emberIncomeMultiplier, emberUpgradeCost, rebirthStatus } from '@/utils/game/rebirth';
 import { biomeArtUrl } from '@/config/biomeArt';
 import { castleLevelOf } from '@/lib/castleWard';
@@ -60,9 +60,9 @@ const levelText: Record<LiveEmberUpgradeId, (levels: number) => string> = {
 	deepvein: (n) => `+${n * EMBER_UPGRADES.deepvein.effectPerLevel} hit${n === 1 ? '' : 's'} per click on a rock`,
 	cleanforge: (n) => `-${pct(n * EMBER_UPGRADES.cleanforge.effectPerLevel)} chance of common pieces from Hide gear crafts (Starter gear stays common)`,
 	masterwork: (n) => `-${pct(n * EMBER_UPGRADES.masterwork.effectPerLevel)} chance of uncommon pieces: Hide, Iron and Steel crafts can come out rare (blue)`,
-	overseer: (n) => `+${pct(n * EMBER_UPGRADES.overseer.effectPerLevel)} income from every resource, gold included`,
+	overseer: (n) => `+${pct(emberEffectAt('overseer', n))} income from every resource, gold included`,
 	skinner: (n) => `+${pct(n * EMBER_UPGRADES.skinner.effectPerLevel)} meat and hide from your animals`,
-	tithe: (n) => `+${pct(n * EMBER_UPGRADES.tithe.effectPerLevel)} Embers from every rebirth`,
+	tithe: (n) => `+${pct(emberEffectAt('tithe', n))} Embers from every rebirth`,
 	tempo: (n) => `+${n * EMBER_UPGRADES.tempo.effectPerLevel}% attack speed`,
 	precision: (n) => `+${n * EMBER_UPGRADES.precision.effectPerLevel}% crit chance`,
 	execution: (n) => `+${n * EMBER_UPGRADES.execution.effectPerLevel}% chance that a crit is a super crit`,
@@ -351,7 +351,8 @@ const RebirthDialog: React.FC = () => {
 									const def = EMBER_UPGRADES[id];
 									// a one-time upgrade granted for free (an account from before the reworked shop) shows as owned
 									const level = prestige.upgrades[id] ?? (prestige.grants?.includes(id) ? 1 : 0);
-									const maxed = level >= def.maxLevel;
+									const top = emberTopLevel(id); // the maximum, or the end of the endless tail (Eternal Tithe, Overseer)
+									const maxed = level >= top;
 									const cost = emberUpgradeCost(id, level);
 									const lockedBy = maxed ? null : emberLockedBy(prestige, id);
 									return (
@@ -359,7 +360,7 @@ const RebirthDialog: React.FC = () => {
 											key={id}
 											name={def.label}
 											level={level}
-											maxLevel={def.maxLevel}
+											maxLevel={level >= def.maxLevel ? top : def.maxLevel}
 											now={level > 0 ? levelText[id](level) : undefined}
 											next={maxed ? undefined : levelText[id](level + 1)}
 											cost={cost}

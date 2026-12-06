@@ -422,6 +422,24 @@ export const EMBER_UPGRADES = {
  */
 export const EMBER_RETIRED: ReadonlySet<string> = new Set(['questrarity', 'questslots']);
 
+/**
+ * Endless tails (IDL-275): the headline upgrades keep selling levels past their maximum, so late Embers always have somewhere to go. A tail level costs the last finite price times `costGrowth` per tail level
+ * and adds `stepFraction` of one finite step; the tail ends at `HARD_LIMITS.emberUpgradeLevel` (1,000 levels in all, far past anything the Embers can pay: the price passes a billion Embers about 20 tail levels in).
+ * Only Eternal Tithe and Overseer have one. Monster growth gets its tail when its reward question closes.
+ *
+ * @category Progression/Ember shop
+ * @order 3
+ * @formula
+ * cost(L) = ceil(baseCost x costGrowth^L)                                                  L < maxLevel
+ * cost(L) = ceil(baseCost x costGrowth^(maxLevel - 1) x tail.costGrowth^(L - maxLevel + 1))   L >= maxLevel (the tail)
+ * effect(L) = min(L, maxLevel) x effectPerLevel + max(0, L - maxLevel) x effectPerLevel x tail.stepFraction
+ * @see emberUpgradeCost, emberEffectAt, emberTailLevels
+ */
+export const EMBER_TAILS: Readonly<Partial<Record<keyof typeof EMBER_UPGRADES, { costGrowth: number; stepFraction: number }>>> = {
+	tithe: { costGrowth: 2.2, stepFraction: 0.25 }, // +12.5% Embers a tail level; 176, 388, 852 ... Embers
+	overseer: { costGrowth: 2.2, stepFraction: 0.25 }, // +0.75% income a tail level; 182, 400, 880 ... Embers
+};
+
 /** An upgrade that can only be bought once another one is at its maximum: Masterwork needs Clean Forge (`emberLockedBy`). */
 export const EMBER_REQUIRES: Readonly<Partial<Record<keyof typeof EMBER_UPGRADES, keyof typeof EMBER_UPGRADES>>> = { masterwork: 'cleanforge' };
 

@@ -172,12 +172,12 @@ test('a rebirth that skipped /api/rebirth still falls back to the loose bound, a
 	const summary = summarize(rebirthReadyGame());
 	const prev = { summary, serverSavedAt: T0 };
 	const claim = { rebirths: 1, legacyEarned: 5, playSeconds: summary.playSeconds + 12 };
-	assert.equal(settleEmbers(prev, claim, null).rebirths, 1, 'no record: the old bound allows an honest rebirth');
+	assert.equal(settleEmbers(prev, claim, null, false).rebirths, 1, 'switch off, no record: the old bound allows an honest rebirth');
 	assert.equal(settleEmbers(prev, claim, null, true).rebirths, 0, 'with the requirement on, no record means no rebirth');
 	assert.equal(settleEmbers(prev, claim, { to: 1, gain: 5 }, true).rebirths, 1, 'a record satisfies it');
 	assert.equal(settleEmbers(prev, { ...claim, legacyEarned: 9 }, { to: 1, gain: 5 }).legacyEarned, 5, 'the record caps the Embers');
 	assert.equal(settleEmbers(prev, { ...claim, rebirths: 2 }, { to: 1, gain: 5 }).rebirths <= 1, true, 'a record for rebirth 1 does not pay rebirth 2');
-	assert.equal(EMBER_MODEL.requireServerRebirth, false, 'off until every client goes through the route');
+	assert.equal(EMBER_MODEL.requireServerRebirth, true, 'on: every client goes through the route (IDL-211)');
 });
 
 test('the browser starts the new run with the Embers the server named, never more than it works out itself', () => {
@@ -274,10 +274,11 @@ test('a worn legendary can be kept too, and the same key replays the answer with
 	assert.equal(m.ledgers.get(ID)!.inv!.ver, a.inv.ver, 'no second wipe');
 });
 
-test('the browser rebirths locally when the server cannot be asked today, and refuses to the day the server must run every rebirth (IDL-211)', async () => {
+test('a signed-in browser does not rebirth on its own when the server cannot be asked; a guest game always does (IDL-211)', async () => {
 	const { blocksLocalRebirth } = await import('@/lib/serverRebirth');
-	assert.equal(blocksLocalRebirth({ status: 'unavailable' }), false, 'today: the switch is off, the local rebirth stays allowed');
-	assert.equal(blocksLocalRebirth({ status: 'unavailable' }, true), true, 'switched on: a rebirth the server never saw would be reverted, so do not start it');
+	assert.equal(blocksLocalRebirth({ status: 'unavailable' }), true, 'the switch is on: a rebirth the server never saw would be reverted, so do not start it');
+	assert.equal(blocksLocalRebirth({ status: 'local' }), false, 'a guest game (no cloud save) always rebirths locally');
+	assert.equal(blocksLocalRebirth({ status: 'unavailable' }, false), false, 'rollback: with the switch off the local rebirth stays allowed');
 	assert.equal(blocksLocalRebirth({ status: 'ok', gain: 5, kept: [] }, true), false);
 	assert.equal(blocksLocalRebirth({ status: 'refused' }, true), false, 'a refusal has its own notice');
 });

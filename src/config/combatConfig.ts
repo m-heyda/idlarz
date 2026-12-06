@@ -465,22 +465,24 @@ const BIOME_TIER = {
 			stunResist: 65,
 		},
 	},
-	// battlefield (rebirth 5): the hardest land there is. The Cinder Warlord is deliberately UNBEATABLE for now (50M HP, 50k armor, 9k damage): he stays out of reach until the Lava biome (the land beyond the battlefield) brings the gear and levels to face him. Lower these when it ships.
+	// battlefield (rebirth 5): the last land there is today (the Lava biome of rebirth 6 brings its own boss). Measured with the rebirth-5 hero of `docs/generated/monster-ladder.md` (`REBIRTH_HEROES`, 2026-12-06):
+	// the normals are as quick to farm as the Blight ones that hero also meets (HP 400, below the Blight's 550, because they stand 4 levels higher and HP grows 22 % a level), and the Cinder Warlord takes the steady hero a few tries and the strong one wins most fights.
+	// His window starts lower than the Eyed Maw's on purpose: every rebirth lifts every window by `levelsPerRebirth`, so at rebirth 5 he stands at level 73, where that hero can reach him (he was 50M HP and unbeatable until 0.9.14).
 	battlefield: {
-		hp: 640,
+		hp: 400,
 		attack: 15,
-		armor: 9,
+		armor: 8,
 		rewardSec: 380,
 		cap: { gold: 100_000, xp: 1150 },
 		window: { base: 32, perCastleLevel: 0.8, spread: 2, cap: 54 },
 		boss: {
-			hp: 50_000_000,
-			attack: 9_000,
-			armor: 50_000,
+			hp: 24_000,
+			attack: 110,
+			armor: 140,
 			refLevel: 52,
 			cap: { gold: 10_000_000, xp: 45_000 },
 			timeLimitSec: 120,
-			window: { base: 68, perCastleLevel: 0.8, spread: 3, cap: 90 },
+			window: { base: 53, perCastleLevel: 0.8, spread: 3, cap: 75 },
 			crit: 18,
 			stunResist: 70,
 		},
@@ -606,6 +608,7 @@ export const FALLBACK_BOSS = 'bossGreatAuroch' as const;
  * - Normal monsters never crit (`critChance` 0, `critMult` 1.5, no Stun resistance). Bosses, plains / coast / forest / hills / swamp / lake / tundra / jungle: crit 8 / 8 / 9 / 9 / 10 / 11 / 13 / 14 %, Stun resistance 20 / 22 / 25 / 27 / 30 / 37 / 45 / 50 %, time limit 75 / 78 / 80 / 82 / 85 / 88 / 90 / 100 s, one hit every 3 s (`BIOME_TIER`).
  * - Tier numbers per biome (`BIOME_TIER`), HP / attack: plains 100 / 4; coast 130 / 5; forest 160 / 6; hills 190 / 6.5; swamp 220 / 7; lake 260 / 7.5; tundra 300 / 8; jungle 340 / 9.
  * - The ladder against gear: `docs/generated/monster-ladder.md`.
+ * - The Battlefield (rebirth 5) and its boss, the Cinder Warlord, are tuned against the rebirth-5 heroes (`REBIRTH_HEROES`, `src/lib/fightSim.ts`): the steady hero beats the Warlord within a few tries at the level he first appears at (73 after five rebirths) and the strong one wins most fights; the normals are won every time. Kept by `tests/combat/rebirthBoss.test.ts`; the table is the ladder's "Rebirth 5" section.
  *
  * @category Monsters/Roster
  * @order 1
@@ -744,6 +747,6 @@ export const MONSTERS = {
 	frostFlameKnight: normal('battlefield', 'Frost-Flame Knight', 'armored', 5),
 	bossCinderWarlord: withModifiers(
 		boss('battlefield', 'The Cinder Warlord', ['The Warlord drags his cleaver through the ash.', 'Kneel, or be the next to fall on this field.'], 5),
-		{ brutal: { attackPct: 20 }, enrage: { everySec: 20, speedPct: 10, maxSteps: 4 } },
+		{ brutal: { attackPct: 40 }, enrage: { everySec: 15, speedPct: 15, maxSteps: 4 } },
 	),
 } as const satisfies Record<string, MonsterDef>;
