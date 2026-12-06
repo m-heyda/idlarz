@@ -29,7 +29,8 @@ test('a later rebirth multiplies the tile price (gold and every extra part)', ()
 		const base = calculateTileCost(n, 0, 0);
 		const late = calculateTileCost(n, 0, 10);
 		assert.equal(late.gold, Math.floor(base.gold * m));
-		for (const [key, amount] of Object.entries(base.resources)) assert.ok((late.resources[key as keyof typeof late.resources] ?? 0) >= Math.floor((amount ?? 0) * m) - 1, key);
+		for (const [key, amount] of Object.entries(base.resources))
+			assert.ok((late.resources[key as keyof typeof late.resources] ?? 0) >= Math.floor((amount ?? 0) * m) - 1, key);
 	}
 });
 

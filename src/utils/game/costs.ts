@@ -10,15 +10,15 @@ import type { Resources, TileCost } from '@/types/game';
  * @category Progression/Rebirth
  * @order 3
  * @formula
- * m(r) = 1                                                         r <= PRICE_CURVE.from
- * m(r) = (1 + growth)^(r - from) x (1 + drift)^max(0, r - driftFrom)   otherwise
+ * m(r) = 1                                                                          r <= PRICE_CURVE.from
+ * m(r) = (1 + growth)^(min(r, driftFrom) - from) x (1 + drift)^max(0, r - driftFrom)   otherwise
  * @see PRICE_CURVE
  */
 export const rebirthPriceMultiplier = (rebirths: number): number => {
 	const { from, growth, drift, driftFrom } = PRICE_CURVE;
 	const r = Number.isFinite(rebirths) ? Math.floor(rebirths) : 0;
 	if (r <= from) return 1;
-	return Math.pow(1 + growth, r - from) * Math.pow(1 + drift, Math.max(0, r - driftFrom));
+	return Math.pow(1 + growth, Math.min(r, driftFrom) - from) * Math.pow(1 + drift, Math.max(0, r - driftFrom));
 };
 
 /**

@@ -57,14 +57,16 @@ export const REBIRTH = {
  * @category Progression/Rebirth
  * @order 2
  * @formula
- * m(r) = 1                                                    for r <= from
- * m(r) = (1 + growth)^(r - from) x (1 + drift)^max(0, r - driftFrom)   after that
+ * m(r) = 1                                                                          for r <= from
+ * m(r) = (1 + growth)^(min(r, driftFrom) - from) x (1 + drift)^max(0, r - driftFrom)   after that
+ * Two phases: a steep ramp from rebirth 6 to `driftFrom` lifts a run from about a day back into the 4 to 6 day band, then a gentle step a rebirth keeps prices just ahead of the income, so the run drifts about +5 % longer each rebirth.
+ * One exponent for all rebirths does not work: income grows far slower than any exponent that closes the gap, and the runs explode after rebirth 12 (measured: growth 0.3 for every rebirth takes the hardcore run from 1 day at rebirth 10 to 36 at rebirth 20).
  * @see rebirthPriceMultiplier, calculateTileCost, castleUpgradeCost
  */
 export const PRICE_CURVE = {
 	from: 5, // the last rebirth whose prices are the old ones: the five live biomes end here
-	growth: 0.5, // every rebirth after `from` multiplies the prices by 1 + growth
-	drift: 0.05, // and from `driftFrom` on by 1 + drift more, so the run grows slowly longer (about +5 % a rebirth)
+	growth: 0.8, // every rebirth after `from` up to `driftFrom` multiplies the prices by 1 + growth (the ramp)
+	drift: 0.02, // every rebirth after `driftFrom` multiplies them by 1 + drift: small, because the territory step (+50 tiles a rebirth on the polynomial tile price) already lengthens a price-bound run by about 8 % a rebirth
 	driftFrom: 10,
 	castleFromLevel: 10, // the castle steps from this level up (10 -> 11 to 14 -> 15, the Castle Expansion levels) follow the curve; the ones below never move
 };
