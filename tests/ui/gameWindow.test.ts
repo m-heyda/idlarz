@@ -157,13 +157,16 @@ test('the Merchant Upgrades tab: the groups, the Click Power tile and diamond le
 	assert.match(out, /ds-gem/, 'the level is drawn as gems');
 });
 
-test('the Merchant window with its four tabs (no Quests), and the Gambling coming-soon page', async () => {
+test('the Merchant window with its four tabs (no Quests), and the Gambling table', async () => {
 	const { default: MerchantWindow } = await import('../../src/components/game/merchant/MerchantWindow');
-	const { MerchantGamblingTab } = await import('../../src/components/game/merchant/MerchantPlaceholders');
+	const { MerchantGamblingTab } = await import('../../src/components/game/merchant/MerchantGamblingTab');
 	reset();
 	put({ order: ['merchant'] });
 	const out = renderToStaticMarkup(h(MerchantWindow));
 	for (const word of ['Merchant', 'Resources', 'Goods', 'Upgrades', 'Gambling']) assert.ok(out.includes(word), `the window shows "${word}"`);
 	assert.ok(!out.includes('Quests'), 'no Quests tab');
-	assert.match(renderToStaticMarkup(h(MerchantGamblingTab)), /Coming soon/);
+	const table = renderToStaticMarkup(h(MerchantGamblingTab));
+	for (const word of ['The slot machine', 'The odds', 'Jackpot', '10x stake', '1%', '10%', 'ds-bandit-reel', 'ds-bandit-lever'])
+		assert.ok(table.includes(word), `the table shows "${word}"`);
+	assert.match(table, /pays back\s*(<!-- -->)?95(<!-- -->)?%/, 'the average return is shown');
 });

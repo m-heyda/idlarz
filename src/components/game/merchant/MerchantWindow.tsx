@@ -10,7 +10,7 @@ import type { MerchantTab } from '@/types/game';
 import { merchantLevel, merchantUpgradeCost } from '@/utils/game/merchant';
 import GameWindow from '../GameWindow';
 import MerchantGoodsTab from './MerchantGoodsTab';
-import { MerchantGamblingTab } from './MerchantPlaceholders';
+import { MerchantGamblingTab } from './MerchantGamblingTab';
 import MerchantResourcesTab from './MerchantResourcesTab';
 import MerchantUpgradesTab from './MerchantUpgradesTab';
 
@@ -35,7 +35,7 @@ const useAffordableUpgrades = (): number =>
 	});
 
 /**
- * The Merchant window (design system `WindowShell`, window id `merchant`): tabs along the top and the gold purse. Resources is the new ledger and trade ticket, Goods the shelf and quick sell, Upgrades the tiles with diamond levels, and Gambling is a coming-soon page (it still reports the visit for its deed).
+ * The Merchant window (design system `WindowShell`, window id `merchant`): tabs along the top and the gold purse. Resources is the new ledger and trade ticket, Goods the shelf and quick sell, Upgrades the tiles with diamond levels, and Gambling the dice table (IDL-205: gold stakes, the server rolls; opening it still reports the visit for its deed).
  */
 const MerchantWindow: React.FC = () => {
 	const tab = useUiStore((state) => state.merchantTab);

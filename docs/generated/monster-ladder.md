@@ -249,6 +249,34 @@ Win % of a gear tier (level 30 hero, 25 points spent, Heal and Stun on, gear at 
 | Frost-Flame Knight | 32 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
 | Frost-Flame Knight | 39 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
 | Frost-Flame Knight | 49 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
-| The Cinder Warlord | 68 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
-| The Cinder Warlord | 76 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
-| The Cinder Warlord | 86 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+| The Cinder Warlord | 53 (castle 1) | 0% | 0% | 0% | 0% | 0% | 0% |
+| The Cinder Warlord | 61 (castle 8) | 0% | 0% | 0% | 0% | 0% | 0% |
+| The Cinder Warlord | 71 (grown) | 0% | 0% | 0% | 0% | 0% | 0% |
+
+## Rebirth 5
+
+Win % of the rebirth-5 heroes (`REBIRTH_HEROES` in `src/lib/fightSim.ts`: Obsidian set and Titan Maul, Heal, Stun and the class skill, 5 Greater Healing Potions; **steady** is level 60 with gear at item level 70, **strong** level 75 at item level 80) against the Battlefield (and the Blight's boss) at the levels a player meets them after 5 rebirths (every rebirth lifts every window by 4 levels): the lowest level at castle 1, the highest at castle 6 and that one grown by 10. 40 seeded fights per boss cell, 20 per normal monster; the mean seconds of the wins in brackets.
+
+| Monster | Level | steady warrior | steady paladin | steady ranger | steady mage | strong warrior | strong paladin | strong ranger | strong mage |
+|---|---|---|---|---|---|---|---|---|---|
+| The Eyed Maw | 80 (castle 1) | 0% | 0% | 0% | 0% | 100% (70 s) | 100% (84 s) | 100% (69 s) | 100% (76 s) |
+| The Eyed Maw | 87 (castle 6) | 0% | 0% | 0% | 0% | 43% (108 s) | 13% (109 s) | 48% (107 s) | 23% (110 s) |
+| The Eyed Maw | 97 (grown) | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| Bone Cleaver | 52 (castle 1) | 100% (135 s) | 100% (167 s) | 100% (126 s) | 100% (151 s) | 100% (53 s) | 100% (70 s) | 100% (55 s) | 100% (64 s) |
+| Bone Cleaver | 58 (castle 6) | 100% (234 s) | 100% (258 s) | 100% (222 s) | 100% (253 s) | 100% (93 s) | 100% (107 s) | 100% (88 s) | 100% (102 s) |
+| Bone Cleaver | 68 (grown) | 100% (511 s) | 55% (582 s) | 100% (519 s) | 80% (561 s) | 100% (211 s) | 100% (241 s) | 100% (205 s) | 100% (239 s) |
+| Frostguard Knight | 52 (castle 1) | 100% (174 s) | 100% (204 s) | 100% (175 s) | 100% (189 s) | 100% (72 s) | 100% (80 s) | 100% (69 s) | 100% (80 s) |
+| Frostguard Knight | 58 (castle 6) | 100% (294 s) | 100% (346 s) | 100% (294 s) | 100% (319 s) | 100% (116 s) | 100% (133 s) | 100% (117 s) | 100% (132 s) |
+| Frostguard Knight | 68 (grown) | 10% (592 s) | 0% | 5% (595 s) | 0% | 100% (268 s) | 100% (318 s) | 100% (268 s) | 100% (298 s) |
+| Gilded Champion | 52 (castle 1) | 100% (107 s) | 100% (125 s) | 100% (108 s) | 100% (116 s) | 100% (44 s) | 100% (54 s) | 100% (45 s) | 100% (48 s) |
+| Gilded Champion | 58 (castle 6) | 100% (172 s) | 100% (208 s) | 100% (184 s) | 100% (194 s) | 100% (78 s) | 100% (90 s) | 100% (71 s) | 100% (83 s) |
+| Gilded Champion | 68 (grown) | 100% (406 s) | 100% (470 s) | 0% | 0% | 100% (164 s) | 100% (200 s) | 100% (172 s) | 100% (177 s) |
+| Banner Wraith | 52 (castle 1) | 100% (72 s) | 100% (89 s) | 100% (75 s) | 100% (80 s) | 100% (30 s) | 100% (42 s) | 100% (30 s) | 100% (37 s) |
+| Banner Wraith | 58 (castle 6) | 100% (121 s) | 100% (146 s) | 100% (126 s) | 100% (141 s) | 100% (48 s) | 100% (58 s) | 100% (51 s) | 100% (53 s) |
+| Banner Wraith | 68 (grown) | 95% (290 s) | 5% (340 s) | 0% | 0% | 100% (116 s) | 100% (132 s) | 100% (111 s) | 100% (123 s) |
+| Frost-Flame Knight | 52 (castle 1) | 100% (245 s) | 100% (292 s) | 100% (247 s) | 100% (275 s) | 100% (98 s) | 100% (119 s) | 100% (100 s) | 100% (118 s) |
+| Frost-Flame Knight | 58 (castle 6) | 100% (400 s) | 100% (458 s) | 100% (398 s) | 100% (446 s) | 100% (163 s) | 100% (189 s) | 100% (157 s) | 100% (180 s) |
+| Frost-Flame Knight | 68 (grown) | 0% | 0% | 0% | 0% | 100% (371 s) | 100% (415 s) | 100% (353 s) | 100% (392 s) |
+| The Cinder Warlord | 73 (castle 1) | 85% (105 s) | 38% (111 s) | 65% (98 s) | 20% (103 s) | 100% (40 s) | 100% (53 s) | 100% (42 s) | 100% (46 s) |
+| The Cinder Warlord | 80 (castle 6) | 0% | 0% | 0% | 0% | 100% (74 s) | 100% (89 s) | 100% (76 s) | 98% (78 s) |
+| The Cinder Warlord | 90 (grown) | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |

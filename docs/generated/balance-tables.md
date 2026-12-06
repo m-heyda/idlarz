@@ -441,7 +441,7 @@ Shop (cost in points of the next level, by current level):
 | Artisan's Eye | 3 | 10 | 4 | 6 | 8 | 11 | 22 | 83 |
 | Overseer | 0.03 | 10 | 4 | 6 | 8 | 11 | 22 | 83 |
 | Master Skinner | 0.15 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
-| Eternal Tithe | 0.5 | 5 | 5 | 10 | 20 | 40 | 160 | 2560 |
+| Eternal Tithe | 0.5 | 5 | 5 | 10 | 20 | 40 | 176 | 4123 |
 | Battle Tempo | 3 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
 | Precision | 1.5 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
 | Execution | 1.5 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
@@ -470,3 +470,23 @@ Shop (cost in points of the next level, by current level):
 | Deep Vein | 1 | 3 | 5000 | 15000 | 45000 | 135000 | 1215000 | 98415000 |
 | Clean Forge | 0.2 | 5 | 1000 | 1600 | 2561 | 4097 | 10486 | 68720 |
 | Masterwork | 0.2 | 5 | 5000 | 8500 | 14450 | 24565 | 70993 | 592940 |
+
+## 10. Rebirth price curve
+
+After rebirth 5 every tile and every castle step from level 10 up (Castle Expansion) costs `m(rebirths)` times its price: x1.8 a rebirth up to rebirth 10, then x1.02 a rebirth (`PRICE_CURVE`, `rebirthPriceMultiplier`). The tile column is the gold of the rebirth's required territory, the castle column the gold of the step 10 → 11.
+
+| rebirths done | multiplier | tiles needed | gold of that tile | castle 10 → 11 gold |
+| --- | --- | --- | --- | --- |
+| 0 | x1.00 | 400 | 1.19M | 196.50M |
+| 5 | x1.00 | 650 | 6.54M | 196.50M |
+| 6 | x1.80 | 700 | 15.25M | 353.70M |
+| 7 | x3.24 | 750 | 34.95M | 636.66M |
+| 8 | x5.83 | 800 | 78.84M | 1.15B |
+| 9 | x10.5 | 850 | 175.46M | 2.06B |
+| 10 | x18.9 | 900 | 385.78M | 3.71B |
+| 11 | x19.3 | 950 | 475.47M | 3.79B |
+| 12 | x19.7 | 1000 | 580.35M | 3.86B |
+| 15 | x20.9 | 1150 | 1.00B | 4.10B |
+| 20 | x23.0 | 1400 | 2.21B | 4.53B |
+| 30 | x28.1 | 1900 | 7.84B | 5.52B |
+| 50 | x41.7 | 2900 | 51.16B | 8.20B |

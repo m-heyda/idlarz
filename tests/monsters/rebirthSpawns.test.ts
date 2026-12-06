@@ -57,7 +57,8 @@ test('a boss comes every 1.5 hours, every hour from the third rebirth, and Luck 
 	assert.equal(bossIntervalSec(0, 0), 5400);
 	assert.equal(bossIntervalSec(0, 2), 5400);
 	assert.equal(bossIntervalSec(0, 3), 3600);
-	assert.equal(bossIntervalSec(0, 9), 3600);
+	assert.equal(bossIntervalSec(0, 5), 3600);
+	assert.ok(bossIntervalSec(0, 9) < 3600, 'sooner after rebirth 5 (tests/monsters/bossInterval.test.ts)');
 	assert.ok(bossIntervalSec(1_000_000, 3) >= 1800 - 1e-6, 'Luck cuts it to half at most');
 });
 

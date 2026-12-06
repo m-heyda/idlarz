@@ -49,6 +49,28 @@ export const REBIRTH = {
 	},
 };
 
+/**
+ * The rebirth price curve (IDL-277, approach A of the long-game design): the content ends at rebirth 5, so after it every tile and every Castle Expansion step (castle levels 11 to 15) costs more with each rebirth,
+ * calibrated with the `human-rebirth20` sim so a human run (rebirth to rebirth) stays about 4 to 6 days and then drifts slowly longer. It is config, never stored in a save: a save loads at any rebirth and reads the price from here.
+ * Rebirths 0 to 5 pay exactly the old prices (the multiplier is 1). {@link rebirthPriceMultiplier} applies it; {@link calculateTileCost} and {@link castleUpgradeCost} read it.
+ *
+ * @category Progression/Rebirth
+ * @order 2
+ * @formula
+ * m(r) = 1                                                                          for r <= from
+ * m(r) = (1 + growth)^(min(r, driftFrom) - from) x (1 + drift)^max(0, r - driftFrom)   after that
+ * Two phases: a steep ramp from rebirth 6 to `driftFrom` lifts a run from about a day back into the 4 to 6 day band, then a gentle step a rebirth keeps prices just ahead of the income, so the run drifts about +5 % longer each rebirth.
+ * One exponent for all rebirths does not work: income grows far slower than any exponent that closes the gap, and the runs explode after rebirth 12 (measured: growth 0.3 for every rebirth takes the hardcore run from 1 day at rebirth 10 to 36 at rebirth 20).
+ * @see rebirthPriceMultiplier, calculateTileCost, castleUpgradeCost
+ */
+export const PRICE_CURVE = {
+	from: 5, // the last rebirth whose prices are the old ones: the five live biomes end here
+	growth: 0.8, // every rebirth after `from` up to `driftFrom` multiplies the prices by 1 + growth (the ramp)
+	drift: 0.02, // every rebirth after `driftFrom` multiplies them by 1 + drift: small, because the territory step (+50 tiles a rebirth on the polynomial tile price) already lengthens a price-bound run by about 8 % a rebirth
+	driftFrom: 10,
+	castleFromLevel: 10, // the castle steps from this level up (10 -> 11 to 14 -> 15, the Castle Expansion levels) follow the curve; the ones below never move
+};
+
 // The Ember shop: permanent upgrades bought with unspent Embers. The N+1-th level costs
 // ceil(baseCost x costGrowth^N) points.
 /**
@@ -421,6 +443,24 @@ export const EMBER_UPGRADES = {
  * Never remove an id from `EMBER_UPGRADES` (`tests/fixtures/saves/released-ids.json` is append-only).
  */
 export const EMBER_RETIRED: ReadonlySet<string> = new Set(['questrarity', 'questslots']);
+
+/**
+ * Endless tails (IDL-275): the headline upgrades keep selling levels past their maximum, so late Embers always have somewhere to go. A tail level costs the last finite price times `costGrowth` per tail level
+ * and adds `stepFraction` of one finite step; the tail ends at `HARD_LIMITS.emberUpgradeLevel` (1,000 levels in all, far past anything the Embers can pay: the price passes a billion Embers about 20 tail levels in).
+ * Only Eternal Tithe and Overseer have one. Monster growth gets its tail when its reward question closes.
+ *
+ * @category Progression/Ember shop
+ * @order 3
+ * @formula
+ * cost(L) = ceil(baseCost x costGrowth^L)                                                  L < maxLevel
+ * cost(L) = ceil(baseCost x costGrowth^(maxLevel - 1) x tail.costGrowth^(L - maxLevel + 1))   L >= maxLevel (the tail)
+ * effect(L) = min(L, maxLevel) x effectPerLevel + max(0, L - maxLevel) x effectPerLevel x tail.stepFraction
+ * @see emberUpgradeCost, emberEffectAt, emberTailLevels
+ */
+export const EMBER_TAILS: Readonly<Partial<Record<keyof typeof EMBER_UPGRADES, { costGrowth: number; stepFraction: number }>>> = {
+	tithe: { costGrowth: 2.2, stepFraction: 0.25 }, // +12.5% Embers a tail level; 176, 388, 852 ... Embers
+	overseer: { costGrowth: 2.2, stepFraction: 0.25 }, // +0.75% income a tail level; 182, 400, 880 ... Embers
+};
 
 /** An upgrade that can only be bought once another one is at its maximum: Masterwork needs Clean Forge (`emberLockedBy`). */
 export const EMBER_REQUIRES: Readonly<Partial<Record<keyof typeof EMBER_UPGRADES, keyof typeof EMBER_UPGRADES>>> = { masterwork: 'cleanforge' };

@@ -1,4 +1,5 @@
-import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '@/config/castle';
+import { CASTLE_X, CASTLE_Y } from '@/config/castle';
+import { castleUpgradeCost } from '@/utils/game/costs';
 import { RESOURCE_CAP, XP_CAP } from '@/config/economy';
 import { maxHp, maxMana } from '@/lib/combat';
 import { gearIncome } from '@/lib/gearEconomy';
@@ -73,7 +74,7 @@ export const applyOfflineGrant = (
 				tiles = setTile(tiles, CASTLE_X, CASTLE_Y, {
 					...castle,
 					level: castleUpgrade.toLevel,
-					upgradeCost: CASTLE_UPGRADE.upgradeCosts[castleUpgrade.toLevel - 1] ?? undefined,
+					upgradeCost: castleUpgradeCost(castleUpgrade.toLevel, state.prestige?.rebirths ?? 0),
 				});
 				resourceRates = calculateResourceRates(
 					tiles,

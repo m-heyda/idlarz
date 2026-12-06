@@ -18884,7 +18884,8 @@
 	{
 		"usedBy": [
 			"src/catalog/items/chests.ts",
-			"src/config/monsterChests.ts"
+			"src/components/game/merchant/MerchantGamblingTab.tsx",
+			"src/config/gamble.ts"
 		],
 		"name": "chest_royal",
 		"category": "ui",

@@ -9,7 +9,7 @@ import { ATTR_KEYS, attributeBudget } from '@/lib/offline/attrs';
 import type { Paragon } from '@/lib/offline/paragon';
 import { calculateCombatStats, calculateLevel, rebirthPoints, totalStatPoints } from '@/utils/game/character';
 import { calculateResourceRates } from '@/utils/game/income';
-import { emberLockedBy } from '@/utils/game/emberEffects';
+import { emberLockedBy, emberTopLevel } from '@/utils/game/emberEffects';
 import { rebirthStatus, emberUpgradeCost } from '@/utils/game/rebirth';
 import { maxHp, maxMana } from '@/lib/combat';
 import { gearIncome } from '@/lib/gearEconomy';
@@ -123,7 +123,7 @@ export const createRebirthSlice = (set: GameSet, get: GameGet, inv: InventorySyn
 		const def = EMBER_UPGRADES[id];
 		if (!def || EMBER_RETIRED.has(id)) return false; // the retired quest upgrades cannot be bought
 		const level = state.prestige.upgrades[id] ?? 0;
-		if (level >= def.maxLevel) return false;
+		if (level >= emberTopLevel(id)) return false; // the maximum, or the end of the tail (Eternal Tithe, Overseer)
 		if (emberLockedBy(state.prestige, id)) return false; // Masterwork waits for Clean Forge
 		if (def.maxLevel === 1 && state.prestige.grants?.includes(id)) return false; // a one-time upgrade granted for free is already owned
 		const cost = emberUpgradeCost(id, level);

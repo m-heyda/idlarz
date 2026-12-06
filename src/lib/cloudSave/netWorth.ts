@@ -1,10 +1,9 @@
 import { BUILDINGS_FLAG } from '@/config/buildings';
 import { paragonBonuses } from '@/lib/offline/paragon';
-import { CASTLE_UPGRADE } from '@/config/castle';
 import { builtBuildings, buildingMinGold } from '@/lib/buildings';
 import { MERCHANT_RESOURCE_PRICES, MERCHANT_UPGRADES, PACKRAT_IDS, type MerchantUpgradeId } from '@/config/merchant';
 import { MAX_OWNED_TILES } from '@/utils/world';
-import { calculateTileCost } from '@/utils/game/costs';
+import { calculateTileCost, castleUpgradeCost } from '@/utils/game/costs';
 import { economyTiles } from '@/utils/game/tiles';
 import { effectiveTileDiscount } from '@/utils/game/rebirth';
 import { merchantLevel, merchantUpgradeCost, sellPayout } from '@/utils/game/merchant';
@@ -31,9 +30,9 @@ const NETWORTH = {
 	floor: 50_000,
 } as const;
 
-const castleGoldSpent = (level: number): number => {
+const castleGoldSpent = (level: number, rebirths = 0): number => {
 	let gold = 0;
-	for (let i = 0; i < level - 1; i++) gold += CASTLE_UPGRADE.upgradeCosts[i]?.gold ?? 0;
+	for (let from = 1; from < level; from++) gold += castleUpgradeCost(from, rebirths)?.gold ?? 0;
 	return gold;
 };
 
@@ -69,9 +68,11 @@ export const minimumSpend = (state: PersistedGame): number => {
 	);
 	const purchases = Math.min(economyTiles(state.tiles, state.freeTiles) - 1, MAX_OWNED_TILES);
 	let spent = 0;
-	for (let k = 1; k <= purchases; k++) spent += calculateTileCost(k, discount).gold;
+	for (let k = 1; k <= purchases; k++) spent += calculateTileCost(k, discount, state.prestige?.rebirths ?? 0).gold;
 
-	return spent + castleGoldSpent(castleLevelOf(state.tiles)) + merchantGoldSpent(state.merchantUpgrades) + buildingGoldSpent(state);
+	return (
+		spent + castleGoldSpent(castleLevelOf(state.tiles), state.prestige?.rebirths ?? 0) + merchantGoldSpent(state.merchantUpgrades) + buildingGoldSpent(state)
+	);
 };
 
 /** Gold the stock of sellable resources is worth at the merchant (with the player's own sell bonuses). */
