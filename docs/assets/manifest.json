@@ -4296,6 +4296,23 @@
 	},
 	{
 		"usedBy": [
+			"tyrants_fang"
+		],
+		"name": "art_tyrants_fang",
+		"category": "weapons",
+		"subcategory": "mainHand/sword",
+		"src": "/pixel/items/legendary/tyrants_fang.png",
+		"status": "used",
+		"slot": "mainHand",
+		"weaponType": "sword",
+		"source": "itemIcons registry",
+		"size": [
+			64,
+			64
+		]
+	},
+	{
+		"usedBy": [
 			"voidrune_blade"
 		],
 		"name": "art_voidrune_blade",

@@ -238,8 +238,8 @@ export const BOSS_LOOT: Record<LootBiome, BossLootDef> = {
 	blight: { uniques: ['runeforged_titanhammer'], setId: null, levels: { min: 60, max: 92 } },
 	// the Cinder Warlord's window starts at 53 since 0.9.14 (he was unbeatable before); the top stays at 100
 	battlefield: { uniques: [], setId: null, levels: { min: 53, max: 100 } },
-	// the Magma Tyrant (rebirth 6, IDL-371): general roll and potions, no unique of its own yet
-	lava: { uniques: [], setId: null, levels: { min: 54, max: 100 } },
+	// the Magma Tyrant (rebirth 6, IDL-371): the fourth top-tier legendary, The Tyrant's Fang (ignores 20 % of armor), only from him
+	lava: { uniques: ['tyrants_fang'], setId: null, levels: { min: 54, max: 100 } },
 };
 
 /**

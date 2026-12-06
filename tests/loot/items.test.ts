@@ -121,6 +121,7 @@ test('rarity follows the family: wood and cloth common, steel uncommon, obsidian
 		'stormtrident',
 		'tidecaller_axe',
 		'titan_maul',
+		'tyrants_fang',
 		'voidrune_blade',
 	]);
 	for (const d of live) assert.ok(['emberbrand', 'starfall_bow', 'titan_maul'].includes(d.id) || d.perks, `${d.id} is a classic or carries a live perk`);

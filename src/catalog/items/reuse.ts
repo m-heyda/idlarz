@@ -312,12 +312,28 @@ const RESERVE_BASE: ItemDef[] = [
 		named: true,
 		pools: ['legendary_weapons'],
 	}),
+	// the Magma Tyrant's own (Lava Fields, 0.9.14): its picture is the Nightfall Edge recoloured to the lava palette
+	reserve(
+		'tyrants_fang',
+		"The Tyrant's Fang",
+		'mainHand',
+		4,
+		{ damage: 34, critChance: 8, superCrit: 8 },
+		'A fang of cooled magma that still glows at the edge.',
+		{
+			...sword,
+			tier: 5,
+			named: true,
+			pools: ['legendary_weapons'],
+		},
+	),
 ];
 
 /**
- * The top-tier legendaries (income, building time, kill reward: 25 %): they come only from a boss's own table, never from a chest or a monster (`legendary_top`, IDL-146): Dawnbringer Trident from the Jungle's boss, Reaper's Crescent from the Fields', Runeforged Titanhammer from the Blight's.
+ * The top-tier legendaries (income, building time, kill reward: 25 %; the Fang's armor penetration): they come only from a boss's own table, never from a chest or a monster (`legendary_top`, IDL-146): Dawnbringer Trident from the Jungle's boss, Reaper's Crescent from the Fields', Runeforged Titanhammer from the Blight's,
+ * The Tyrant's Fang from the Lava Fields' Magma Tyrant (0.9.14).
  */
-export const LEGENDARY_TOP: readonly string[] = ['dawnbringer_trident', 'reapers_crescent', 'runeforged_titanhammer'];
+export const LEGENDARY_TOP: readonly string[] = ['dawnbringer_trident', 'reapers_crescent', 'runeforged_titanhammer', 'tyrants_fang'];
 
 /** The mid tier of a legendary perk, in the units of its stat (percent, percentage points or Gold Find): 15, the `rare` step of {@link LEGENDARY_PERK_TIERS} */
 const MID_PERK = LEGENDARY_PERK_TIERS.xpPct.rare;
@@ -345,6 +361,8 @@ export const LEGENDARY_PERKS: Readonly<Record<string, ItemStats>> = {
 	runeforged_titanhammer: { buildTimePct: LEGENDARY_PERK_TIERS.incomePct.top },
 	// +15 % chest speed: a chest every 720 s / 1.15 (the class's and the Idols' chest speed add to it)
 	tidecaller_axe: { chestSpeedPct: MID_PERK },
+	// Molten Edge: ignores 20 % of a monster's armor (gear Armor Penetration, `STAT_RULES.armorPenCap` 30 with the affixes)
+	tyrants_fang: { armorPen: 20 },
 };
 
 /** Grade of a reserve item = the grade its art is registered with (config/itemIcons), so one table says it */
