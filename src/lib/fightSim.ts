@@ -12,12 +12,13 @@ import { isBoss } from '@/lib/monsters';
 import { runCombat, type CombatEnv } from '@/lib/offline/fight';
 import { freshCombat, type FightEvent } from '@/lib/offline/fightTypes';
 import { newLedger } from '@/lib/offline/ledger';
-import type { Skillbook } from '@/lib/offline/skillbook';
+import { emptySkillbook, type Skillbook } from '@/lib/offline/skillbook';
 import type { LifetimeStats } from '@/lib/offline/stats';
 import type { MonsterKind, MonsterTicket } from '@/lib/offline/tickets';
 import { savedVitals } from '@/lib/offline/profile';
 import { plainItem as plain } from '@/lib/itemInstance';
-import { calculateCombatStats } from '@/utils/game/character';
+import { calculateCombatStats, rebirthPoints, totalStatPoints } from '@/utils/game/character';
+import { SKILL_LEVEL_XP } from '@/catalog/skillRoster';
 import type { CharacterStats, Equipment, EquipmentSlot, MonsterType, WeaponType } from '@/types/game';
 
 // A fight run by the server's own engine (lib/offline/fight.ts): used by scripts/fight-sim.ts to tune the monsters and the gear, and by
@@ -86,6 +87,47 @@ export const kit = (grade: Grade, weapon: WeaponType = 'sword'): Equipment => {
 /** The same gear at another item level (what a monster of that level drops, or what the world level has produced by then). */
 export const atItemLevel = (equipment: Equipment, level: number): Equipment =>
 	Object.fromEntries(Object.entries(equipment).map(([slot, item]) => [slot, item ? { ...item, level } : item])) as Equipment;
+
+/**
+ * The heroes the late game is tuned against (owner 2026-12-06, "make the last cinder boss killable"): what a player who has done five rebirths brings to the Battlefield and its boss, the Cinder Warlord. `docs/generated/monster-ladder.md` shows their win rates against the rebirth biomes' monsters at the levels a rebirth-5 player meets them, and `tests/combat/rebirthBoss.test.ts` keeps the tuning honest.
+ *
+ * - **steady**: the pacing sim's `human-rebirth6` profile at its fifth rebirth (it reaches level 57 there and 60 a week into the next run, `docs/generated/pace-baseline.json`), wearing the Obsidian set (G6) and the Titan Maul (the legendary weapon of the chests and bosses) at item level 70, what the Battlefield normals and the Blight drop by then.
+ * - **strong**: the hardcore pace at the fifth rebirth (`hardcore-rebirth6-x10`, level 75), the same gear at item level 80.
+ *
+ * Both spend their points like the skill sim's hero (15 % Intelligence, the rest 55 : 45 Strength : Vitality) on top of the `attributePointsPerRebirth` of five rebirths, wear Heal and Stun at level 5 (first breakthrough) and their class skill at level 8 (both breakthroughs) in the three slots, and carry 5 Greater Healing Potions. No Paragon: it starts at level 100.
+ *
+ * @category Combat/Balance
+ * @order 20
+ */
+export const REBIRTH_HEROES = {
+	steady: { label: 'steady (level 60, item level 70)', level: 60, itemLevel: 70, rebirths: 5 },
+	strong: { label: 'strong (level 75, item level 80)', level: 75, itemLevel: 80, rebirths: 5 },
+} as const;
+
+/** The class skill each class wears in the third slot */
+export const CLASS_SKILL: Record<PlayerClassId, string> = { warrior: 'whirlwind', paladin: 'jade_spire', ranger: 'chain_orbs', mage: 'void_meteor' };
+
+/** A fight of one of the {@link REBIRTH_HEROES} as a class, ready for `simulateMany` (add the monster) */
+export const rebirthHeroInput = (hero: keyof typeof REBIRTH_HEROES, playerClass: PlayerClassId): Omit<SimInput, 'seed' | 'monster'> => {
+	const { level, itemLevel, rebirths } = REBIRTH_HEROES[hero];
+	const points = totalStatPoints(level) + rebirthPoints(rebirths);
+	const intelligence = Math.round(points * 0.15);
+	const strength = Math.round((points - intelligence) * 0.55);
+	const skill = CLASS_SKILL[playerClass];
+	const skillbook = emptySkillbook();
+	skillbook.xp = { heal: SKILL_LEVEL_XP[4], stun: SKILL_LEVEL_XP[4], [skill]: SKILL_LEVEL_XP[7] };
+	skillbook.stage = { heal: 1, stun: 1, [skill]: 2 };
+	skillbook.loadout = ['heal', 'stun', skill];
+	return {
+		equipment: atItemLevel(fullSet('obsidian', 'titan_maul'), itemLevel),
+		character: spentCharacter({ strength, intelligence, vitality: points - intelligence - strength }),
+		level,
+		playerClass,
+		skillbook,
+		potions: [{ id: 'potion_greater', qty: 5 }],
+		autoUse: true,
+	};
+};
 
 export interface SimInput {
 	equipment: Equipment;
