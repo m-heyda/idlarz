@@ -83,6 +83,8 @@ export const HARD_LIMITS = {
 	castleMaxLevel: 15,
 	/** Builders a save may hold timers for: 1 + the Gem shop's one + the Ember shop's, with room to grow */
 	builders: 8,
+	/** The highest level any Ember shop upgrade may reach, its endless tail included (`EMBER_TAILS`: Eternal Tithe and Overseer go past their maximum up to here) */
+	emberUpgradeLevel: 1000,
 	/** Copies of one Producer or Extractor a save may hold: 1 + two Ember levels + the Gem shop's slot */
 	buildingCopies: 4,
 } as const;

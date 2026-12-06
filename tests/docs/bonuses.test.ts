@@ -15,6 +15,7 @@ import { LUCK } from '../../src/config/spawns';
 import { CRAFT_DISCOUNT_MAX } from '../../src/config/crafting';
 import { PARAGON_CAP_POINTS } from '../../src/config/paragon';
 import { CHARACTER_STAT_CONFIG } from '../../src/config/character';
+import { HARD_LIMITS } from '../../src/config/limits';
 
 // docs/BONUSES.md and docs/bonuses.html carry `<!-- cap:KEY=VALUE -->` markers. Each one must equal the live constant, and both files
 // must carry the same set of keys. Changing a cap in code without updating the docs fails here and names the stale key.
@@ -30,6 +31,7 @@ const LIVE: Record<string, number> = {
 	'castle.areaEarlyBonus': CASTLE_AREA_BONUS.earlyBonus,
 	'ember.incomePerPoint': REBIRTH.incomePerPoint,
 	'ember.incomeExponent': REBIRTH.incomeExponent,
+	'ember.upgradeLevelMax': HARD_LIMITS.emberUpgradeLevel,
 	'perk.incomePct': PERK_CAPS.incomePct,
 	'perk.xpPct': PERK_CAPS.xpPct,
 	'perk.clickPct': PERK_CAPS.clickPct,

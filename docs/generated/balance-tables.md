@@ -441,7 +441,7 @@ Shop (cost in points of the next level, by current level):
 | Artisan's Eye | 3 | 10 | 4 | 6 | 8 | 11 | 22 | 83 |
 | Overseer | 0.03 | 10 | 4 | 6 | 8 | 11 | 22 | 83 |
 | Master Skinner | 0.15 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
-| Eternal Tithe | 0.5 | 5 | 5 | 10 | 20 | 40 | 160 | 2560 |
+| Eternal Tithe | 0.5 | 5 | 5 | 10 | 20 | 40 | 176 | 4123 |
 | Battle Tempo | 3 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
 | Precision | 1.5 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
 | Execution | 1.5 | 10 | 3 | 5 | 6 | 9 | 17 | 62 |
