@@ -47,6 +47,7 @@ import { sealedRng } from '@/lib/offline/seal';
 import { legendaryCount, recordChest, recordCraft, recordCraftedRare, recordLegendaries, recordRock, recordSkillCores } from '@/lib/offline/stats';
 import { buyResource, buyUpgrade, returnResources, sellResource, spendGold, spendResources, upgradesWithServerLevels } from '@/lib/offline/trade';
 import { buyOffer, shelfAfterRebirth, shelfStep } from '@/lib/offline/shelf';
+import { gambleStatus, gambleStep } from '@/lib/offline/gamble';
 import {
 	UNCLAIMED_SEC,
 	bankContext,
@@ -74,7 +75,7 @@ import {
 	applyEnchant,
 	type EnchantMode,
 } from '@/lib/offline/craft';
-import type { ChestReward, RockReply, CraftReply, FightReply, Inventory, InventoryReply, RebirthReply, SyncResult } from '@/lib/offline/types';
+import type { ChestReward, RockReply, GambleReply, CraftReply, FightReply, Inventory, InventoryReply, RebirthReply, SyncResult } from '@/lib/offline/types';
 import { rebirthInventory } from '@/lib/offline/inventory';
 import { judgeRebirth } from '@/lib/cloudSave/serverRebirth';
 import { prestigeOfCore } from '@/lib/offline/prestigeOfCore';
@@ -1019,3 +1020,43 @@ export const petsStep = (
 		const out = applyPets(ctx.ledger, userId, request, grantUserId);
 		return { ledger: out.ledger, value: out.reply };
 	});
+
+/**
+ * The Merchant's Gambling table (IDL-205, {@link gambleStep}): with a `stake`, one sealed roll whose stake is recorded as spent and whose payout as granted gold; without one, only where the table stands (a look, not written).
+ * A roll is keyed: a repeated key gets the stored answer, never a second roll.
+ */
+export const gambleRequest = (
+	deps: ServiceDeps,
+	userId: string,
+	key: string | null,
+	stake: number | undefined,
+	nowMs: number,
+	invVer?: number,
+): Promise<Online<GambleReply>> =>
+	onlineStep(
+		deps,
+		userId,
+		stake === undefined ? null : key,
+		nowMs,
+		(ctx): { ledger: Ledger; value: GambleReply } => {
+			const base = { serverNowSec: ctx.nowSec, gemsTotal: ctx.ledger.gems };
+			if (stake === undefined) return { ledger: ctx.ledger, value: { ok: true, status: gambleStatus(ctx.ledger, ctx.stored, ctx.nowSec), ...base } };
+			const rolled = gambleStep(ctx.ledger, ctx.stored, { secret: deps.secret, userId }, ctx.nowSec, stake);
+			return rolled.ok
+				? {
+						ledger: rolled.ledger,
+						value: {
+							ok: true,
+							outcome: rolled.outcome,
+							stake: rolled.stake,
+							payout: rolled.payout,
+							reels: rolled.reels,
+							prize: rolled.prize,
+							status: rolled.status,
+							...base,
+						},
+					}
+				: { ledger: rolled.ledger, value: { ok: false, reason: rolled.reason, status: rolled.status, ...base } };
+		},
+		invVer,
+	);

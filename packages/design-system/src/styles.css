@@ -6054,3 +6054,335 @@ button.ds-income-head:hover {
 	color: #8a6a3a;
 	border-bottom: 1px solid rgba(106, 75, 36, 0.35);
 }
+
+/* The Merchant's Gambling tab (IDL-205): the dice table on the left, the odds on the right. */
+.ds-gamble {
+	display: grid;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	gap: 18px;
+	padding: 4px;
+}
+
+.ds-gamble-table,
+.ds-gamble-odds {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 0;
+}
+
+.ds-gamble-table > *,
+.ds-gamble-odds > * {
+	flex: none;
+}
+
+.ds-gamble-face {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 22px 12px;
+}
+
+.ds-gamble-face img {
+	width: 64px;
+	height: 64px;
+	image-rendering: pixelated;
+}
+
+.ds-gamble-spin {
+	animation: ds-gamble-spin 0.6s linear infinite;
+}
+
+@keyframes ds-gamble-spin {
+	from {
+		transform: rotateY(0deg);
+	}
+	to {
+		transform: rotateY(360deg);
+	}
+}
+
+.ds-gamble-result {
+	font-size: 22px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ds-gold-lt);
+}
+
+.ds-gamble-result[data-outcome='bust'] {
+	color: #d0675a;
+}
+
+.ds-gamble-result[data-outcome='jackpot'] {
+	color: #ffe27a;
+	text-shadow: 0 0 10px rgba(255, 210, 90, 0.7);
+}
+
+.ds-gamble-stakes {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+
+.ds-gamble-roll {
+	width: 100%;
+}
+
+.ds-gamble-oddtable {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.ds-gamble-oddtable th,
+.ds-gamble-oddtable td {
+	padding: 6px 8px;
+	text-align: left;
+	border-bottom: 1px solid var(--ds-line);
+}
+
+.ds-gamble-oddtable th {
+	color: var(--ds-gold-lt);
+	font-weight: normal;
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.ds-gamble-oddtable tr[data-outcome='jackpot'] td {
+	color: #ffe27a;
+}
+
+/* The slot machine of the Gambling tab: a cabinet with blinking bulbs, three reels behind a payline and a lever on the right. */
+.ds-bandit {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 16px 12px 16px 16px;
+	border-radius: 14px;
+	background: linear-gradient(180deg, #5a1d14 0%, #3a120c 60%, #2a0d08 100%);
+	border: 3px solid #b8862b;
+	box-shadow:
+		inset 0 0 0 2px #2a1a06,
+		0 0 18px rgba(255, 190, 80, 0.15);
+}
+
+.ds-bandit-lights {
+	position: absolute;
+	inset: 5px;
+	border-radius: 10px;
+	pointer-events: none;
+	background:
+		radial-gradient(circle, #ffe9a0 0 2.5px, transparent 3.5px) 0 0 / 18px 18px repeat-x,
+		radial-gradient(circle, #ffe9a0 0 2.5px, transparent 3.5px) 9px 100% / 18px 18px repeat-x;
+	opacity: 0.55;
+	animation: ds-bandit-bulbs 1.2s steps(2) infinite;
+}
+
+.ds-bandit[data-state='spin'] .ds-bandit-lights {
+	animation-duration: 0.3s;
+	opacity: 0.9;
+}
+
+.ds-bandit[data-state='jackpot'] .ds-bandit-lights {
+	animation-duration: 0.15s;
+	opacity: 1;
+}
+
+.ds-bandit[data-state='jackpot'] {
+	animation: ds-bandit-flash 0.5s ease-in-out 6;
+}
+
+@keyframes ds-bandit-bulbs {
+	0% {
+		filter: brightness(0.6);
+		background-position-x: 0, 9px;
+	}
+	100% {
+		filter: brightness(1.4);
+		background-position-x: 9px, 0;
+	}
+}
+
+@keyframes ds-bandit-flash {
+	50% {
+		box-shadow:
+			inset 0 0 0 2px #2a1a06,
+			0 0 40px rgba(255, 220, 110, 0.85);
+	}
+}
+
+.ds-bandit-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+}
+
+.ds-bandit-title {
+	font-size: 13px;
+	letter-spacing: 0.3em;
+	text-transform: uppercase;
+	color: #ffd96a;
+	text-shadow:
+		0 0 6px rgba(255, 200, 80, 0.7),
+		0 1px 0 #000;
+}
+
+.ds-bandit-window {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(3, 84px);
+	gap: 8px;
+	padding: 8px;
+	border-radius: 8px;
+	background: #120804;
+	box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
+}
+
+.ds-bandit-reel {
+	position: relative;
+	height: 84px;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	background: linear-gradient(180deg, #8f8a7c 0%, #f3ecd6 22%, #fffaf0 50%, #f3ecd6 78%, #8f8a7c 100%);
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.ds-bandit-reel[data-win='true'] {
+	box-shadow:
+		inset 0 0 0 2px #ffd24a,
+		0 0 12px rgba(255, 210, 74, 0.8);
+}
+
+.ds-bandit-reel img {
+	width: 56px;
+	height: 56px;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.ds-bandit-strip {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	transform: translateX(-50%);
+	animation: ds-bandit-roll 0.32s linear infinite;
+	filter: blur(1.2px);
+}
+
+@keyframes ds-bandit-roll {
+	from {
+		transform: translate(-50%, -420px);
+	}
+	to {
+		transform: translate(-50%, 0);
+	}
+}
+
+.ds-bandit-land {
+	animation: ds-bandit-land 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes ds-bandit-land {
+	from {
+		transform: translateY(-26px);
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+
+.ds-bandit-payline {
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	top: 50%;
+	height: 2px;
+	background: rgba(200, 40, 30, 0.55);
+	pointer-events: none;
+}
+
+.ds-bandit-lever {
+	position: relative;
+	width: 34px;
+	height: 150px;
+	flex: none;
+	border: 0;
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.ds-bandit-lever:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.ds-bandit-stick {
+	position: absolute;
+	left: 50%;
+	bottom: 20px;
+	width: 8px;
+	height: 110px;
+	margin-left: -4px;
+	border-radius: 4px;
+	background: linear-gradient(90deg, #6d6d6d, #e2e2e2 45%, #7a7a7a);
+	transform-origin: 50% 100%;
+	transition: transform 0.18s ease-in;
+}
+
+.ds-bandit-knob {
+	position: absolute;
+	left: 50%;
+	top: 4px;
+	width: 26px;
+	height: 26px;
+	margin-left: -13px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #ff8a7a, #c4231a 55%, #6d0d08);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+	transition: transform 0.18s ease-in;
+}
+
+.ds-bandit-lever::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: 6px;
+	width: 22px;
+	height: 18px;
+	margin-left: -11px;
+	border-radius: 4px;
+	background: linear-gradient(180deg, #d9a640, #7a5212);
+}
+
+.ds-bandit-lever[data-pulled='true'] .ds-bandit-stick {
+	transform: scaleY(-0.15);
+}
+
+.ds-bandit-lever[data-pulled='true'] .ds-bandit-knob {
+	transform: translateY(108px);
+}
+
+.ds-gamble-mini {
+	display: flex;
+	gap: 2px;
+	align-items: center;
+}
+
+.ds-gamble-mini img {
+	width: 20px;
+	height: 20px;
+	image-rendering: pixelated;
+}

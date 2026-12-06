@@ -5,12 +5,16 @@ import { PARAGON_ACHIEVEMENTS, PARAGON_DEEDS } from '@/catalog/achievementsParag
 import { SKILL_ACHIEVEMENTS, SKILL_DEEDS } from '@/catalog/achievementsSkills';
 import { PET_ACHIEVEMENTS, PET_DEEDS } from '@/catalog/achievementsPets';
 import { BATCH5_ACHIEVEMENTS, BATCH5_DEEDS } from '@/catalog/achievementsBatch5';
+import { GAMBLING_ACHIEVEMENTS, GAMBLING_DEEDS } from '@/catalog/achievementsGambling';
 import { AVATAR_UNLOCKS } from '@/catalog/avatarUnlocks';
 import { withFixedGoal } from '@/catalog/deedGoalFixes';
 import { MASTERY_ENTRY_KILLS, TOTAL_MASTERY_TIERS } from '@/catalog/mastery';
 
 // The launch achievements as data (IDL-73, gem amounts IDL-194, decided 2026-11-07). Order is the order of the list in the game. A condition is a plain tag that
 // `lib/offline/achievements.ts` checks against numbers the server already holds; nothing here imports the config or the server.
+
+/** What a gambling deed counts: every roll, a face of the wheel, a resource prize or a Royal chest from the slot machine. */
+export type GambleTag = 'rolls' | 'bust' | 'scraps' | 'double' | 'triple' | 'jackpot' | 'resource' | 'chest';
 
 /** What has to hold. Each tag reads one number the server owns (lifetime counters, the last accepted save, the rebirth count). */
 export type AchievementCondition =
@@ -27,6 +31,8 @@ export type AchievementCondition =
 	| { kind: 'rocks'; min: number }
 	/** Rocks of this tier or a better one broken (`common` ... `epic`) */
 	| { kind: 'rocksTier'; tier: 'uncommon' | 'rare' | 'epic' | 'legendary'; min: number }
+	/** At the Gambling table: rolls made (`rolls`), or results and prizes counted in `LifetimeStats.gamble.tally` (a face: `bust` ... `jackpot`; a prize: `resource`, `chest`) */
+	| { kind: 'gamble'; tag: GambleTag; min: number }
 	/** Ember Coal found in rocks */
 	| { kind: 'emberCoal'; min: number }
 	/** The castle has reached this level in the last accepted save */
@@ -592,6 +598,7 @@ const BASE_ACHIEVEMENTS: readonly AchievementDef[] = [
 		badge: 'badge_castle_15_gold',
 		rewards: { gems: 125, points: 40 },
 	},
+	...GAMBLING_ACHIEVEMENTS,
 ];
 
 /**
@@ -870,6 +877,7 @@ export const DEEDS: readonly DeedDef[] = [
 	...SKILL_DEEDS,
 	...PET_DEEDS,
 	...BATCH5_DEEDS,
+	...GAMBLING_DEEDS,
 ];
 
 export const deedById = (id: string): DeedDef | undefined => DEEDS.find((d) => d.id === id);

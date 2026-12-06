@@ -67,7 +67,7 @@ Menu icons, equipment slot icons, banners, bars, frames, effects.
 | `chest_map` | <img src="../../public/pixel/icons/chest_map.png" width="96" alt="chest_map"> | 48x40 | used | src/catalog/items/chests.ts, src/config/monsterChests.ts | `pixel/icons/chest_map.png` |
 | `chest_map_anim` | <img src="../../public/pixel/icons/chest_map_anim.png" width="96" alt="chest_map_anim"> | 192x40 | used | src/catalog/items/chests.ts, src/components/game/Tile.tsx, src/config/monsterChests.ts | `pixel/icons/chest_map_anim.png` |
 | `chest_mossy` | <img src="../../public/pixel/icons/chest_mossy.png" width="64" alt="chest_mossy"> | 32x32 | used | src/catalog/items/chests.ts, src/config/monsterChests.ts | `pixel/icons/chest_mossy.png` |
-| `chest_royal` | <img src="../../public/pixel/icons/chest_royal.png" width="64" alt="chest_royal"> | 32x32 | used | src/catalog/items/chests.ts, src/config/monsterChests.ts | `pixel/icons/chest_royal.png` |
+| `chest_royal` | <img src="../../public/pixel/icons/chest_royal.png" width="64" alt="chest_royal"> | 32x32 | used | src/catalog/items/chests.ts, src/components/game/merchant/MerchantGamblingTab.tsx, src/config/gamble.ts | `pixel/icons/chest_royal.png` |
 
 ## crafting
 
