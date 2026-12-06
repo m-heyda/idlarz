@@ -77,6 +77,9 @@ export const COMBAT = {
 		bossIntervalSec: 5400, // a boss (one at a time) appears this long after the last one left, or after the start: 1.5 h (it was 3 h; from `bossFastFromRebirths` it is `bossFastIntervalSec`)
 		bossFastIntervalSec: 3600, // ...and 1 h once the player has done `bossFastFromRebirths` rebirths (owner 2026-11-27)
 		bossFastFromRebirths: 3,
+		bossShrinkFrom: 5, // after this many rebirths every further one brings the boss sooner (`bossIntervalFor`): the long game meets more bosses
+		bossShrinkPerRebirth: 0.93, // ...by this factor a rebirth (1 h at rebirth 5, 50 min at 7, 42 min at 10)
+		bossMinIntervalSec: 1800, // ...never below 30 minutes (rebirth 15 on), before Luck
 		levelsPerRebirth: 4, // every completed rebirth lifts the spawn window and cap of every monster by this many levels (`rebirthLevelBonus`)
 		dangerStep: 8, // a monster that appears this many tiles (Chebyshev) further from the castle spawns one level higher: the frontier is more dangerous than the home land
 	},

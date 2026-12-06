@@ -169,10 +169,27 @@ const ticketRoom = (bank: TicketBank, ctx: BankContext): number => Math.max(0, t
 
 /** Seconds between two monsters at this Luck (the base interval times the shared Luck factor). */
 export const monsterIntervalSec = (luck: number): number => COMBAT.spawn.intervalSec * spawnIntervalFactor(luck);
-/** Seconds a boss needs to appear after the last one left, at this Luck. */
-/** The seconds between two bosses: 1.5 h, 1 h from the third rebirth (`COMBAT.spawn`), shortened by Luck like every spawn timer (down to half). */
-export const bossIntervalSec = (luck: number, rebirths = 0): number =>
-	(rebirths >= COMBAT.spawn.bossFastFromRebirths ? COMBAT.spawn.bossFastIntervalSec : COMBAT.spawn.bossIntervalSec) * spawnIntervalFactor(luck);
+/**
+ * The seconds between two bosses after `rebirths` rebirths, before Luck: 1.5 h, 1 h from the third rebirth, and after rebirth 5 (`bossShrinkFrom`) a little sooner with every rebirth,
+ * never below `bossMinIntervalSec` (30 min). Bosses fight at full power; the long game meets more of them (IDL-277). A bad count (NaN, negative) is rebirth 0.
+ *
+ * @category Monsters/Spawning
+ * @order 9
+ * @formula
+ * interval(r) = bossIntervalSec (5400)                                               r < bossFastFromRebirths (3)
+ * interval(r) = bossFastIntervalSec (3600)                                           3 <= r <= bossShrinkFrom (5)
+ * interval(r) = max(bossMinIntervalSec, 3600 x bossShrinkPerRebirth^(r - 5))          after that (0.93: 50 min at 7, 42 min at 10, 30 min from 15)
+ */
+export const bossIntervalFor = (rebirths: number): number => {
+	const s = COMBAT.spawn;
+	const r = Number.isFinite(rebirths) ? Math.max(0, Math.floor(rebirths)) : 0;
+	if (r < s.bossFastFromRebirths) return s.bossIntervalSec;
+	if (r <= s.bossShrinkFrom) return s.bossFastIntervalSec;
+	return Math.max(s.bossMinIntervalSec, s.bossFastIntervalSec * Math.pow(s.bossShrinkPerRebirth, r - s.bossShrinkFrom));
+};
+
+/** The seconds between two bosses at this Luck: {@link bossIntervalFor} shortened by Luck like every spawn timer (down to half). */
+export const bossIntervalSec = (luck: number, rebirths = 0): number => bossIntervalFor(rebirths) * spawnIntervalFactor(luck);
 
 const monsterThreshold = (bank: TicketBank, luck: number): number => (bank.monstersMinted === 0 ? COMBAT.spawn.firstSec : monsterIntervalSec(luck));
 
