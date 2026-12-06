@@ -1,7 +1,7 @@
 // clockSlice.ts
 // Split out of gameStore.ts (IDL-14); the actions and their behaviour are unchanged.
 
-import { CASTLE_UPGRADE } from '@/config/castle';
+import { castleUpgradeCost } from '@/utils/game/costs';
 import { MAX_CATCHUP_SEC, RESOURCE_CAP, XP_CAP } from '@/config/economy';
 import { calculateLevel, totalStatPoints } from '@/utils/game/character';
 import { calculateResourceRates } from '@/utils/game/income';
@@ -57,7 +57,7 @@ export const createClockSlice = (set: GameSet, get: GameGet, inv: InventorySync)
 					newTiles = setTile(state.tiles, castle.x, castle.y, {
 						...castle.tile,
 						level: newCastleUpgrade.toLevel,
-						upgradeCost: CASTLE_UPGRADE.upgradeCosts[newCastleUpgrade.toLevel - 1] ?? undefined,
+						upgradeCost: castleUpgradeCost(newCastleUpgrade.toLevel, state.prestige.rebirths),
 					});
 					newRates = calculateResourceRates(
 						newTiles,

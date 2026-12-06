@@ -36,7 +36,7 @@
 | level30 | 3.9 d | 3.7 d | 2.7 d | 2.2 d | 2.7 d | 2.7 d | 2.7 d | 7.1 d | 7.0 d | 7.1 d | 2.7 d | 7.1 d | 7.0 d | 7.2 d | 7.2 d | 2.5 d |
 | level50 | 92.9 d | 92.5 d | 90.2 d | 90.1 d | 6.8 d | 90.2 d | 6.8 d | 18.0 d | 37.0 d | 18.0 d | 6.7 d | 37.0 d | 37.0 d | 38.8 d | 38.6 d | 6.4 d |
 | level80 | — | — | — | — | — | — | 9.9 d | 55.1 d | — | 55.1 d | 7.7 d | — | — | — | — | — |
-| level90 | — | — | — | — | — | — | 12.4 d | 108.8 d | — | 108.8 d | 8.7 d | — | — | — | — | — |
+| level90 | — | — | — | — | — | — | 13.8 d | 108.8 d | — | 108.8 d | 8.7 d | — | — | — | — | — |
 | level100 | — | — | — | — | — | — | — | 262.0 d | — | 262.0 d | 10.5 d | — | — | — | — | — |
 | finished | 10.4 d | 9.6 d | 5.3 d | 5.4 d | — | 5.3 d | — | 7.1 d | 7.0 d | 7.1 d | — | 7.1 d | 7.0 d | 7.2 d | 7.2 d | — |
 | buildingLevels1 | — | — | — | — | 0.0 h | — | 0.0 h | — | 12.0 d | — | 0.0 h | 13.0 d | 12.0 d | 14.0 d | 14.0 d | 0.0 h |
@@ -47,7 +47,7 @@
 | buildingLevels6 | — | — | — | — | — | — | 2.0 d | — | — | — | 1.0 d | — | — | — | — | — |
 | buildingLevels7 | — | — | — | — | — | — | 1.0 d | — | — | — | 1.0 d | — | — | — | — | — |
 | buildingLevels8 | — | — | — | — | — | — | 1.0 d | — | — | — | 1.0 d | — | — | — | — | — |
-| buildingLevels9 | — | — | — | — | — | — | 1.0 d | — | — | — | 0.0 h | — | — | — | — | — |
+| buildingLevels9 | — | — | — | — | — | — | 0.0 h | — | — | — | 0.0 h | — | — | — | — | — |
 | buildingLevels10 | — | — | — | — | — | — | 1.0 d | — | — | — | 0.0 h | — | — | — | — | — |
 | embers1 | — | — | — | — | 68 | — | 68 | — | 32 | — | 87 | 33 | 32 | 33 | 33 | 56 |
 | embers2 | — | — | — | — | 76 | — | 76 | — | 36 | — | 186 | 36 | 36 | 36 | 36 | 65 |
@@ -55,20 +55,20 @@
 | embers4 | — | — | — | — | — | — | 81 | — | 40 | — | 227 | 40 | 40 | 40 | 40 | — |
 | embers5 | — | — | — | — | — | — | 75 | — | 43 | — | 245 | 43 | 43 | 43 | 43 | — |
 | embers6 | — | — | — | — | — | — | 83 | — | — | — | 245 | — | — | — | — | — |
-| embers7 | — | — | — | — | — | — | 91 | — | — | — | 265 | — | — | — | — | — |
-| embers8 | — | — | — | — | — | — | 93 | — | — | — | 290 | — | — | — | — | — |
-| embers9 | — | — | — | — | — | — | 95 | — | — | — | 292 | — | — | — | — | — |
-| embers10 | — | — | — | — | — | — | 96 | — | — | — | 318 | — | — | — | — | — |
+| embers7 | — | — | — | — | — | — | 69 | — | — | — | 217 | — | — | — | — | — |
+| embers8 | — | — | — | — | — | — | 49 | — | — | — | 195 | — | — | — | — | — |
+| embers9 | — | — | — | — | — | — | 51 | — | — | — | 158 | — | — | — | — | — |
+| embers10 | — | — | — | — | — | — | 53 | — | — | — | 135 | — | — | — | — | — |
 | gpsAtRebirth1 | — | — | — | — | 819.6 d | — | 819.6 d | — | 1016.0 d | — | 1077.6 d | 1007.5 d | 1016.0 d | 1169.9 d | 1128.4 d | 759.5 d |
 | gpsAtRebirth2 | — | — | — | — | 3129.2 d | — | 3129.2 d | — | 1400.8 d | — | 8014.8 d | 1663.4 d | 1400.8 d | 2158.2 d | 2080.4 d | 2241.3 d |
 | gpsAtRebirth3 | — | — | — | — | 3765.2 d | — | 3765.2 d | — | 2834.9 d | — | 17041.6 d | 2806.3 d | 2834.9 d | 3007.6 d | 2915.2 d | 4068.9 d |
 | gpsAtRebirth4 | — | — | — | — | — | — | 6073.1 d | — | 3077.1 d | — | 28865.6 d | 3545.3 d | 3077.1 d | 3891.8 d | 3920.5 d | — |
 | gpsAtRebirth5 | — | — | — | — | — | — | 7708.7 d | — | 4482.7 d | — | 41030.8 d | 4891.0 d | 4482.7 d | 4912.9 d | 4960.6 d | — |
 | gpsAtRebirth6 | — | — | — | — | — | — | 10175.7 d | — | — | — | 49401.3 d | — | — | — | — | — |
-| gpsAtRebirth7 | — | — | — | — | — | — | 12993.8 d | — | — | — | 69492.5 d | — | — | — | — | — |
-| gpsAtRebirth8 | — | — | — | — | — | — | 14473.6 d | — | — | — | 95302.7 d | — | — | — | — | — |
-| gpsAtRebirth9 | — | — | — | — | — | — | 17648.2 d | — | — | — | 134487.8 d | — | — | — | — | — |
-| gpsAtRebirth10 | — | — | — | — | — | — | 18891.0 d | — | — | — | 163373.7 d | — | — | — | — | — |
+| gpsAtRebirth7 | — | — | — | — | — | — | 10726.1 d | — | — | — | 54702.7 d | — | — | — | — | — |
+| gpsAtRebirth8 | — | — | — | — | — | — | 8890.3 d | — | — | — | 63407.1 d | — | — | — | — | — |
+| gpsAtRebirth9 | — | — | — | — | — | — | 10843.8 d | — | — | — | 69482.5 d | — | — | — | — | — |
+| gpsAtRebirth10 | — | — | — | — | — | — | 13300.5 d | — | — | — | 67880.4 d | — | — | — | — | — |
 | killsbossGreatAuroch | — | — | — | — | — | — | — | 1770 | 279 | 1770 | — | 281 | 279 | 282 | 282 | — |
 | killsthistleBoar | — | — | — | — | — | — | — | 7927 | 2148 | 7927 | — | 2160 | 2148 | 2136 | 2136 | — |
 | lvl@1h | 4 | 4 | 4 | 8 | 4 | 4 | 4 | 2 | 2 | 2 | 4 | 2 | 2 | 2 | 2 | 4 |
@@ -76,7 +76,7 @@
 | lvl@24h | 17 | 17 | 19 | 21 | 19 | 19 | 19 | 11 | 11 | 11 | 19 | 11 | 11 | 11 | 11 | 19 |
 | lvl@72h | 28 | 28 | 31 | 32 | 31 | 31 | 31 | 19 | 19 | 19 | 31 | 18 | 19 | 17 | 17 | 32 |
 | lvl@168h | 35 | 36 | 44 | 44 | 51 | 44 | 51 | 29 | 29 | 29 | 67 | 29 | 29 | 29 | 29 | 57 |
-| lvl@336h | 44 | 44 | 45 | 45 | — | 45 | 94 | 44 | 33 | 44 | 100 | 33 | 33 | 32 | 32 | — |
+| lvl@336h | 44 | 44 | 45 | 45 | — | 45 | 90 | 44 | 33 | 44 | 100 | 33 | 33 | 32 | 32 | — |
 | lvl@576h | 45 | 45 | 45 | 45 | — | 45 | — | 56 | 41 | 56 | — | 41 | 41 | 40 | 40 | — |
 | lvlAtRebirth1 | — | — | — | — | 38 | — | 38 | — | 30 | — | 45 | 30 | 30 | 30 | 30 | 34 |
 | lvlAtRebirth2 | — | — | — | — | 51 | — | 51 | — | 35 | — | 87 | 35 | 35 | 35 | 35 | 45 |
@@ -84,10 +84,10 @@
 | lvlAtRebirth4 | — | — | — | — | — | — | 73 | — | 49 | — | 100 | 49 | 49 | 49 | 49 | — |
 | lvlAtRebirth5 | — | — | — | — | — | — | 82 | — | 57 | — | 100 | 57 | 57 | 57 | 57 | — |
 | lvlAtRebirth6 | — | — | — | — | — | — | 86 | — | — | — | 100 | — | — | — | — | — |
-| lvlAtRebirth7 | — | — | — | — | — | — | 89 | — | — | — | 100 | — | — | — | — | — |
-| lvlAtRebirth8 | — | — | — | — | — | — | 91 | — | — | — | 100 | — | — | — | — | — |
-| lvlAtRebirth9 | — | — | — | — | — | — | 94 | — | — | — | 100 | — | — | — | — | — |
-| lvlAtRebirth10 | — | — | — | — | — | — | 96 | — | — | — | 100 | — | — | — | — | — |
+| lvlAtRebirth7 | — | — | — | — | — | — | 88 | — | — | — | 100 | — | — | — | — | — |
+| lvlAtRebirth8 | — | — | — | — | — | — | 89 | — | — | — | 100 | — | — | — | — | — |
+| lvlAtRebirth9 | — | — | — | — | — | — | 90 | — | — | — | 100 | — | — | — | — | — |
+| lvlAtRebirth10 | — | — | — | — | — | — | 92 | — | — | — | 100 | — | — | — | — | — |
 | r2.castle6 | — | — | — | — | 1.7 d | — | 1.7 d | — | 2.5 d | — | 1.9 d | 2.5 d | 2.5 d | 3.4 d | 3.8 d | 1.8 d |
 | r2.finished | — | — | — | — | — | — | — | — | 7.0 d | — | 1.9 d | 7.0 d | 7.0 d | 7.6 d | 7.6 d | — |
 | r2.rebirthPossible | — | — | — | — | 1.7 d | — | 1.7 d | — | 8.0 d | — | 1.9 d | 8.0 d | 8.0 d | 8.4 d | 8.4 d | 1.8 d |
@@ -108,25 +108,25 @@
 | r6.finished | — | — | — | — | — | — | 22.4 h | — | 7.3 d | — | 23.1 h | 7.0 d | 7.3 d | 7.0 d | 7.0 d | — |
 | r6.rebirthPossible | — | — | — | — | — | — | 22.4 h | — | — | — | 23.1 h | — | — | — | — | — |
 | r6.tiles100 | — | — | — | — | — | — | 0.1 h | — | 1.8 d | — | 0.6 h | 1.8 d | 1.8 d | 2.0 d | 2.0 d | — |
-| r7.castle6 | — | — | — | — | — | — | 22.9 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r7.finished | — | — | — | — | — | — | 22.9 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r7.rebirthPossible | — | — | — | — | — | — | 22.9 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r7.tiles100 | — | — | — | — | — | — | 0.8 h | — | — | — | 0.0 h | — | — | — | — | — |
-| r8.castle6 | — | — | — | — | — | — | 22.6 h | — | — | — | 22.4 h | — | — | — | — | — |
-| r8.finished | — | — | — | — | — | — | 22.6 h | — | — | — | 22.4 h | — | — | — | — | — |
-| r8.rebirthPossible | — | — | — | — | — | — | 22.6 h | — | — | — | 22.4 h | — | — | — | — | — |
-| r8.tiles100 | — | — | — | — | — | — | 0.7 h | — | — | — | 0.5 h | — | — | — | — | — |
-| r9.castle6 | — | — | — | — | — | — | 22.6 h | — | — | — | 22.4 h | — | — | — | — | — |
-| r9.finished | — | — | — | — | — | — | 22.6 h | — | — | — | 22.4 h | — | — | — | — | — |
-| r9.rebirthPossible | — | — | — | — | — | — | 22.6 h | — | — | — | 22.4 h | — | — | — | — | — |
-| r9.tiles100 | — | — | — | — | — | — | 0.7 h | — | — | — | 0.4 h | — | — | — | — | — |
-| r10.castle6 | — | — | — | — | — | — | 22.7 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r10.finished | — | — | — | — | — | — | 22.7 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r10.rebirthPossible | — | — | — | — | — | — | 22.7 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r10.tiles100 | — | — | — | — | — | — | 0.7 h | — | — | — | 0.0 h | — | — | — | — | — |
-| r11.castle6 | — | — | — | — | — | — | 22.7 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r11.finished | — | — | — | — | — | — | 22.7 h | — | — | — | 22.3 h | — | — | — | — | — |
-| r11.tiles100 | — | — | — | — | — | — | 0.6 h | — | — | — | 0.4 h | — | — | — | — | — |
+| r7.castle6 | — | — | — | — | — | — | 23.0 h | — | — | — | 22.3 h | — | — | — | — | — |
+| r7.finished | — | — | — | — | — | — | 23.0 h | — | — | — | 22.3 h | — | — | — | — | — |
+| r7.rebirthPossible | — | — | — | — | — | — | 23.0 h | — | — | — | 22.3 h | — | — | — | — | — |
+| r7.tiles100 | — | — | — | — | — | — | 0.9 h | — | — | — | 0.1 h | — | — | — | — | — |
+| r8.castle6 | — | — | — | — | — | — | 23.0 h | — | — | — | 22.4 h | — | — | — | — | — |
+| r8.finished | — | — | — | — | — | — | 23.0 h | — | — | — | 22.4 h | — | — | — | — | — |
+| r8.rebirthPossible | — | — | — | — | — | — | 1.1 d | — | — | — | 22.4 h | — | — | — | — | — |
+| r8.tiles100 | — | — | — | — | — | — | 1.8 h | — | — | — | 0.8 h | — | — | — | — | — |
+| r9.castle6 | — | — | — | — | — | — | 22.8 h | — | — | — | 22.4 h | — | — | — | — | — |
+| r9.finished | — | — | — | — | — | — | 22.8 h | — | — | — | 22.4 h | — | — | — | — | — |
+| r9.rebirthPossible | — | — | — | — | — | — | 1.5 d | — | — | — | 22.4 h | — | — | — | — | — |
+| r9.tiles100 | — | — | — | — | — | — | 0.4 h | — | — | — | 0.9 h | — | — | — | — | — |
+| r10.castle6 | — | — | — | — | — | — | 23.7 h | — | — | — | 22.3 h | — | — | — | — | — |
+| r10.finished | — | — | — | — | — | — | 23.7 h | — | — | — | 22.3 h | — | — | — | — | — |
+| r10.rebirthPossible | — | — | — | — | — | — | 2.7 d | — | — | — | 22.3 h | — | — | — | — | — |
+| r10.tiles100 | — | — | — | — | — | — | 0.5 h | — | — | — | 0.0 h | — | — | — | — | — |
+| r11.castle6 | — | — | — | — | — | — | 23.2 h | — | — | — | 22.3 h | — | — | — | — | — |
+| r11.finished | — | — | — | — | — | — | 23.2 h | — | — | — | 22.3 h | — | — | — | — | — |
+| r11.tiles100 | — | — | — | — | — | — | 2.8 h | — | — | — | 1.3 h | — | — | — | — | — |
 | rebirth | — | — | — | — | 5.2 d | — | 5.2 d | — | 7.0 d | — | 6.5 d | 7.1 d | 7.0 d | 7.2 d | 7.2 d | 3.8 d |
 | rebirthDay1 | — | — | — | — | 5.2 d | — | 5.2 d | — | 7.0 d | — | 6.5 d | 7.1 d | 7.0 d | 7.2 d | 7.2 d | 3.8 d |
 | rebirthDay2 | — | — | — | — | 6.9 d | — | 6.9 d | — | 15.1 d | — | 8.5 d | 15.1 d | 15.1 d | 15.6 d | 15.6 d | 5.5 d |
@@ -135,9 +135,9 @@
 | rebirthDay5 | — | — | — | — | — | — | 10.3 d | — | 44.8 d | — | 11.6 d | 45.0 d | 44.8 d | 45.1 d | 45.1 d | — |
 | rebirthDay6 | — | — | — | — | — | — | 11.3 d | — | — | — | 12.5 d | — | — | — | — | — |
 | rebirthDay7 | — | — | — | — | — | — | 12.2 d | — | — | — | 13.4 d | — | — | — | — | — |
-| rebirthDay8 | — | — | — | — | — | — | 13.2 d | — | — | — | 14.4 d | — | — | — | — | — |
-| rebirthDay9 | — | — | — | — | — | — | 14.1 d | — | — | — | 15.3 d | — | — | — | — | — |
-| rebirthDay10 | — | — | — | — | — | — | 15.0 d | — | — | — | 16.2 d | — | — | — | — | — |
+| rebirthDay8 | — | — | — | — | — | — | 13.3 d | — | — | — | 14.4 d | — | — | — | — | — |
+| rebirthDay9 | — | — | — | — | — | — | 14.8 d | — | — | — | 15.3 d | — | — | — | — | — |
+| rebirthDay10 | — | — | — | — | — | — | 17.5 d | — | — | — | 16.2 d | — | — | — | — | — |
 | rocksMined | — | — | — | — | — | — | — | — | — | — | — | — | — | — | 1627 | 368 |
 | tilesAtRebirth1 | — | — | — | — | 654.0 d | — | 654.0 d | — | 400.0 d | — | 797.0 d | 404.0 d | 400.0 d | 402.0 d | 402.0 d | 571.0 d |
 | tilesAtRebirth2 | — | — | — | — | 751.0 d | — | 751.0 d | — | 457.0 d | — | 1613.0 d | 457.0 d | 457.0 d | 454.0 d | 453.0 d | 667.0 d |
@@ -145,10 +145,10 @@
 | tilesAtRebirth4 | — | — | — | — | — | — | 854.0 d | — | 553.0 d | — | 2027.0 d | 553.0 d | 553.0 d | 553.0 d | 553.0 d | — |
 | tilesAtRebirth5 | — | — | — | — | — | — | 843.0 d | — | 601.0 d | — | 2215.0 d | 601.0 d | 601.0 d | 601.0 d | 601.0 d | — |
 | tilesAtRebirth6 | — | — | — | — | — | — | 938.0 d | — | — | — | 2251.0 d | — | — | — | — | — |
-| tilesAtRebirth7 | — | — | — | — | — | — | 1038.0 d | — | — | — | 2459.0 d | — | — | — | — | — |
-| tilesAtRebirth8 | — | — | — | — | — | — | 1086.0 d | — | — | — | 2703.0 d | — | — | — | — | — |
-| tilesAtRebirth9 | — | — | — | — | — | — | 1139.0 d | — | — | — | 2765.0 d | — | — | — | — | — |
-| tilesAtRebirth10 | — | — | — | — | — | — | 1178.0 d | — | — | — | 3025.0 d | — | — | — | — | — |
+| tilesAtRebirth7 | — | — | — | — | — | — | 864.0 d | — | — | — | 2051.0 d | — | — | — | — | — |
+| tilesAtRebirth8 | — | — | — | — | — | — | 750.0 d | — | — | — | 1908.0 d | — | — | — | — | — |
+| tilesAtRebirth9 | — | — | — | — | — | — | 800.0 d | — | — | — | 1640.0 d | — | — | — | — | — |
+| tilesAtRebirth10 | — | — | — | — | — | — | 850.0 d | — | — | — | 1492.0 d | — | — | — | — | — |
 | waitHcastle1 | 3.8 | 3.8 | 3.8 | 1.2 | 3.8 | 3.8 | 3.8 | 2 | 2 | 2 | 5.8 | 2 | 2 | 2 | 2 | 3.8 |
 | waitHcastle2 | 2.7 | 2.7 | 2.7 | 2.9 | 2.7 | 2.7 | 2.7 | 1.5 | 1.5 | 1.5 | 10.7 | 1.5 | 1.5 | 1.5 | 1.5 | 2.7 |
 | waitHcastle3 | 35.9 | 34.5 | 24.2 | 21.2 | 24.2 | 24.2 | 24.2 | 12 | 12 | 12 | 33.7 | 12 | 12 | 36 | 42 | 24.2 |
@@ -159,7 +159,7 @@
 | xp@24h | 1.33e+6 | 1.47e+6 | 3.01e+6 | 5.31e+6 | 3.01e+6 | 3.01e+6 | 3.01e+6 | 2.21e+5 | 2.21e+5 | 2.21e+5 | 2.81e+6 | 2.22e+5 | 2.21e+5 | 2.22e+5 | 2.10e+5 | 3.01e+6 |
 | xp@72h | 6.21e+7 | 6.94e+7 | 1.35e+8 | 1.89e+8 | 1.35e+8 | 1.35e+8 | 1.35e+8 | 2.53e+6 | 2.76e+6 | 2.53e+6 | 1.38e+8 | 2.65e+6 | 2.76e+6 | 1.88e+6 | 1.84e+6 | 1.72e+8 |
 | xp@168h | 2.77e+8 | 3.06e+8 | 6.11e+8 | 6.12e+8 | 9.41e+8 | 6.11e+8 | 9.41e+8 | 9.59e+7 | 1.02e+8 | 9.59e+7 | 1.94e+9 | 9.90e+7 | 1.02e+8 | 8.20e+7 | 8.20e+7 | 1.27e+9 |
-| xp@336h | 6.07e+8 | 6.25e+8 | 6.32e+8 | 6.32e+8 | — | 6.32e+8 | 1.03e+10 | 6.20e+8 | 2.12e+8 | 6.20e+8 | 7.00e+10 | 2.10e+8 | 2.12e+8 | 1.89e+8 | 1.89e+8 | — |
+| xp@336h | 6.07e+8 | 6.25e+8 | 6.32e+8 | 6.32e+8 | — | 6.32e+8 | 6.69e+9 | 6.20e+8 | 2.12e+8 | 6.20e+8 | 5.65e+10 | 2.10e+8 | 2.12e+8 | 1.89e+8 | 1.89e+8 | — |
 | xp@576h | 6.53e+8 | 6.54e+8 | 6.61e+8 | 6.61e+8 | — | 6.61e+8 | — | 1.21e+9 | 4.96e+8 | 1.21e+9 | — | 4.90e+8 | 4.96e+8 | 4.61e+8 | 4.60e+8 | — |
 | xpAtRebirth1 | — | — | — | — | 3.71e+8 | — | 3.71e+8 | — | 1.09e+8 | — | 6.32e+8 | 1.13e+8 | 1.09e+8 | 1.10e+8 | 1.10e+8 | 2.53e+8 |
 | xpAtRebirth2 | — | — | — | — | 9.41e+8 | — | 9.41e+8 | — | 2.76e+8 | — | 4.85e+9 | 2.81e+8 | 2.76e+8 | 2.72e+8 | 2.71e+8 | 6.65e+8 |
@@ -167,10 +167,10 @@
 | xpAtRebirth4 | — | — | — | — | — | — | 2.39e+9 | — | 8.38e+8 | — | 1.90e+10 | 8.41e+8 | 8.38e+8 | 8.26e+8 | 8.26e+8 | — |
 | xpAtRebirth5 | — | — | — | — | — | — | 3.28e+9 | — | 1.26e+9 | — | 2.97e+10 | 1.27e+9 | 1.26e+9 | 1.25e+9 | 1.25e+9 | — |
 | xpAtRebirth6 | — | — | — | — | — | — | 4.51e+9 | — | — | — | 4.12e+10 | — | — | — | — | — |
-| xpAtRebirth7 | — | — | — | — | — | — | 6.16e+9 | — | — | — | 5.59e+10 | — | — | — | — | — |
-| xpAtRebirth8 | — | — | — | — | — | — | 8.06e+9 | — | — | — | 7.51e+10 | — | — | — | — | — |
-| xpAtRebirth9 | — | — | — | — | — | — | 1.03e+10 | — | — | — | 9.59e+10 | — | — | — | — | — |
-| xpAtRebirth10 | — | — | — | — | — | — | 1.28e+10 | — | — | — | 1.23e+11 | — | — | — | — | — |
+| xpAtRebirth7 | — | — | — | — | — | — | 5.54e+9 | — | — | — | 5.05e+10 | — | — | — | — | — |
+| xpAtRebirth8 | — | — | — | — | — | — | 6.27e+9 | — | — | — | 5.85e+10 | — | — | — | — | — |
+| xpAtRebirth9 | — | — | — | — | — | — | 7.18e+9 | — | — | — | 6.42e+10 | — | — | — | — | — |
+| xpAtRebirth10 | — | — | — | — | — | — | 8.31e+9 | — | — | — | 6.87e+10 | — | — | — | — | — |
 
 Time to "finished" in each further run as a share of the first run:
 
@@ -198,10 +198,10 @@ Per run of every profile that rebirths: the days (counted from the start of the 
 | hardcore-rebirth6-x10 | 4 | 1.1 | 1.1 | 1.1 | 81 | 76.8 |
 | hardcore-rebirth6-x10 | 5 | 1.0 | 1.0 | 1.0 | 75 | 78.4 |
 | hardcore-rebirth6-x10 | 6 | 0.9 | 0.9 | 0.9 | 83 | 88.9 |
-| hardcore-rebirth6-x10 | 7 | 1.0 | 1.0 | 1.0 | 91 | 95.3 |
-| hardcore-rebirth6-x10 | 8 | 0.9 | 0.9 | 0.9 | 93 | 98.8 |
-| hardcore-rebirth6-x10 | 9 | 0.9 | 0.9 | 0.9 | 95 | 101.0 |
-| hardcore-rebirth6-x10 | 10 | 0.9 | 0.9 | 0.9 | 96 | 101.6 |
+| hardcore-rebirth6-x10 | 7 | 1.0 | 1.0 | 1.0 | 69 | 72.0 |
+| hardcore-rebirth6-x10 | 8 | 1.0 | 1.1 | 1.1 | 49 | 45.2 |
+| hardcore-rebirth6-x10 | 9 | 0.9 | 1.5 | 1.5 | 51 | 33.7 |
+| hardcore-rebirth6-x10 | 10 | 1.0 | 2.7 | 2.7 | 53 | 19.6 |
 | human-rebirth6 | 1 | 3.0 | 7.0 | 7.0 | 32 | 4.5 |
 | human-rebirth6 | 2 | 2.5 | 8.0 | 8.0 | 36 | 4.5 |
 | human-rebirth6 | 3 | 2.5 | 9.0 | 9.0 | 38 | 4.2 |
@@ -213,10 +213,10 @@ Per run of every profile that rebirths: the days (counted from the start of the 
 | hardcore-clicker | 4 | 1.0 | 1.0 | 1.0 | 227 | 227.9 |
 | hardcore-clicker | 5 | 1.0 | 1.0 | 1.0 | 245 | 252.4 |
 | hardcore-clicker | 6 | 1.0 | 1.0 | 1.0 | 245 | 254.7 |
-| hardcore-clicker | 7 | 0.9 | 0.9 | 0.9 | 265 | 285.7 |
-| hardcore-clicker | 8 | 0.9 | 0.9 | 0.9 | 290 | 310.5 |
-| hardcore-clicker | 9 | 0.9 | 0.9 | 0.9 | 292 | 312.6 |
-| hardcore-clicker | 10 | 0.9 | 0.9 | 0.9 | 318 | 342.9 |
+| hardcore-clicker | 7 | 0.9 | 0.9 | 0.9 | 217 | 234.0 |
+| hardcore-clicker | 8 | 0.9 | 0.9 | 0.9 | 195 | 208.8 |
+| hardcore-clicker | 9 | 0.9 | 0.9 | 0.9 | 158 | 169.2 |
+| hardcore-clicker | 10 | 0.9 | 0.9 | 0.9 | 135 | 145.6 |
 | human-rebirth6-builder2 | 1 | 3.0 | 7.1 | 7.1 | 33 | 4.7 |
 | human-rebirth6-builder2 | 2 | 2.5 | 8.0 | 8.0 | 36 | 4.5 |
 | human-rebirth6-builder2 | 3 | 2.6 | 9.0 | 9.0 | 38 | 4.2 |
@@ -342,14 +342,14 @@ Measured with the real store at the checkpoints of @category Pacing; the last se
 | hardcore-rebirth6-x10 | rebirth 4 at castle 6: Embers gained | 81 | 18-28 | **outside** |
 | hardcore-rebirth6-x10 | rebirth 5 at castle 6: Embers gained | 75 | 18-28 | **outside** |
 | hardcore-rebirth6-x10 | rebirth 6 at castle 6: Embers gained | 83 | 18-28 | **outside** |
-| hardcore-rebirth6-x10 | rebirth 7 at castle 6: Embers gained | 91 | 18-28 | **outside** |
-| hardcore-rebirth6-x10 | rebirth 8 at castle 6: Embers gained | 93 | 18-28 | **outside** |
-| hardcore-rebirth6-x10 | rebirth 9 at castle 6: Embers gained | 95 | 18-28 | **outside** |
-| hardcore-rebirth6-x10 | rebirth 10 at castle 6: Embers gained | 96 | 18-28 | **outside** |
+| hardcore-rebirth6-x10 | rebirth 7 at castle 6: Embers gained | 69 | 18-28 | **outside** |
+| hardcore-rebirth6-x10 | rebirth 8 at castle 6: Embers gained | 49 | 18-28 | **outside** |
+| hardcore-rebirth6-x10 | rebirth 9 at castle 6: Embers gained | 51 | 18-28 | **outside** |
+| hardcore-rebirth6-x10 | rebirth 10 at castle 6: Embers gained | 53 | 18-28 | **outside** |
 | hardcore-rebirth6-x10 | after rebirth 5 at castle 6: lifetime Embers | 369 | 90-140 | **outside** |
-| hardcore-rebirth6-x10 | after rebirth 10 at castle 6: lifetime Embers | 827 | 190-300 | **outside** |
+| hardcore-rebirth6-x10 | after rebirth 10 at castle 6: lifetime Embers | 674 | 190-300 | **outside** |
 | hardcore-rebirth6-x10 | after rebirth 5: income multiplier at castle 6 (run 6 over run 1) | 12.4 | (x3-6 is for castle 10) | n/a |
-| hardcore-rebirth6-x10 | after rebirth 10: income multiplier at castle 6 (run 11 over run 1) | 28.9 | (x7-15 is for castle 10) | n/a |
+| hardcore-rebirth6-x10 | after rebirth 10: income multiplier at castle 6 (run 11 over run 1) | 8.4 | (x7-15 is for castle 10) | n/a |
 | human-rebirth6 | rebirth 1 at castle 6: Embers gained | 32 | 18-28 | **outside** |
 | human-rebirth6 | rebirth 2 at castle 6: Embers gained | 36 | 18-28 | **outside** |
 | human-rebirth6 | rebirth 3 at castle 6: Embers gained | 38 | 18-28 | **outside** |
@@ -363,14 +363,14 @@ Measured with the real store at the checkpoints of @category Pacing; the last se
 | hardcore-clicker | rebirth 4 at castle 6: Embers gained | 227 | 18-28 | **outside** |
 | hardcore-clicker | rebirth 5 at castle 6: Embers gained | 245 | 18-28 | **outside** |
 | hardcore-clicker | rebirth 6 at castle 6: Embers gained | 245 | 18-28 | **outside** |
-| hardcore-clicker | rebirth 7 at castle 6: Embers gained | 265 | 18-28 | **outside** |
-| hardcore-clicker | rebirth 8 at castle 6: Embers gained | 290 | 18-28 | **outside** |
-| hardcore-clicker | rebirth 9 at castle 6: Embers gained | 292 | 18-28 | **outside** |
-| hardcore-clicker | rebirth 10 at castle 6: Embers gained | 318 | 18-28 | **outside** |
+| hardcore-clicker | rebirth 7 at castle 6: Embers gained | 217 | 18-28 | **outside** |
+| hardcore-clicker | rebirth 8 at castle 6: Embers gained | 195 | 18-28 | **outside** |
+| hardcore-clicker | rebirth 9 at castle 6: Embers gained | 158 | 18-28 | **outside** |
+| hardcore-clicker | rebirth 10 at castle 6: Embers gained | 135 | 18-28 | **outside** |
 | hardcore-clicker | after rebirth 5 at castle 6: lifetime Embers | 948 | 90-140 | **outside** |
-| hardcore-clicker | after rebirth 10 at castle 6: lifetime Embers | 2,358 | 190-300 | **outside** |
+| hardcore-clicker | after rebirth 10 at castle 6: lifetime Embers | 1,898 | 190-300 | **outside** |
 | hardcore-clicker | after rebirth 5: income multiplier at castle 6 (run 6 over run 1) | 45.8 | (x3-6 is for castle 10) | n/a |
-| hardcore-clicker | after rebirth 10: income multiplier at castle 6 (run 11 over run 1) | 196 | (x7-15 is for castle 10) | n/a |
+| hardcore-clicker | after rebirth 10: income multiplier at castle 6 (run 11 over run 1) | 59.6 | (x7-15 is for castle 10) | n/a |
 | human-rebirth6-builder2 | rebirth 1 at castle 6: Embers gained | 33 | 18-28 | **outside** |
 | human-rebirth6-builder2 | rebirth 2 at castle 6: Embers gained | 36 | 18-28 | **outside** |
 | human-rebirth6-builder2 | rebirth 3 at castle 6: Embers gained | 38 | 18-28 | **outside** |

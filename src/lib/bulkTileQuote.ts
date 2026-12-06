@@ -12,7 +12,7 @@ export const bulkQuote = (x: number, y: number, size: number): BulkPreview | nul
 	const state = useGameStore.getState();
 	const cells = regionCells(state.tiles, x, y, size);
 	if (cells.length === 0) return null;
-	const { bundle } = regionQuote(economyTiles(state.tiles, state.freeTiles), cells.length, tileDiscountOf(state));
+	const { bundle } = regionQuote(economyTiles(state.tiles, state.freeTiles), cells.length, tileDiscountOf(state), state.prestige.rebirths);
 	return { keys: new Set(cells.map((c) => tileKey(c.x, c.y))), count: cells.length, bundle, missing: missingFor(state.resources, bundle) };
 };
 

@@ -10,7 +10,7 @@ import { idolEconomy } from '@/lib/idolEconomy';
 import { readDiscovered } from '@/lib/discovery';
 import { HARD_LIMITS } from '@/config/limits';
 import { buildingLevelCap, copiesAllowed, buildingUpgradeDuration, levelOfTile, savedUpgradeCapOf } from '@/lib/buildings';
-import { CASTLE_UPGRADE, CASTLE_X, CASTLE_Y } from '@/config/castle';
+import { CASTLE_X, CASTLE_Y } from '@/config/castle';
 import { GEMS_CAP, STARTING_GEMS, CLICK_LADDER, INITIAL_RESOURCES, RESOURCE_CAP, XP_CAP } from '@/config/economy';
 import { DEFAULT_PLAYER_NAME, INITIAL_CHARACTER_STATS } from '@/config/character';
 import { MERCHANT_GOODS, MERCHANT_UPGRADES, type MerchantUpgradeId } from '@/config/merchant';
@@ -24,6 +24,7 @@ import { limitOf } from '@/lib/limits';
 import { calculateCombatStats, calculateLevel, rebirthPoints, totalStatPoints, calculateXpGain } from '@/utils/game/character';
 import { refundOldShop } from '@/lib/emberShopMigration';
 import { castleUpgradeDuration } from '@/utils/game/castle';
+import { castleUpgradeCost } from '@/utils/game/costs';
 import { EMPTY_PRESTIGE, emberSpent } from '@/utils/game/rebirth';
 import { emberTopLevel } from '@/utils/game/emberEffects';
 import { STARTER_FREE_TILES } from '@/utils/game/tiles';
@@ -255,7 +256,7 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 			if (level === null) return fail('castle level');
 			tile.level = level;
 			if (level < HARD_LIMITS.castleMaxLevel) {
-				tile.upgradeCost = { ...CASTLE_UPGRADE.upgradeCosts[level - 1] };
+				tile.upgradeCost = { ...castleUpgradeCost(level) }; // priced again for the rebirth count once the prestige block is read (below)
 			}
 			castleTile = tile;
 		} else if (t.level !== undefined) {
@@ -621,6 +622,8 @@ export const sanitizeSave = (raw: unknown): SanitizeResult => {
 	// The caps the Ember shop gives (Castle Expansion, Master Masonry, Idol Mastery): a save above the ones it paid for is refused (castle) or has the excess dropped (buildings)
 	if (castleLevel > limitOf('castleMaxLevel', { prestige })) return fail('castle level above the cap');
 	if (castleUpgrade && castleUpgrade.toLevel > limitOf('castleMaxLevel', { prestige })) return fail('castle upgrade above the cap');
+	// the next castle step is priced with the price curve (Castle Expansion steps cost more after rebirth 5); the stored price is never trusted
+	if (castleTile.upgradeCost) castleTile.upgradeCost = { ...castleUpgradeCost(castleLevel, prestige.rebirths) };
 	if (BUILDINGS_FLAG.enabled) {
 		const idolMax = limitOf('idolMaxLevel', { prestige });
 		const buildingMax = limitOf('buildingMaxLevel', { prestige });

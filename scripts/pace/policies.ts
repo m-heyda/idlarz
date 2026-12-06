@@ -226,7 +226,7 @@ export const buildings = (b: Bot): void => {
 	const owned = utils.economyTiles(s.tiles, s.freeTiles);
 	const castleLvl = castleNow.level ?? 1;
 	// a sensible player keeps buying land first: a building is paid only when the gold left over still buys the next BUILD_TILE_RESERVE tiles
-	const reserve = BUILD_TILE_RESERVE * utils.calculateTileCost(owned, 0).gold;
+	const reserve = BUILD_TILE_RESERVE * utils.calculateTileCost(owned, 0, s.prestige.rebirths).gold;
 	const pay = (cost: Bundle) => s.resources.gold >= (cost.gold ?? 0) + reserve && (utils.canAffordBundle(s.resources, cost) || topUp(b, cost));
 	const busySpots = new Set(s.buildingUpgrades.map((j) => `${j.x},${j.y}`));
 	const lowest = built
@@ -304,7 +304,11 @@ const recordTileWait = (b: Bot, s: State, owned: number): void => {
 	if (!mark) return;
 	const key = String(mark);
 	if (b.tileWaits[key]) return;
-	const cost = b.utils.calculateTileCost(owned, b.utils.effectiveTileDiscount(s.characterStats, s.prestige, s.merchantUpgrades, s.playerClass));
+	const cost = b.utils.calculateTileCost(
+		owned,
+		b.utils.effectiveTileDiscount(s.characterStats, s.prestige, s.merchantUpgrades, s.playerClass),
+		s.prestige.rebirths,
+	);
 	const need = b.utils.tileCostAsResources(cost) as Record<string, number>;
 	const rate = s.resourceRates.total as unknown as Record<string, number>;
 	const stock = s.resources as unknown as Record<string, number>;
@@ -324,7 +328,11 @@ export const tiles = (b: Bot, rewards: Parameters<typeof gift>[2]): void => {
 		}
 		if (!b.frontier) break;
 		const owned = utils.economyTiles(s.tiles, s.freeTiles);
-		const cost = utils.calculateTileCost(owned, utils.effectiveTileDiscount(s.characterStats, s.prestige, s.merchantUpgrades, s.playerClass));
+		const cost = utils.calculateTileCost(
+			owned,
+			utils.effectiveTileDiscount(s.characterStats, s.prestige, s.merchantUpgrades, s.playerClass),
+			s.prestige.rebirths,
+		);
 		const bundle = utils.tileCostAsResources(cost);
 		if (!utils.canAffordBundle(s.resources, bundle)) {
 			if (!topUp(b, bundle)) break;
@@ -359,7 +367,11 @@ export const sellExcess = (b: Bot): void => {
 	const need: Record<string, number> = { ...((c.upgradeCost ?? {}) as Record<string, number>) };
 	const owned = utils.economyTiles(s.tiles, s.freeTiles);
 	for (let k = 0; k < 3; k++) {
-		const cost = utils.calculateTileCost(owned + k, utils.effectiveTileDiscount(s.characterStats, s.prestige, s.merchantUpgrades, s.playerClass));
+		const cost = utils.calculateTileCost(
+			owned + k,
+			utils.effectiveTileDiscount(s.characterStats, s.prestige, s.merchantUpgrades, s.playerClass),
+			s.prestige.rebirths,
+		);
 		Object.entries(cost.resources).forEach(([r, v]) => {
 			need[r] = Math.max(need[r] ?? 0, (v ?? 0) * 1.1);
 		});

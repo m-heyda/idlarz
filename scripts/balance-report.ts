@@ -14,11 +14,11 @@ import { LEVELING, CHARACTER_STAT_CONFIG, INITIAL_CHARACTER_STATS } from '../src
 import { BIOMES } from '../src/config/biomes';
 import { CASTLE_BASE_RATES, CASTLE_UPGRADE } from '../src/config/castle';
 import { MERCHANT_SHOP_ITEMS, MERCHANT_UPGRADES, type MerchantUpgradeId, MERCHANT_BUY_MULTIPLIER, MERCHANT_RESOURCE_PRICES } from '../src/config/merchant';
-import { EMBER_RETIRED, EMBER_UPGRADES, REBIRTH, type EmberUpgradeId } from '../src/config/rebirth';
+import { EMBER_RETIRED, EMBER_UPGRADES, PRICE_CURVE, REBIRTH, type EmberUpgradeId } from '../src/config/rebirth';
 import { calculateAnimalCost, calculateAnimalProduction, farmUpgradeCost } from '../src/utils/game/farm';
 import { calculateCombatStats, calculateStatResourceModifiers, calculateXpGain, cumulativeXp, xpToNextLevel } from '../src/utils/game/character';
 import { calculateResourceRates } from '../src/utils/game/income';
-import { calculateTileCost } from '../src/utils/game/costs';
+import { calculateTileCost, castleUpgradeCost, rebirthPriceMultiplier } from '../src/utils/game/costs';
 import { castleModifier } from '../src/utils/game/castle';
 import { createInitialWorld } from '../src/utils/game/tiles';
 import { merchantUpgradeCost } from '../src/utils/game/merchant';
@@ -338,6 +338,25 @@ line();
 		]),
 	);
 }
+
+// ---------------------------------------------------------------------------
+line('## 10. Rebirth price curve');
+line();
+line(
+	`After rebirth ${PRICE_CURVE.from} every tile and every castle step from level ${PRICE_CURVE.castleFromLevel} up (Castle Expansion) costs \`m(rebirths)\` times its price: ` +
+		`x${1 + PRICE_CURVE.growth} a rebirth up to rebirth ${PRICE_CURVE.driftFrom}, then x${1 + PRICE_CURVE.drift} a rebirth (\`PRICE_CURVE\`, \`rebirthPriceMultiplier\`). The tile column is the gold of the rebirth's required territory, the castle column the gold of the step 10 → 11.`,
+);
+line();
+table(
+	['rebirths done', 'multiplier', 'tiles needed', 'gold of that tile', 'castle 10 → 11 gold'],
+	[0, 5, 6, 7, 8, 9, 10, 11, 12, 15, 20, 30, 50].map((r) => [
+		r,
+		`x${rebirthPriceMultiplier(r).toPrecision(3)}`,
+		REBIRTH.tilesNeeded(r),
+		fmt(calculateTileCost(REBIRTH.tilesNeeded(r), 0, r).gold),
+		fmt(castleUpgradeCost(10, r)?.gold ?? 0),
+	]),
+);
 
 const target = resolve(dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../docs/generated/balance-tables.md');
 mkdirSync(dirname(target), { recursive: true });

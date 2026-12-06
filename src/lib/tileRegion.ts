@@ -71,17 +71,17 @@ export interface RegionQuote {
 }
 
 /**
- * What buying `count` tiles in a row costs, starting when `ownedNow` tiles count for the price (`economyTiles`) and with this Charisma-type discount (percent): the sum of `calculateTileCost(ownedNow + i)` for i = 0..count-1.
+ * What buying `count` tiles in a row costs, starting when `ownedNow` tiles count for the price (`economyTiles`), with this Charisma-type discount (percent) and after `rebirths` rebirths (the price curve): the sum of `calculateTileCost(ownedNow + i)` for i = 0..count-1.
  *
  * @category Economy/Tiles
  * @order 5
  * @formula
- * region(n, k) = sum for i in 0..k-1 of calculateTileCost(n + i, discount)
+ * region(n, k) = sum for i in 0..k-1 of calculateTileCost(n + i, discount, rebirths)
  */
-export const regionQuote = (ownedNow: number, count: number, discountPercent: number): RegionQuote => {
+export const regionQuote = (ownedNow: number, count: number, discountPercent: number, rebirths = 0): RegionQuote => {
 	const bundle: Partial<Resources> = {};
 	for (let i = 0; i < count; i++)
-		for (const [resource, amount] of Object.entries(tileCostAsResources(calculateTileCost(ownedNow + i, discountPercent)))) {
+		for (const [resource, amount] of Object.entries(tileCostAsResources(calculateTileCost(ownedNow + i, discountPercent, rebirths)))) {
 			const key = resource as keyof Resources;
 			bundle[key] = (bundle[key] ?? 0) + (amount ?? 0);
 		}
