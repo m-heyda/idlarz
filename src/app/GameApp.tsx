@@ -21,7 +21,7 @@
  *
  * 1. You start with a castle and the four tiles beside it on an unbounded map, 125 gold and 1,000 gems. Gold, other resources and XP trickle in ({@link BASE_GENERATION_RATES}).
  * 2. Gold (plus wood, stone, coal, food and hide from tile 15 up) buys adjacent tiles ({@link tilePrice}); each becomes a randomly rolled biome ({@link rollBiome}) and adds income. Same-biome neighbours add 25% each.
- * 3. The **castle** is a timed upgrade (level 1-10) that adds a big modifier to every resource, a range bonus on nearby tiles, and a ward from level 7 that keeps monsters out ({@link CASTLE_UPGRADE}).
+ * 3. The **castle** is a timed upgrade (level 1-10, up to 15 with the Castle Expansion Ember upgrade) that adds a big modifier to every resource, a range bonus on nearby tiles, and a ward from level 7 that keeps monsters out ({@link CASTLE_UPGRADE}).
  * 4. The **farm** turns food into animals that make meat and small amounts of eggs, milk and hide ({@link ANIMALS}). The **merchant** buys resources, sells gear and potions, and sells permanent upgrades for gold ({@link MERCHANT_UPGRADES}).
  * 5. **Clicks** on the map and **chests** add active gold ({@link clickGold}, {@link CHEST}). Every level gives attribute points (Strength, Dexterity, Intelligence, Vitality, Charisma) that add income, combat strength, Luck and a tile discount ({@link CHARACTER_STAT_CONFIG}).
  * 6. **Monsters** appear on owned land ({@link advanceBank}). You click one and the server runs the fight ({@link runCombat}); wins pay gold, XP, hide and gear ({@link killIncome}, {@link generateLoot}). Gear comes only from fights, chests and the merchant's shelf.
@@ -32,8 +32,7 @@
  *
  * **Where the numbers live.** Config is data (`src/config/*`, `src/catalog/*`), maths is pure functions next to it (`src/utils/game/*`, `src/lib/*`), the server engine is `src/lib/offline/*` + `src/app/api/*`. The JSDoc points at all of them.
  *
- * **Not in the game yet**: hills, coast and lake monsters; jungle, fields, orchard, blight and battlefield biomes (dev-only entries); the Producer/Extractor/Idol building rework; gambling; achievements, glossary and mastery;
- * paragon levels; rankings and the preview map; landing page and `/play` route; the guided tutorial (built, dark until the new chapter flips); gem sinks. Details: `docs/plan/ROADMAP.md`. Crafting (queue, recipes) exists but is still a first draft: `docs/plan/crafting-v0.md`.
+ * **Not in the game yet**: the Gambling tab and the World Boss button are coming-soon placeholders; the lava biome (rebirth 6), the long-game price curve and endless Ember tails are being built. Everything after the release (world boss, Monument, buff potions, Cap Breaks v2, a second gem shop pass) is in Linear and `docs/plan/ROADMAP.md`.
  *
  * @title The game at a glance
  * @category Overview/The game
