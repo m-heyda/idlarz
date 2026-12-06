@@ -1,5 +1,5 @@
 import type { CombatCommand } from '@/lib/offline/fightTypes';
-import type { ChestReward, RockReply, CraftReply, FightReply, InventoryOp, InventoryReply, RebirthReply, SyncResult } from '@/lib/offline/types';
+import type { ChestReward, RockReply, GambleReply, CraftReply, FightReply, InventoryOp, InventoryReply, RebirthReply, SyncResult } from '@/lib/offline/types';
 import type {
 	CharacterReply,
 	CharacterRequest,
@@ -93,6 +93,10 @@ export const requestChest = (key: string, x: number, y: number): Promise<Reply<C
 /** A batch of `clicks` on the rock on this tile (the server lets in what a person could click, and rolls the drops when the rock breaks). */
 export const requestRock = (key: string, x: number, y: number, clicks: number): Promise<Reply<RockReply>> =>
 	post<RockReply>('/api/rock', { key, x, y, clicks });
+
+/** The Gambling table (IDL-205): with a stake, one roll (one key per roll, repeated on a retry); without, only where the table stands. */
+export const requestGamble = (key: string | null, stake?: number): Promise<Reply<GambleReply>> =>
+	post<GambleReply>('/api/gamble', stake === undefined ? {} : { key, stake });
 
 /** One of the player's own changes to what they carry. The answer is the inventory as it stands, and the gold a sale paid. */
 export const requestInventory = (key: string, op: InventoryOp): Promise<Reply<InventoryReply>> => post<InventoryReply>('/api/inventory', { key, ...op });

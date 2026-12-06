@@ -12,6 +12,7 @@ import { BIOME_YIELD, RESOURCE_CAP, SCALING_CONFIG } from '../../src/config/econ
 import { CASTLE_AREA_BONUS, CASTLE_UPGRADE } from '../../src/config/castle';
 import { REBIRTH } from '../../src/config/rebirth';
 import { LUCK } from '../../src/config/spawns';
+import { GAMBLE } from '../../src/config/gamble';
 import { CRAFT_DISCOUNT_MAX } from '../../src/config/crafting';
 import { PARAGON_CAP_POINTS } from '../../src/config/paragon';
 import { CHARACTER_STAT_CONFIG } from '../../src/config/character';
@@ -68,6 +69,7 @@ const LIVE: Record<string, number> = {
 	'luck.rarityCap': LUCK.rarityCap,
 	'luck.gemCap': LUCK.gem.cap,
 	'luck.goldenCap': LUCK.goldenMonster.cap,
+	'gamble.luckShift': GAMBLE.luckShiftCap,
 	'deed.capPct': DEED_BONUS_CAP_PCT,
 	'skill.exposeCap': SKILL_EXPOSE_CAP_PCT,
 	'craft.discountMax': CRAFT_DISCOUNT_MAX,

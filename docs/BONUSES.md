@@ -135,6 +135,7 @@ rarity      = weights of rare+ x min(1.6, 1 + 0.004 x Luck) x (1 + epicFind%) , 
 |---|---|---|---|---|
 | Luck | FLAT points | CHA + Lucky Charm + Ember Fortune + Golden Age (4/lvl, 15) + gear luck + Swamp Idol + Paragon luck (1.2/pt, 25 pts) | `src/lib/effectiveStats.ts`, `src/lib/cloudSave/summary.ts` | none on points |
 | Luck effects | various | `LUCK`: spawn speed 0.6 %/pt floor <!-- cap:luck.spawnFloor=0.5 -->, rarity <!-- cap:luck.rarityCap=1.6 -->, drop chance 0.2 %/pt, chest gem chance <!-- cap:luck.gemCap=0.15 -->, golden monster <!-- cap:luck.goldenCap=0.1 --> | `src/config/spawns.ts` | as marked |
+| Luck at the Gambling table | chance moved Bust -> Double | `GAMBLE.luckShiftCap` x luck / (luck + `luckHalf` 100), at most <!-- cap:gamble.luckShift=0.015 --> 1.5 %: the expected return stays under 1 (0.95 to 0.98) | `src/config/gamble.ts`, `src/lib/gamble.ts` | hard cap |
 | Gold Find | ADD% | gear `goldFind` + Paragon 0.4 %/pt (25 pts); kills and chests only, not sell prices | `src/lib/loot/kill.ts` | gear part **uncapped** |
 | Kill Rewards | MULT | gear `killRewardPct` (cap 60) + Jungle Idol/Garrison + Paragon 1.5 x sqrt(pts) | `src/lib/cloudSave/summary.ts` | Idol and Paragon part uncapped |
 | Deed milestones | MULT | +1 % each, `DEED_BONUS_CAP_PCT` <!-- cap:deed.capPct=5 --> per stat | `src/catalog/deedMilestones.ts` | |

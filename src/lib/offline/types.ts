@@ -199,6 +199,45 @@ export interface InventoryReply {
 	upgrade?: { id: string; level: number; cost: number };
 }
 
+/** Where the Gambling table stands for the player (IDL-205), in server seconds: the largest stake it takes, when the next roll is allowed, the rolls left today, the odds and the lifetime totals. */
+export interface GambleStatus {
+	/** The largest stake (`gambleStakeCap` of the last accepted save's gold income) */
+	cap: number;
+	/** The next roll is allowed from this server second on (at or before `serverNowSec`: now) */
+	nextAt: number;
+	rollsLeft: number;
+	/** The luck the odds were worked out with, and the expected return of one gold staked */
+	luck: number;
+	ev: number;
+	rolls: number;
+	staked: number;
+	paid: number;
+	jackpots: number;
+	last?: { stake: number; outcome: string; payout: number; at: number };
+}
+
+/**
+ * The answer of POST /api/gamble. A roll (`ok: true` with an outcome) took `stake` and paid `payout` gold (0 on a Bust): the browser adds `payout - stake` to the gold it holds. A look (no stake) or a refusal carries only the status;
+ * a refusal names why (`cooldown`, `daily`, `stake` out of range, `gold` the player cannot plausibly hold).
+ */
+export interface GambleReply {
+	ok: boolean;
+	/** The bag, when the roll put a chest in it and the browser's copy is older */
+	inv?: Inventory;
+	reason?: 'cooldown' | 'daily' | 'stake' | 'gold';
+	outcome?: import('@/config/gamble').GambleOutcome['id'];
+	stake?: number;
+	/** The payout's worth in gold (floor(stake x mult)) */
+	payout?: number;
+	/** The slot machine's three reels, drawn by the server to show the face */
+	reels?: import('@/config/gamble').ReelSymbol[];
+	/** What was paid: gold, or units of one resource, and a Royal chest already in the bag (`inv` carries it) */
+	prize?: import('@/lib/gamble').GamblePrize;
+	status: GambleStatus;
+	serverNowSec: number;
+	gemsTotal: number;
+}
+
 /** The merchant's shelf in an answer: the offers, the server's refresh record and the gold a paid refresh cost (0 for a free one or a plain look). */
 export interface ShelfReply {
 	offers: ItemInstance[];

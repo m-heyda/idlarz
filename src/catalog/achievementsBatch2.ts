@@ -238,13 +238,13 @@ deed(
 deed(
 	'curious',
 	'Just looking',
-	'Peek into the Gambling tab while there is nothing in it.',
+	'Peek into the Gambling tab.',
 	'fun',
 	['secret'],
 	'star_silver',
 	'Some tabs are only there to be opened.',
 	'Open the merchant and look at Gambling.',
-	[{ suffix: '', id: 'curious_gambler', when: { kind: 'curiosity', id: 'gambling_empty' }, text: 'Open the empty Gambling tab.', points: 5 }],
+	[{ suffix: '', id: 'curious_gambler', when: { kind: 'curiosity', id: 'gambling_empty' }, text: 'Open the Gambling tab.', points: 5 }],
 );
 
 export const BATCH2_ACHIEVEMENTS: readonly AchievementDef[] = out.achievements;
