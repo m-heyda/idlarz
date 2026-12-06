@@ -67,6 +67,8 @@ export const conditionProgress = (when: AchievementCondition, f: DeedFacts): { c
 			};
 		case 'emberCoal':
 			return { cur: f.stats.emberCoal, goal: when.min };
+		case 'gamble':
+			return { cur: when.tag === 'rolls' ? (f.stats.gamble?.rolls ?? 0) : (f.stats.gamble?.tally?.[when.tag] ?? 0), goal: when.min };
 		case 'castle':
 			return { cur: f.castleLevel, goal: when.level };
 		case 'rebirths':

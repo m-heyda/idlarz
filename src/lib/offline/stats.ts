@@ -85,7 +85,31 @@ export interface LifetimeStats {
 	skillCores: number;
 	/** What the account knows about its skills (IDL-415): XP, breakthrough stages, unlocks, the loadout and Auto per slot. Lives in the lifetime stats so it survives a rebirth. Additive: absent reads as the old game (Heal and Stun, level 1). */
 	skillbook: Skillbook;
+	/** The Merchant's Gambling table (IDL-205): the roll counter that seeds each sealed roll, the clocks and what was staked and paid. Additive: absent reads as never played. */
+	gamble: GambleRecord | null;
 }
+
+/**
+ * What the server keeps of a player's gambling (IDL-205). The clocks are **server seconds**. `rolls` is a lifetime counter (a rebirth keeps it) that seeds each roll (`sealedRng`, kind `gamble`), so a roll is never repeated or predicted;
+ * `staked` and `paid` are lifetime gold totals (the stake is recorded as spent and the payout as granted, so the gold check of the next save allows exactly that).
+ */
+export interface GambleRecord {
+	rolls: number;
+	/** Server time (s) of the last roll */
+	lastAt: number;
+	/** The server day (UTC) `today` counts, and the rolls on it */
+	day: number;
+	today: number;
+	staked: number;
+	paid: number;
+	jackpots: number;
+	/** Results and prizes counted for the deeds: each face (`bust` ... `jackpot`), `resource` (three of a resource paid in it) and `chest` (a Royal chest from a max-bet Jackpot). Additive: absent reads as none. */
+	tally?: Record<string, number>;
+	/** The last roll, for the table to show after a reload: the stake, the face it landed on and what it paid */
+	last?: { stake: number; outcome: string; payout: number; at: number };
+}
+
+export const emptyGamble = (): GambleRecord => ({ rolls: 0, lastAt: 0, day: 0, today: 0, staked: 0, paid: 0, jackpots: 0 });
 
 /**
  * The merchant's goods shelf as the server keeps it (IDL-121). The clocks are **server seconds**, so the browser cannot move them by lying about its play time. `rolls` is a lifetime counter (a rebirth keeps it) that
@@ -162,6 +186,7 @@ export const emptyStats = (): LifetimeStats => ({
 	skillFragments: 0,
 	skillCores: 0,
 	skillbook: emptySkillbook(),
+	gamble: null,
 });
 
 const num = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
@@ -194,6 +219,23 @@ const shelfOf = (value: unknown): ShelfRecord | null => {
 		paid: Math.floor(num(r.paid)),
 		refresh: { windowAt: num(f.windowAt), freeUsed: Math.floor(num(f.freeUsed)), lastAt: num(f.lastAt), paidAt: num(f.paidAt) },
 		offers,
+	};
+};
+
+const gambleOf = (value: unknown): GambleRecord | null => {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	const r = value as Record<string, unknown>;
+	const l = r.last && typeof r.last === 'object' && !Array.isArray(r.last) ? (r.last as Record<string, unknown>) : null;
+	return {
+		rolls: Math.floor(num(r.rolls)),
+		lastAt: num(r.lastAt),
+		day: Math.floor(num(r.day)),
+		today: Math.floor(num(r.today)),
+		staked: num(r.staked),
+		paid: num(r.paid),
+		jackpots: Math.floor(num(r.jackpots)),
+		...(Object.keys(counts(r.tally)).length > 0 ? { tally: counts(r.tally) } : {}),
+		...(l && typeof l.outcome === 'string' ? { last: { stake: num(l.stake), outcome: l.outcome.slice(0, 20), payout: num(l.payout), at: num(l.at) } } : {}),
 	};
 };
 
@@ -241,6 +283,7 @@ export const readStats = (raw: unknown): LifetimeStats => {
 		skillFragments: Math.floor(num(r.skillFragments)),
 		skillCores: Math.floor(num(r.skillCores)),
 		skillbook: readSkillbook(r.skillbook),
+		gamble: gambleOf(r.gamble),
 	};
 };
 
@@ -274,6 +317,7 @@ export const statsToJson = (s: LifetimeStats): Record<string, unknown> => {
 		skillFragments,
 		skillCores,
 		skillbook,
+		gamble,
 		...rest
 	} = s;
 	return {
@@ -306,6 +350,7 @@ export const statsToJson = (s: LifetimeStats): Record<string, unknown> => {
 		...(skillFragments > 0 ? { skillFragments } : {}),
 		...(skillCores > 0 ? { skillCores } : {}),
 		...(isEmptySkillbook(skillbook) ? {} : { skillbook: skillbookToJson(skillbook) }),
+		...(gamble ? { gamble } : {}),
 	};
 };
 
@@ -346,7 +391,8 @@ export const isEmptyStats = (s: LifetimeStats): boolean =>
 	s.legendaries === 0 &&
 	s.skillFragments === 0 &&
 	s.skillCores === 0 &&
-	isEmptySkillbook(s.skillbook);
+	isEmptySkillbook(s.skillbook) &&
+	s.gamble === null;
 
 /**
  * A kill of monster `type`: counted once, when the server pays it. `ms` (how long the fight lasted) keeps the fastest win per type for the Bestiary, and `flawless` (the hero took no hit) counts

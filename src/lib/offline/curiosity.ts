@@ -21,6 +21,9 @@ export const CURIOSITIES: readonly string[] = [
 /** The podium places (1st, 2nd, 3rd on any Ranking board). Only the server records these, from the Rankings it reads itself, so `visit` does not accept them. Append only. */
 export const RANK_CURIOSITIES: readonly string[] = ['rank_1', 'rank_2', 'rank_3'];
 
+/** The Gambling table's moments (IDL-205): the first roll and the first jackpot. Only the server's gamble step records these (`recordGambleMoment`), so `visit` does not accept them. Append only. */
+export const GAMBLE_CURIOSITIES: readonly string[] = ['gamble_first', 'gamble_jackpot'];
+
 /**
  * Records a curiosity once. An id that is not on the list, or one already recorded, changes nothing (the same ledger comes back).
  *
@@ -44,3 +47,14 @@ export const recordRankPlace = (ledger: Ledger, place: number): Ledger => {
 		? { ...ledger, stats: { ...ledger.stats, curiosity: [...ledger.stats.curiosity, id] } }
 		: ledger;
 };
+
+/**
+ * Records a moment of the Gambling table once (`GAMBLE_CURIOSITIES`): called by the server's gamble step, never from a request body. Other ids change nothing.
+ *
+ * @category Progression/Achievements
+ * @order 8
+ */
+export const recordGambleMoment = (ledger: Ledger, id: string): Ledger =>
+	GAMBLE_CURIOSITIES.includes(id) && !ledger.stats.curiosity.includes(id)
+		? { ...ledger, stats: { ...ledger.stats, curiosity: [...ledger.stats.curiosity, id] } }
+		: ledger;

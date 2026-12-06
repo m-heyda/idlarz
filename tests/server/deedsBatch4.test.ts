@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACHIEVEMENTS, DEEDS, deedById } from '../../src/catalog/achievements';
 import { conditionProgress, conditionHolds, TOTAL_DEED_POINTS, type DeedFacts } from '../../src/lib/deeds';
-import { CURIOSITIES, RANK_CURIOSITIES, recordCuriosity, recordRankPlace } from '../../src/lib/offline/curiosity';
+import { CURIOSITIES, GAMBLE_CURIOSITIES, RANK_CURIOSITIES, recordCuriosity, recordRankPlace } from '../../src/lib/offline/curiosity';
 import { craftedGearAdded } from '../../src/lib/offline/craft';
 import { newLedger } from '../../src/lib/offline/ledger';
 import { emptyStats, isEmptyStats, readStats, recordCraftedRare, statsToJson } from '../../src/lib/offline/stats';
@@ -88,7 +88,7 @@ test('the browser may report the secret events, each once', () => {
 });
 
 test('every curiosity a deed waits for is one the server can record', () => {
-	const known = new Set([...CURIOSITIES, ...RANK_CURIOSITIES]);
+	const known = new Set([...CURIOSITIES, ...RANK_CURIOSITIES, ...GAMBLE_CURIOSITIES]);
 	for (const a of ACHIEVEMENTS) if (a.when.kind === 'curiosity') assert.ok(known.has(a.when.id), `${a.id} waits for ${a.when.id}`);
 });
 
