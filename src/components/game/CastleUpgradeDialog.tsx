@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { FC } from 'react';
 import { CASTLE_UPGRADE } from '@/config/castle';
+import { castleUpgradeCost } from '@/utils/game/costs';
 import { limitOf } from '@/lib/limits';
 import { useGameStore } from '@/stores/gameStore';
 import { formatCompact, formatPercent, formatTime } from '@/utils/formatters';
@@ -33,13 +34,10 @@ const CastleUpgradeDialog: FC = () => {
 	const isNextToMaxLevel = castleLevel >= castleCap - 1;
 
 	// Get the required resources for the next level
-	const nextLevelIndex = castleLevel - 1;
-	const nextLevelCosts = !isMaxLevel && nextLevelIndex < CASTLE_UPGRADE.upgradeCosts.length ? CASTLE_UPGRADE.upgradeCosts[nextLevelIndex] : null;
+	const nextLevelCosts = !isMaxLevel ? (castleUpgradeCost(castleLevel, prestige.rebirths) ?? null) : null;
 
 	// Get the costs for the level after next (for preview)
-	const afterNextLevelIndex = castleLevel;
-	const afterNextLevelCosts =
-		!isNextToMaxLevel && afterNextLevelIndex < CASTLE_UPGRADE.upgradeCosts.length ? CASTLE_UPGRADE.upgradeCosts[afterNextLevelIndex] : null;
+	const afterNextLevelCosts = !isNextToMaxLevel ? (castleUpgradeCost(castleLevel + 1, prestige.rebirths) ?? null) : null;
 
 	// Check if player has enough resources
 	const isUpgrading = !!castleUpgrade;

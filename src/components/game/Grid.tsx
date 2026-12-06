@@ -104,6 +104,7 @@ const Grid: React.FC = () => {
 						state.equipment,
 						paragonBonuses(state.paragonSpent).tileDiscount,
 					),
+					state.prestige.rebirths,
 				),
 			),
 		),

@@ -3,7 +3,7 @@
 
 import { paragonBonuses } from '@/lib/offline/paragon';
 import { CLICK_LADDER, clickGold, RESOURCE_CAP, XP_CAP } from '@/config/economy';
-import { calculateTileCost, canAffordBundle, subtractBundle, tileCostAsResources } from '@/utils/game/costs';
+import { calculateTileCost, canAffordBundle, castleUpgradeCost, subtractBundle, tileCostAsResources } from '@/utils/game/costs';
 import { calculateResourceRates } from '@/utils/game/income';
 import { calculateXpGain } from '@/utils/game/character';
 import { castleUpgradeDuration } from '@/utils/game/castle';
@@ -48,6 +48,7 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 				state.equipment,
 				paragonBonuses(state.paragonSpent).tileDiscount,
 			),
+			state.prestige.rebirths,
 		);
 		const bundle = tileCostAsResources(cost);
 		if (!canAffordBundle(state.resources, bundle)) return false;
@@ -101,6 +102,7 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 					state.equipment,
 					paragonBonuses(state.paragonSpent).tileDiscount,
 				),
+				state.prestige.rebirths,
 			);
 			if (!canAffordBundle(state.resources, tileCostAsResources(cost))) return false;
 
@@ -121,7 +123,7 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 			const cells = regionCells(state.tiles, x, y, size);
 			if (cells.length === 0) return 0;
 			const owned = economyTiles(state.tiles, state.freeTiles);
-			const { bundle } = regionQuote(owned, cells.length, tileDiscountOf(state));
+			const { bundle } = regionQuote(owned, cells.length, tileDiscountOf(state), state.prestige.rebirths);
 			if (!canAffordBundle(state.resources, bundle)) return 0;
 
 			let world = state.tiles;
@@ -165,12 +167,14 @@ export const createEconomySlice = (set: GameSet, get: GameGet) => {
 			if (builderBusy({ castleUpgrade: null, buildingUpgrades: state.buildingUpgrades, builders: builderCount(limitCtx(state)) })) return false;
 
 			const castle = findCastle(state.tiles);
-			if (!castle || !castle.tile.upgradeCost || !castle.tile.level) return false;
+			if (!castle || !castle.tile.level) return false;
 			if (castle.tile.level >= limitOf('castleMaxLevel', { prestige: state.prestige })) return false; // 10, up to 15 with the Castle Expansion
-			if (!canAffordBundle(state.resources, castle.tile.upgradeCost)) return false;
+			// priced here, never from the tile: the Castle Expansion steps follow the rebirth price curve
+			const cost = castleUpgradeCost(castle.tile.level, state.prestige.rebirths);
+			if (!cost || !canAffordBundle(state.resources, cost)) return false;
 
 			set({
-				resources: subtractBundle(state.resources, castle.tile.upgradeCost),
+				resources: subtractBundle(state.resources, cost),
 				castleUpgrade: {
 					toLevel: castle.tile.level + 1,
 					remainingSec: castleUpgradeDuration(

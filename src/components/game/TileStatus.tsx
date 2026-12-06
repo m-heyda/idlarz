@@ -47,7 +47,7 @@ export const TileStatus = memo(
 		const paragonSpent = game((state) => state.paragonSpent);
 		const discount = effectiveTileDiscount(characterStats, prestige, merchantUpgrades, playerClass, equipment, paragonBonuses(paragonSpent).tileDiscount);
 
-		const cost = useMemo(() => calculateTileCost(economyTiles(tiles, freeTiles), discount), [tiles, discount, freeTiles]);
+		const cost = useMemo(() => calculateTileCost(economyTiles(tiles, freeTiles), discount, prestige.rebirths), [tiles, discount, freeTiles, prestige.rebirths]);
 
 		if (isOwned) {
 			const biomeInfo = BIOMES[biome];
