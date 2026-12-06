@@ -212,6 +212,8 @@ export const PROFILES: Record<string, Profile> = {
 	// the long-game probes: twenty rebirths at castle 6 (what an optimiser does past rebirth 10), and ten at castle 8 (is a later rebirth worth more Embers per day than an early one, run after run)
 	'hardcore-rebirth6-x20': { cps: 4, windows: HARDCORE_WINDOWS, rebirthAtCastle: 6, rebirths: 20, localOnly: true },
 	'hardcore-rebirth8-x10': { cps: 4, windows: HARDCORE_WINDOWS, rebirthAtCastle: 8, rebirths: 10, localOnly: true },
+	// the owner's pace over the long game (IDL-277): the human player rebirthing at castle 6 twenty times, the calibration target of the rebirth price curve (4 to 6 days a run)
+	'human-rebirth20': { ...HUMAN_PLAYER, rebirthAtCastle: 6, rebirths: 20, localOnly: true },
 	// the super-hardcore optimisers (`npm run pace:local`): how many Embers a day the best plan can make and when rebirth 10 and a castle 10 on it come
 	'max-r6': { ...MAX_PLAYER, rebirthAtCastle: 6, rebirths: 10 },
 	'max-r8': { ...MAX_PLAYER, rebirthAtCastle: 8, rebirths: 10 },
