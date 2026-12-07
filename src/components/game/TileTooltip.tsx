@@ -1,7 +1,8 @@
 import { buildingDef } from '@/catalog/buildings';
 import { BIOMES } from '@/config/biomes';
 import { biomeBonus, buildingOutput, ownedOfBiome } from '@/lib/buildings';
-import { RESOURCES } from '@/catalog';
+import { RESOURCES, resourceRarity } from '@/catalog';
+import { resourceIconUrl } from './hero/recipeUi';
 import { BuildingTooltip, ChestTooltip, MonsterTooltip, TipLine, Tooltip } from '../../../packages/design-system/src/components/tooltips';
 import { BiomeTooltip } from './BiomeTooltip';
 import { limitOf } from '@/lib/limits';
@@ -117,7 +118,14 @@ const BuildingTile: React.FC<{ id: string; level: number; tile: React.ReactNode 
 	const top = def.kind === 'idol' ? limitOf('idolMaxLevel', growthOpts) : limitOf('buildingMaxLevel', growthOpts);
 	const atTop = level >= top;
 	const hourly = (o: Partial<Resources>) => Object.entries(o).filter(([, amount]) => (amount ?? 0) > 0) as [keyof Resources, number][];
-	const rows = output ? hourly(output).map(([key, amount]) => ({ label: RESOURCES[key].label, value: `+${formatNumber(amount * 3600)}/h` })) : [];
+	const rows = output
+		? hourly(output).map(([key, amount]) => ({
+				label: RESOURCES[key].label,
+				icon: resourceIconUrl(key),
+				tier: resourceRarity(key),
+				value: `+${formatNumber(amount * 3600)}/h`,
+			}))
+		: [];
 	let next: { label: string; value: string; tone?: 'green' | 'red' | 'amber' }[] | undefined;
 	if (!atTop) {
 		const after = idol ? null : buildingOutput(def, level + 1, owned);
@@ -125,6 +133,8 @@ const BuildingTile: React.FC<{ id: string; level: number; tile: React.ReactNode 
 			...(after
 				? hourly(after).map(([key, amount]) => ({
 						label: RESOURCES[key].label,
+						icon: resourceIconUrl(key),
+						tier: resourceRarity(key),
 						value: `+${formatNumber((output?.[key] ?? 0) * 3600)} → +${formatNumber(amount * 3600)}/h`,
 						tone: 'green' as const,
 					}))

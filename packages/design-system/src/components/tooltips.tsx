@@ -14,6 +14,10 @@ export interface TipRow {
 	value: React.ReactNode;
 	/** Colours the whole row */
 	tone?: TipTone;
+	/** A small icon before the label (a resource) */
+	icon?: string;
+	/** The icon's tier colour, a line under it like the cost chips (`resourceRarity` in the game: uncommon, rare, epic, legendary; common has none) */
+	tier?: string;
 }
 type Footer = [React.ReactNode, React.ReactNode];
 
@@ -23,6 +27,7 @@ export const TipRows: React.FC<{ rows: TipRow[] }> = ({ rows }) => (
 		{rows.map((r) => (
 			<div className='ds-tip-row' data-tone={r.tone} key={r.label}>
 				<span>
+					{r.icon ? <img className='ds-tip-mini' src={r.icon} alt='' data-tier={r.tier} /> : null}
 					{r.label}
 					{r.note ? <em className='ds-tip-affix'> {r.note}</em> : null}
 				</span>
@@ -74,6 +79,8 @@ export interface TipCost {
 	text?: string;
 	/** An amber "(-12%)" next to the cost */
 	discount?: string;
+	/** The icon's tier colour, as on {@link TipRow} */
+	tier?: string;
 }
 
 /** A list of costs: green when the player can pay, red when not, with an amber discount note. */
@@ -82,7 +89,7 @@ export const TipCostList: React.FC<{ costs: TipCost[] }> = ({ costs }) => (
 		{costs.map((c) => (
 			<div className='ds-tip-row' key={c.label} data-tone={c.have >= c.cost ? 'green' : 'red'}>
 				<span>
-					{c.icon ? <img className='ds-tip-mini' src={c.icon} alt='' /> : null}
+					{c.icon ? <img className='ds-tip-mini' src={c.icon} alt='' data-tier={c.tier} /> : null}
 					{c.label}
 				</span>
 				<span>
@@ -462,6 +469,8 @@ export interface TileResourceRow {
 	/** What the tile makes itself and the green bonus on top, per second, as shown text */
 	own: string;
 	bonus?: string;
+	/** The icon's tier colour, as on {@link TipRow} */
+	tier?: string;
 }
 
 /**
@@ -491,7 +500,7 @@ export const TileTooltip: React.FC<{
 		{resources?.map((r) => (
 			<div className='ds-tip-row' key={r.name}>
 				<span>
-					<img className='ds-tip-mini' src={r.icon} alt='' />
+					<img className='ds-tip-mini' src={r.icon} alt='' data-tier={r.tier} />
 					{r.name}
 				</span>
 				<span>
