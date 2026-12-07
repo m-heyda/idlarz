@@ -11,8 +11,11 @@ const NARROW_PX = 900;
 const KEEP_VISIBLE_PX = 80;
 /** The smallest a window can be dragged to */
 const MIN_SIZE = { w: 420, h: 260 };
-/** The z-index of the back-most window; the front one is this plus the number of open windows (modal backdrops are above, at 45) */
-const BASE_Z = 40;
+/**
+ * The z-index of the back-most window; the front one is this plus its place in the stack (modal backdrops are above, at 45). One above the map's HUD (the minimap
+ * and highlight bar, the build timers, the castle compass, all at 40): at 40 the minimap, later in the page, covered a window's close button at 1240 px (IDL-408).
+ */
+const BASE_Z = 41;
 /** The height of a window that gives none (the old windows were as tall as their content; the design-system shell has a fixed height) */
 const DEFAULT_HEIGHT = 640;
 
