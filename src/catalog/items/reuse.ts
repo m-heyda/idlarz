@@ -227,7 +227,7 @@ const RESERVE_BASE: ItemDef[] = [
 	reserve('iron_warhammer', 'Iron Warhammer', 'mainHand', 2, { damage: 19 }, 'A square head and a hook for a thumb.', maul),
 	reserve('runed_warhammer', 'Runed Warhammer', 'mainHand', 3, { damage: 30 }, 'Heavy steel with a carved rune.', maul),
 
-	// ---- legendary: named, tier 5. Perks are only drafted in docs/plan/28-reuse-items-and-stats.md until the perk channel exists (IDL-143..149).
+	// ---- legendary: named, tier 5. Each one with a perk in `LEGENDARY_PERKS` below is live (IDL-143..149); one without stays disabled.
 	reserve(
 		'runeforged_titanhammer',
 		'Runeforged Titanhammer',
@@ -370,8 +370,8 @@ const gradeOfIcon = new Map(ITEM_ICONS.flatMap((e) => (e.grade ? [[e.icon, e.gra
 
 /**
  * Reserve items by grade (IDL-224): a base item takes the tag `grade:Gx`, the grade's item level window and rarities, so pools and
- * affixes treat it like a ladder item of its grade. The live grades (G1-G3) are enabled; the rest, and every named item (legendary
- * folder), stay disabled. Ids and icons never change.
+ * affixes treat it like a ladder item of its grade. The live grades (G1-G3) are enabled; the rest stay disabled. A named item (legendary
+ * folder) is live once it has a perk in `LEGENDARY_PERKS`. Ids and icons never change.
  */
 export const RESERVE_ITEMS: ItemDef[] = RESERVE_BASE.map((base) => {
 	// a legendary whose perk is wired is live (IDL-146): the top tier only from bosses (`legendary_top`, one boss each in `BOSS_LOOT`), the rest from chests and rare monster drops (`legendary_weapons`, `MONSTER_LEGENDARY_IDS`)

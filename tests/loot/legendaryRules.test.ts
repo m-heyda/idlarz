@@ -37,10 +37,25 @@ test('the first legendary is guaranteed: a boss with a unique table always gives
 	assert.ok(hits > 0 && hits < 100, `${hits} of 400`);
 });
 
-test('a source without a unique table ignores the guarantee', () => {
-	const bare = Object.keys(BOSS_LOOT).find((b) => BOSS_LOOT[b as keyof typeof BOSS_LOOT].uniques.length === 0)!;
+test('every boss has a unique of its own, and the first legendary is guaranteed from each (IDL-402)', () => {
+	const seen = new Set<string>();
+	for (const [b, def] of Object.entries(BOSS_LOOT)) {
+		assert.equal(def.uniques.length, 1, `${b} has one unique`);
+		assert.ok(!seen.has(def.uniques[0]), `${def.uniques[0]} belongs to one boss only`);
+		seen.add(def.uniques[0]);
+		const level = def.levels.min;
+		for (let seed = 1; seed <= 10; seed++)
+			assert.deepEqual(
+				legendaryIds(generateLoot({ sourceId: bossSourceId(b), level, firstLegendary: true }, mulberry32(seed)).drops),
+				def.uniques,
+				`${b} seed ${seed}`,
+			);
+	}
+});
+
+test('a normal monster ignores the first-legendary guarantee (it has no unique table)', () => {
 	for (let seed = 1; seed <= 20; seed++)
-		assert.deepEqual(legendaryIds(generateLoot({ sourceId: bossSourceId(bare), level: 25, firstLegendary: true }, mulberry32(seed)).drops), []);
+		assert.deepEqual(legendaryIds(generateLoot({ sourceId: 'monster_forest', level: 10, firstLegendary: true }, mulberry32(seed)).drops), []);
 });
 
 test('a unique the player holds never drops again, and the pity stays where it was', () => {
