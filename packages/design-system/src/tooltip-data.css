@@ -71,6 +71,19 @@
 	vertical-align: -2px;
 	image-rendering: pixelated;
 }
+/* a resource's tier colour as a line under its icon, like the cost chips (`data-tier`; common has none) */
+.ds-tip-mini[data-tier='uncommon'] {
+	border-bottom: 2px solid var(--ds-r-uncommon, #55c264);
+}
+.ds-tip-mini[data-tier='rare'] {
+	border-bottom: 2px solid var(--ds-r-rare, #5f86ff);
+}
+.ds-tip-mini[data-tier='epic'] {
+	border-bottom: 2px solid var(--ds-r-epic, #b05cf5);
+}
+.ds-tip-mini[data-tier='legendary'] {
+	border-bottom: 2px solid var(--ds-r-legendary, #f4a93c);
+}
 .ds-tip-primary {
 	font-size: 18px;
 	color: #fff;

@@ -318,7 +318,11 @@ export const verifyTransition = (
 	const trustedAt = before.derived.trustedAt;
 	const frozen: FrozenCheck | null =
 		trustedAt === undefined ? null : { sinceTrustedSec: Math.max(0, (nowMs - trustedAt) / 1000), trustedIdols: trustedIdols ?? {}, gemBuilders };
-	// copies of one Producer or Extractor: the save's own Ember shop levels (`derived.emberCopies`, 1 + its Building Slots levels, themselves paid with Embers the server bounds, `sanitizeSave` / `settleEmbers`) plus the Gem shop's slot, which is the ledger's. A row from before the field allows the Ember shop's most (3).
+	/**
+	 * Copies of one Producer or Extractor: the save's own Ember shop levels (`derived.emberCopies`, 1 + its Building Slots levels) plus the Gem shop's slot, which is the ledger's. A row from before the field allows the Ember shop's most (3).
+	 * Ember purchases have no ledger of their own, and need none: `sanitizeSave` refuses a shop that costs more than the Embers ever earned, and those Embers are the server's (`settleEmbers`, the server-run
+	 * rebirth), clamped before this summary is made. So a Building Slots level the save claims was paid for with real Embers (IDL-411).
+	 */
 	if ((next.derived.maxCopies ?? 0) > Math.min(HARD_LIMITS.buildingCopies, (next.derived.emberCopies ?? 3) + Math.max(0, Math.min(1, gemSlots))))
 		flags.add('building_copies');
 	if (sameRun && castleJumped(before, next, timerSec, frozen)) flags.add('castle_jump');
