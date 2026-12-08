@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { BiomeType, Resources } from '@/types/game';
 import { BIOMES } from '@/config/biomes';
-import { RESOURCES } from '@/catalog';
+import { RESOURCES, resourceRarity } from '@/catalog';
 import { CASTLE_AREA_BONUS } from '@/config/castle';
 import { calculateTileOutput } from '@/utils/game/income';
 import { castleModifier } from '@/utils/game/castle';
@@ -47,7 +47,7 @@ export const BiomeTooltip = memo(({ biome, level, x, y }: { biome: BiomeType; le
 						<div key={resource} className='ds-tip-row'>
 							<span>
 								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img className='ds-tip-mini' src={resourceIconUrl(resource)} alt='' />
+								<img className='ds-tip-mini' src={resourceIconUrl(resource)} alt='' data-tier={resourceRarity(resource)} />
 								{RESOURCES[resource].label}
 							</span>
 							<span>

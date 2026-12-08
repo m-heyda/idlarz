@@ -3,7 +3,7 @@ import { paragonBonuses } from '@/lib/offline/paragon';
 import { BiomeType } from '@/types/game';
 import { formatNumber, tidy } from '@/utils/formatters';
 import { BIOMES } from '@/config/biomes';
-import { RESOURCES } from '@/catalog';
+import { RESOURCES, resourceRarity } from '@/catalog';
 import { Tooltip, TipCostList, TipLine } from '../../../packages/design-system/src/components/tooltips';
 import { resourceIconUrl } from './hero/recipeUi';
 import { calculateTileCost, canAffordBundle, tileCostAsResources } from '@/utils/game/costs';
@@ -68,6 +68,7 @@ export const TileStatus = memo(
 				.map((key) => ({
 					label: RESOURCES[key].label,
 					icon: resourceIconUrl(key),
+					tier: resourceRarity(key),
 					have: resources[key] ?? 0,
 					cost: bundle[key] ?? 0,
 					text: formatNumber(bundle[key] ?? 0),

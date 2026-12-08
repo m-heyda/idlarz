@@ -73,16 +73,17 @@ test('a boss always drops the potions that list it, and a low roll adds a legend
 	assert.equal(lucky.filter(isLegendaryWeapon).length, 1, 'a low roll also wins a legendary weapon');
 });
 
-test('a boss with a unique gives it about 5% of the time (the Great Auroch has none yet)', () => {
+test('a boss gives its unique about 5% of the time', () => {
 	const rng = mulberry32(32);
 	const n = 40000;
 	let legendary = 0;
+	let auroch = 0;
 	for (let i = 0; i < n; i++) {
-		const items = rollKillLoot({ type: 'bossWinterWyrm', level: 30 }, ctx, rng).items;
-		if (items.some(isLegendaryWeapon)) legendary++;
-		assert.equal(rollKillLoot({ type: 'bossGreatAuroch', level: 15 }, ctx, rng).items.some(isLegendaryWeapon), false);
+		if (rollKillLoot({ type: 'bossWinterWyrm', level: 30 }, ctx, rng).items.some(isLegendaryWeapon)) legendary++;
+		if (rollKillLoot({ type: 'bossGreatAuroch', level: 15 }, ctx, rng).items.some(isLegendaryWeapon)) auroch++;
 	}
 	assert.ok(Math.abs(legendary / n - 0.05) < 0.007, `legendary ${legendary / n}`);
+	assert.ok(Math.abs(auroch / n - 0.05) < 0.007, `Great Auroch ${auroch / n}`);
 });
 
 test('the boss also rolls one general item of its own (rolled rarity, at the boss level)', () => {

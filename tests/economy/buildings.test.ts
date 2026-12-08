@@ -704,3 +704,22 @@ test('building_copies: the copies a save may hold follow its own Ember Building 
 		assert.equal(flagsFor(0, 2, 1), false, 'the Gem shop slot is the second copy of a save without Ember levels');
 	});
 });
+
+test('building_copies: Building Slots levels cannot be claimed without the Embers that pay for them (IDL-411)', () => {
+	withBuildings(() => {
+		gameWith('forest', 4, 5);
+		const check = (legacyEarned: number) => {
+			const prestige = { rebirths: 1, legacyPoints: 0, legacyEarned, upgrades: { buildslots: 2 }, shopVersion: 2 };
+			const unpacked = unpackBody(packBody({ ...pickPersisted(api()), prestige }) as never);
+			assert.ok('raw' in unpacked);
+			return sanitizeSave((unpacked as { raw: unknown }).raw);
+		};
+		// both levels cost 80 + 240 Embers; the Embers ever earned are the server's (settleEmbers, the server-run rebirth), so the levels are bounded by them
+		const unpaid = check(100);
+		assert.equal(unpaid.ok, false);
+		if (!unpaid.ok) assert.match(unpaid.reason, /embers do not add up/);
+		const paid = check(320);
+		assert.ok(paid.ok, paid.ok ? '' : paid.reason);
+		if (paid.ok) assert.equal(summarize(paid.state).derived.emberCopies, 3);
+	});
+});

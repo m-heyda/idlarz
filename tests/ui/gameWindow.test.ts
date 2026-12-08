@@ -33,7 +33,7 @@ test('an open window sits at its stored position and default size, in front of t
 	assert.match(out, new RegExp(`top:${DEFAULT_WINDOW_POS.merchant.y}px`));
 	assert.match(out, /width:980px/);
 	assert.match(out, /height:720px/);
-	assert.match(out, /z-index:41/, 'second open window: base 40 + rank 1');
+	assert.match(out, /z-index:42/, 'second open window: base 41 (one above the map HUD) + rank 1');
 	assert.match(out, /data-active="true"/);
 });
 
