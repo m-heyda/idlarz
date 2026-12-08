@@ -279,6 +279,7 @@ Rarity chances are the profile weights normalised over the rarities that pass th
   - bonus `king_potions` from pool `potions_king`
 - **boss_plains level 15** (profile `boss_plains`, item level 15): 33 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_plains level 35** (profile `boss_plains`, item level 35): 32 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
+  - bonus `unique` from pool `boss_unique_plains`, chance 0.05
   - bonus `king_potions` from pool `potions_king`
 - **boss_forest level 20** (profile `boss_forest`, item level 20): 33 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_forest level 40** (profile `boss_forest`, item level 40): 32 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
@@ -294,12 +295,15 @@ Rarity chances are the profile weights normalised over the rarities that pass th
   - bonus `king_potions` from pool `potions_king`
 - **boss_coast level 17** (profile `boss_coast`, item level 17): 33 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_coast level 37** (profile `boss_coast`, item level 37): 32 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
+  - bonus `unique` from pool `boss_unique_coast`, chance 0.05
   - bonus `king_potions` from pool `potions_king`
 - **boss_hills level 22** (profile `boss_hills`, item level 22): 33 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_hills level 42** (profile `boss_hills`, item level 42): 32 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
+  - bonus `unique` from pool `boss_unique_hills`, chance 0.05
   - bonus `king_potions` from pool `potions_king`
 - **boss_lake level 27** (profile `boss_lake`, item level 27): 33 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_lake level 47** (profile `boss_lake`, item level 47): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
+  - bonus `unique` from pool `boss_unique_lake`, chance 0.05
   - bonus `king_potions` from pool `potions_king`
 - **boss_jungle level 38** (profile `boss_jungle`, item level 38): 32 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_jungle level 68** (profile `boss_jungle`, item level 68): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
@@ -311,6 +315,7 @@ Rarity chances are the profile weights normalised over the rarities that pass th
   - bonus `king_potions` from pool `potions_king`
 - **boss_orchard level 54** (profile `boss_orchard`, item level 54): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_orchard level 84** (profile `boss_orchard`, item level 84): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
+  - bonus `unique` from pool `boss_unique_orchard`, chance 0.05
   - bonus `king_potions` from pool `potions_king`
 - **boss_blight level 60** (profile `boss_blight`, item level 60): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_blight level 92** (profile `boss_blight`, item level 92): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
@@ -318,6 +323,7 @@ Rarity chances are the profile weights normalised over the rarities that pass th
   - bonus `king_potions` from pool `potions_king`
 - **boss_battlefield level 53** (profile `boss_battlefield`, item level 53): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_battlefield level 100** (profile `boss_battlefield`, item level 100): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
+  - bonus `unique` from pool `boss_unique_battlefield`, chance 0.05
   - bonus `king_potions` from pool `potions_king`
 - **boss_lava level 54** (profile `boss_lava`, item level 54): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_lava level 100** (profile `boss_lava`, item level 100): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
@@ -330,7 +336,7 @@ Rarity chances are the profile weights normalised over the rarities that pass th
 - **craft level 1** (profile `craft`, item level 1): 33 bases eligible; Common 70.7%, Uncommon 22.2%, Rare 6.1%, Epic 1.0%
 - **craft level 100** (profile `craft`, item level 100): 31 bases eligible; Common 70.7%, Uncommon 22.2%, Rare 6.1%, Epic 1.0%
 
-Pools: `general_equipment`, `equipment_plains`, `equipment_forest`, `equipment_swamp`, `equipment_tundra`, `equipment_coast`, `equipment_hills`, `equipment_lake`, `equipment_jungle`, `equipment_fields`, `equipment_orchard`, `equipment_blight`, `equipment_battlefield`, `equipment_lava`, `equipment_craft`, `legendary_weapons`, `legendary_top`, `monster_legendary`, `boss_general`, `boss_general_plains`, `boss_general_forest`, `boss_general_swamp`, `boss_general_tundra`, `boss_general_coast`, `boss_general_hills`, `boss_general_lake`, `boss_general_jungle`, `boss_general_fields`, `boss_general_orchard`, `boss_general_blight`, `boss_general_battlefield`, `boss_general_lava`, `boss_unique_forest`, `boss_unique_swamp`, `boss_unique_tundra`, `boss_unique_jungle`, `boss_unique_fields`, `boss_unique_blight`, `boss_unique_lava`, `potions_rat`, `potions_king`, `potions_chest`
+Pools: `general_equipment`, `equipment_plains`, `equipment_forest`, `equipment_swamp`, `equipment_tundra`, `equipment_coast`, `equipment_hills`, `equipment_lake`, `equipment_jungle`, `equipment_fields`, `equipment_orchard`, `equipment_blight`, `equipment_battlefield`, `equipment_lava`, `equipment_craft`, `legendary_weapons`, `legendary_top`, `monster_legendary`, `boss_general`, `boss_general_plains`, `boss_general_forest`, `boss_general_swamp`, `boss_general_tundra`, `boss_general_coast`, `boss_general_hills`, `boss_general_lake`, `boss_general_jungle`, `boss_general_fields`, `boss_general_orchard`, `boss_general_blight`, `boss_general_battlefield`, `boss_general_lava`, `boss_unique_plains`, `boss_unique_forest`, `boss_unique_swamp`, `boss_unique_tundra`, `boss_unique_coast`, `boss_unique_hills`, `boss_unique_lake`, `boss_unique_jungle`, `boss_unique_fields`, `boss_unique_orchard`, `boss_unique_blight`, `boss_unique_battlefield`, `boss_unique_lava`, `potions_rat`, `potions_king`, `potions_chest`
 
 ## Merchant stock
 
