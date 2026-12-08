@@ -216,35 +216,40 @@ export const bossSourceId = (biome: string): string => `boss_${biome}`;
  *
  * **Adding a biome's boss (post release):** add the biome to {@link BIOME_LOOT}, its boss to `MONSTERS` with `lootSourceId: bossSourceId(biome)`, and one entry here. **Wiring a set:** fill in `setId`; its pieces must be enabled and have item levels the boss reaches (the validator reports an empty set pool).
  * The sets S1-S3 and Obsidian have no boss yet (their pieces are disabled or out of item level reach), so `setId` is `null` for all four bosses; `PENDING_SETS` in the test lists them so a set cannot be forgotten.
- * The uniques are the three classic legendary weapons, one per boss from the hardest down (Titan Maul from the Winter Wyrm, Emberbrand from the Mire Matriarch, Starfall Bow from the Elder Stag); the Great Auroch has none yet. Chests still drop them too (`basic_chest`, 1.9 %), and so do rare monsters ({@link MONSTER_LEGENDARY_IDS}). The two top-tier legendaries with a live perk each have a boss of their own and no other source (IDL-146): the Dawnbringer Trident from the Jungle's, Reaper's Crescent from the Fields'.
+ * **Every boss has one unique** (IDL-402), each in exactly one boss's pool, rolled at {@link BOSS_UNIQUE_CHANCE} with {@link BOSS_UNIQUE_PITY}, never while held, and guaranteed as the account's first legendary ({@link LEGENDARY_FIRST}):
+ * - the three classic legendary weapons (Titan Maul from the Winter Wyrm, Emberbrand from the Mire Matriarch, Starfall Bow from the Elder Stag);
+ * - six mid-tier legendaries (Frostbloom Fan from the Great Auroch, Tidecaller Axe from the coast, Stormtrident from the hills, Voidrune Blade from the lake, Cinderflight Bow from the orchard, Cindercrescent Glaive from the Cinder Warlord).
+ *   These and the classics also come from chests (`basic_chest`, 1.9 %) and rare monsters ({@link MONSTER_LEGENDARY_IDS});
+ * - the top-tier legendaries with a live perk, which have a boss of their own and no other source (IDL-146, IDL-145, IDL-371): the Dawnbringer Trident from the Jungle's, Reaper's Crescent from the Fields',
+ *   the Runeforged Titanhammer from the Blight's, The Tyrant's Fang from the Magma Tyrant.
  *
  * @category Loot/Config
  * @order 4
  */
 export const BOSS_LOOT: Record<LootBiome, BossLootDef> = {
-	plains: { uniques: [], setId: null, levels: { min: 15, max: 35 } },
+	// IDL-402: every boss has a legendary of its own with the bad-luck protection. The six bosses that had none give a mid-tier legendary from the monster and chest pools (no new art), picked by perk and strength
+	plains: { uniques: ['frostbloom_fan'], setId: null, levels: { min: 15, max: 35 } },
 	forest: { uniques: ['starfall_bow'], setId: null, levels: { min: 20, max: 40 } },
 	swamp: { uniques: ['emberbrand'], setId: null, levels: { min: 25, max: 45 } },
 	tundra: { uniques: ['titan_maul'], setId: null, levels: { min: 30, max: 50 } },
-	// IDL-201: no legendary weapon is left to give, so these three bosses have only the general roll and the potions (uniques and sets wait for IDL-111)
-	coast: { uniques: [], setId: null, levels: { min: 17, max: 37 } },
-	hills: { uniques: [], setId: null, levels: { min: 22, max: 42 } },
-	lake: { uniques: [], setId: null, levels: { min: 27, max: 47 } },
+	coast: { uniques: ['tidecaller_axe'], setId: null, levels: { min: 17, max: 37 } },
+	hills: { uniques: ['stormtrident'], setId: null, levels: { min: 22, max: 42 } },
+	lake: { uniques: ['voidrune_blade'], setId: null, levels: { min: 27, max: 47 } },
 	// IDL-146: the top-tier legendaries with a live perk, one boss each: the Dawnbringer Trident (+25 % income) from the Jungle's boss, Reaper's Crescent (+25 % kill rewards) from the Fields'
 	jungle: { uniques: ['dawnbringer_trident'], setId: null, levels: { min: 38, max: 68 } },
 	fields: { uniques: ['reapers_crescent'], setId: null, levels: { min: 46, max: 76 } },
-	orchard: { uniques: [], setId: null, levels: { min: 54, max: 84 } },
+	orchard: { uniques: ['cinderflight_bow'], setId: null, levels: { min: 54, max: 84 } },
 	// IDL-145: the third top-tier legendary, Runeforged Titanhammer (-25 % build time), from the Blight's boss
 	blight: { uniques: ['runeforged_titanhammer'], setId: null, levels: { min: 60, max: 92 } },
 	// the Cinder Warlord's window starts at 53 since 0.9.14 (he was unbeatable before); the top stays at 100
-	battlefield: { uniques: [], setId: null, levels: { min: 53, max: 100 } },
+	battlefield: { uniques: ['cindercrescent_glaive'], setId: null, levels: { min: 53, max: 100 } },
 	// the Magma Tyrant (rebirth 6, IDL-371): the fourth top-tier legendary, The Tyrant's Fang (ignores 20 % of armor), only from him
 	lava: { uniques: ['tyrants_fang'], setId: null, levels: { min: 54, max: 100 } },
 };
 
 /**
  * What a normal monster very rarely drops (IDL-146, owner 2026-11-07): the mid-tier legendaries whose perk is live, plus the three classics, at {@link MONSTER_LEGENDARY_CHANCE} per kill from monster level
- * {@link MONSTER_LEGENDARY_MIN_LEVEL}. A chest's 1.9 % replace roll draws from the same ids (`legendary_weapons`). The mid-tier items still waiting for a perk (Tidecaller Axe, Amethyst Spire) join when it exists.
+ * {@link MONSTER_LEGENDARY_MIN_LEVEL}. A chest's 1.9 % replace roll draws from the same ids (`legendary_weapons`). Every mid-tier legendary here has its perk (`reuse.ts`); six of them are also a boss's unique ({@link BOSS_LOOT}).
  *
  * @category Loot/Config
  * @order 5

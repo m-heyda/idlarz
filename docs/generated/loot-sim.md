@@ -38,7 +38,7 @@ Config validation: 0 errors, 25 warnings.
 | Monster level 9 | 9 | 0.200 | 76.8% | 16.9% | 6.3% | 0.0% | 0.0% | 0.0% | 9 / 10 / 10 | 0.0% | 0.0000 | 196 |
 | Monster level 15 | 15 | 0.259 | 64.7% | 25.4% | 9.3% | 0.0% | 0.5% | 0.0% | 15 / 16 / 16 | 0.1% | 0.0014 | 58 |
 | Monster level 20 | 20 | 0.312 | 0.0% | 70.1% | 26.1% | 3.3% | 0.6% | 0.0% | 20 / 21 / 21 | 1.2% | 0.0019 | 0 |
-| Boss (plains) level 15 | 15 | 1.000 | 25.1% | 37.4% | 37.5% | 0.0% | 0.0% | 0.0% | 15 / 15 / 15 | 0.0% | 0.0000 | 0 |
+| Boss (plains) level 15 | 15 | 1.049 | 23.9% | 35.7% | 35.7% | 0.0% | 4.7% | 0.0% | 15 / 15 / 15 | 4.9% | 0.0493 | 0 |
 | Boss (forest) level 25 | 25 | 1.050 | 0.0% | 38.1% | 38.3% | 18.9% | 4.7% | 0.0% | 25 / 25 / 25 | 23.8% | 0.0496 | 0 |
 | Boss (swamp) level 35 | 35 | 1.050 | 0.0% | 38.1% | 38.3% | 18.9% | 4.7% | 0.0% | 35 / 35 / 35 | 23.8% | 0.0496 | 0 |
 | Boss (tundra) level 45 | 45 | 1.051 | 0.0% | 0.0% | 63.4% | 31.8% | 4.8% | 0.0% | 45 / 45 / 45 | 36.8% | 0.0505 | 0 |
@@ -52,18 +52,18 @@ Each biome's boss drops from a source of its own (`boss_<biome>`, IDL-44): a gua
 
 | Boss | Level | Owns | Gear / kill | Kills to the drop: mean | p10 | p50 | p90 | Hours at 1 boss / timer (mean) |
 |---|---:|---|---:|---:|---:|---:|---:|---:|
-| boss_plains | 25 | nothing yet | 1.00 | - | - | - | - | - |
+| boss_plains | 25 | Frostbloom Fan | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
 | boss_forest | 30 | Starfall Bow | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
 | boss_swamp | 35 | Emberbrand | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
 | boss_tundra | 40 | Titan Maul | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
-| boss_coast | 27 | nothing yet | 1.00 | - | - | - | - | - |
-| boss_hills | 32 | nothing yet | 1.00 | - | - | - | - | - |
-| boss_lake | 37 | nothing yet | 1.00 | - | - | - | - | - |
+| boss_coast | 27 | Tidecaller Axe | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
+| boss_hills | 32 | Stormtrident | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
+| boss_lake | 37 | Voidrune Blade | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
 | boss_jungle | 58 | Dawnbringer Trident | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
 | boss_fields | 66 | Reaper's Crescent | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
-| boss_orchard | 74 | nothing yet | 1.00 | - | - | - | - | - |
+| boss_orchard | 74 | Cinderflight Bow | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
 | boss_blight | 82 | Runeforged Titanhammer | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
-| boss_battlefield | 90 | nothing yet | 1.00 | - | - | - | - | - |
+| boss_battlefield | 90 | Cindercrescent Glaive | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
 | boss_lava | 90 | The Tyrant's Fang | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
 
 ### A full set from one boss (projection)
@@ -193,18 +193,18 @@ A normal kill drops the chest of its biome's tier with a 2 % chance, a boss alwa
 - **normal_monster_battlefield**: 1-1 roll(s), 0 guaranteed, 12% per roll; rarity weights common 64.2%, uncommon 24.9%, rare 9.3%, epic 1.1%, legendary 0.4%; bonus: rat_potion, monster_legendary
 - **normal_monster_lava**: 1-1 roll(s), 0 guaranteed, 12% per roll; rarity weights common 64.2%, uncommon 24.9%, rare 9.3%, epic 1.1%, legendary 0.4%; bonus: rat_potion, monster_legendary
 - **boss**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
-- **boss_plains**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
+- **boss_plains**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_forest**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_swamp**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_tundra**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
-- **boss_coast**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
-- **boss_hills**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
-- **boss_lake**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
+- **boss_coast**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
+- **boss_hills**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
+- **boss_lake**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_jungle**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_fields**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
-- **boss_orchard**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
+- **boss_orchard**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_blight**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
-- **boss_battlefield**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: king_potions
+- **boss_battlefield**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_lava**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **basic_chest**: 1-1 roll(s), 0 guaranteed, 82% per roll; rarity weights common 62.0%, uncommon 24.0%, rare 9.0%, epic 4.0%, legendary 1.0%; bonus: chest_legendary, chest_potion
 - **craft**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 70.7%, uncommon 22.2%, rare 6.1%, epic 1.0%; bonus: none
