@@ -15,10 +15,12 @@ interface LockRequest {
 	steal: boolean;
 	/** Ask once more after {@link TAB_LOCK_RETRY_MS} when the lock is taken */
 	retry: boolean;
+	/** True once a request of this mount was refused: another tab may have saved since this tab loaded */
+	refused: boolean;
 	/** False once the mount that asked is gone */
 	isCurrent: () => boolean;
-	/** The lock is ours; it is kept until `release` is called */
-	onOwner: (release: () => void) => void;
+	/** The lock is ours; it is kept until `release` is called. `stale` says the save in memory may be older than the stored one */
+	onOwner: (release: () => void, stale: boolean) => void;
 	onBlocked: () => void;
 }
 
@@ -28,15 +30,17 @@ const requestLock = (req: LockRequest): void => {
 			if (!req.isCurrent()) return undefined; // granted to a mount that is gone: let go at once
 			if (!lock) {
 				if (req.retry) {
+					// Another tab may own the game: stop writing (and drop what is pending) while this tab waits to ask again
+					setSavePaused(true);
 					setTimeout(() => {
-						if (req.isCurrent()) requestLock({ ...req, retry: false });
+						if (req.isCurrent()) requestLock({ ...req, retry: false, refused: true });
 					}, TAB_LOCK_RETRY_MS);
 					return undefined;
 				}
 				req.onBlocked();
 				return undefined;
 			}
-			return new Promise<void>((resolve) => req.onOwner(resolve));
+			return new Promise<void>((resolve) => req.onOwner(resolve, req.steal || req.refused));
 		})
 		.catch(() => {
 			// Our lock was stolen by another tab
@@ -54,6 +58,10 @@ const requestLock = (req: LockRequest): void => {
  * granted to a generation that is gone lets go of the lock at once, and a refused request asks once more after {@link TAB_LOCK_RETRY_MS}
  * before the tab shows itself as blocked. Another tab that really holds the lock is still there on the second ask (IDL-408).
  *
+ * Saves are paused from the first refusal on (pending writes dropped), while the status stays 'checking'. A tab that gets the lock
+ * only on the retry, or by taking over, may hold an older game than the stored one (the other tab saved and let go in between):
+ * it reloads the stored save first and resumes writing only once that is done.
+ *
  * @category Architecture/State
  */
 export const useSingleTab = () => {
@@ -70,13 +78,23 @@ export const useSingleTab = () => {
 		requestLock({
 			steal,
 			retry: !steal,
+			refused: false,
 			isCurrent: () => gen === generation.current,
-			onOwner: (resolve) => {
+			onOwner: (resolve, stale) => {
 				release.current = resolve;
-				// The previous owner saved up to a moment ago: continue from its save, not from this stale tab
-				if (steal) void useGameStore.persist.rehydrate();
-				setSavePaused(false);
-				setStatus('owner');
+				const own = () => {
+					if (gen !== generation.current) return; // the mount went away while the save was reloading
+					setSavePaused(false);
+					setStatus('owner');
+				};
+				if (!stale) {
+					own();
+					return;
+				}
+				// The previous owner saved up to a moment ago: continue from its save, not from this stale tab.
+				// Writes stay paused until the stored save is back in memory, or this tab would overwrite it with its old one.
+				setSavePaused(true);
+				void Promise.resolve(useGameStore.persist.rehydrate()).finally(own);
 			},
 			onBlocked: () => {
 				setSavePaused(true);
