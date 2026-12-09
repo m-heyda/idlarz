@@ -1,5 +1,6 @@
-// Suffixes for large numbers: thousand steps from K (the first at 10,000), then M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc (1e33); beyond that scientific
-const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+// Suffixes for large numbers: thousand steps from K (the first at 10,000), then M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc (1e33), Ud, Dd, Td, Qad, Qid, Sxd, Spd, Ocd, Nod and Vg (1e63, the
+// resource cap `RESOURCE_CAP`), so suffix mode never turns scientific below the cap; beyond Vg scientific
+const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg'];
 
 /**
  * How numbers from a million up are written (a Settings choice, `numberNotation`): `suffix` 1.23M, `scientific` 1.23e6, `engineering` 1.23e6 with the exponent a multiple of three (12.3e6). Below a million every mode reads the same.
