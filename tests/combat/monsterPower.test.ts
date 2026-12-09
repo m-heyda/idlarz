@@ -48,3 +48,10 @@ test('a far stronger player gets a bounded push, and still wins safely at the pu
 	const { max } = spawnLevelRange(RAT, 5);
 	assert.ok(winChanceAt(hero, RAT, max + push) >= COMBAT.auto.safeWinChance, 'the pushed top of the window is still a safe win');
 });
+
+test('the push is measured from the top of the window at the tile, so a far tile adds no push on top of its danger levels', () => {
+	const hero = titan();
+	const near = powerPush(hero, RAT, 5);
+	for (let extra = 0; extra <= 20; extra++) assert.ok(powerPush(hero, RAT, 5, 0, extra) <= near, `danger ${extra} never adds push`);
+	assert.equal(powerPush(rookie(), RAT, 1, 0, 3), 0);
+});

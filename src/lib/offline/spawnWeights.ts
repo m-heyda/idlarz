@@ -86,19 +86,20 @@ export const spawnLevelCap = (profile: PlayerProfile, type: MonsterType, castleL
 
 /**
  * Monsters follow player power (IDL-433): how many levels a new normal monster of this type spawns above its usual window for a player far stronger than that window.
- * The surplus is how many levels above the window's top (`spawnLevelRange` max) the player still wins safely (`COMBAT.auto.safeWinChance`); the push is a share of it
+ * The surplus is how many levels above the window's top at that distance (`spawnLevelRange` max plus `distanceBonus`, the danger levels of the tile) the player still wins safely (`COMBAT.auto.safeWinChance`); the push is a share of it
  * (`COMBAT.spawn.powerPushShare`), at most `COMBAT.spawn.powerPushMax` levels, so the monster stays well inside what the player beats safely. 0 for anyone the window
  * still challenges. Bosses keep their window (they come sooner instead, `bossIntervalFor`). The server passes it to `rollSpawnLevel`, which lifts the type's cap by the same amount.
  *
  * @category Monsters/Level scaling
  * @order 6
  * @formula
- * surplus = (highest level won at >= 80 %, searched up to window top + max / share) - window top
+ * top     = window max + the tile's danger levels
+ * surplus = (highest level won at >= 80 %, searched up to top + max / share) - top
  * push    = min(powerPushMax, floor(surplus x powerPushShare))
  */
-export const powerPush = (profile: PlayerProfile, type: MonsterType, castleLevel: number, rebirths = 0): number => {
+export const powerPush = (profile: PlayerProfile, type: MonsterType, castleLevel: number, rebirths = 0, distanceBonus = 0): number => {
 	const { powerPushShare: share, powerPushMax: most } = COMBAT.spawn;
-	const { max } = spawnLevelRange(type, castleLevel, rebirths);
+	const max = spawnLevelRange(type, castleLevel, rebirths).max + Math.max(0, distanceBonus);
 	const top = max + Math.ceil(most / share);
 	const surplus = beatableLevel(profile, type, max + 1, top, COMBAT.auto.safeWinChance) - max;
 	return Math.max(0, Math.min(most, Math.floor(surplus * share)));
