@@ -2,11 +2,11 @@ import { create } from 'zustand';
 import { readJsonPref, writeJsonPref } from '@/lib/uiPrefs';
 
 /**
- * The game's windows: Hero, Merchant, Farm, Crafting, Deeds, Bestiary, Boss, Rankings, the Kingdom overview, the Changelog, the Gem shop, Rebirth (with the Ember shop) and the castle upgrade. Any number can be open at once, each can be dragged,
+ * The game's windows: Hero, Merchant, Farm, Crafting, Deeds, Bestiary, Boss, Rankings, the Kingdom overview, the Changelog, the Glossary, the Gem shop, Rebirth (with the Ember shop) and the castle upgrade. Any number can be open at once, each can be dragged,
  * and the one you click comes to the front (`order` is back to front: the last id is on top). Where a window was left is remembered.
  */
 export type WinId =
-	'equipment' | 'merchant' | 'farm' | 'castle' | 'achievements' | 'bestiary' | 'boss' | 'rankings' | 'kingdom' | 'changelog' | 'gems' | 'rebirth';
+	'equipment' | 'merchant' | 'farm' | 'castle' | 'achievements' | 'bestiary' | 'boss' | 'rankings' | 'kingdom' | 'changelog' | 'glossary' | 'gems' | 'rebirth';
 export const WIN_IDS: readonly WinId[] = [
 	'equipment',
 	'merchant',
@@ -18,6 +18,7 @@ export const WIN_IDS: readonly WinId[] = [
 	'rankings',
 	'kingdom',
 	'changelog',
+	'glossary',
 	'gems',
 	'rebirth',
 ];
@@ -39,6 +40,7 @@ export const DEFAULT_WINDOW_POS: Record<WinId, WinPos> = {
 	rankings: { x: 390, y: 268 },
 	kingdom: { x: 440, y: 120 },
 	changelog: { x: 480, y: 140 },
+	glossary: { x: 420, y: 120 },
 	gems: { x: 260, y: 130 },
 	rebirth: { x: 200, y: 110 },
 };

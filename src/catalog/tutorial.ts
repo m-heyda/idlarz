@@ -132,7 +132,7 @@ const isOpen = (facts: TutorialFacts, id: string) => facts.open.includes(id);
  * - **Focus**: `strict` dims and blurs the whole game with a cut-out around the `data-tutorial` target and blocks every click outside it (the intro and the first two steps); `soft` only dims. A target that is not on screen shows the bubble alone and never blocks the game. **Skip** is on every bubble and ends the starter path (lessons still come); the guide can be switched off in Settings.
  * - **Texts** are one or two sentences with numbers read from the config ({@link buildNumbers}). **Order is data**: a step is inserted between two others by putting it there (the new building system adds its 'build' step that way).
  * - **Progress is per account on the server** (`stats.tutorial` in the ledger: done ids, fired lessons, skipped; no migration) and resets with the ledger at a new chapter. **Starter bundles** are paid once per account by the server when a step is recorded, only if the last accepted save shows the step happened, and counted as `granted` ({@link applyTutorial}). The sim bot receives them at the same events.
- * - The long reference page (`Tutorial.tsx`) stays as the Guide's reference tab until every section has a journal entry.
+ * - The reference for what everything is lives in the Glossary window (`lib/glossary.ts`, generated from the catalogs); the tutorial only teaches.
  *
  * @title The guided tutorial
  * @category Progression/Guided tutorial
