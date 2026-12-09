@@ -82,6 +82,8 @@ export const COMBAT = {
 		bossMinIntervalSec: 1800, // ...never below 30 minutes (rebirth 15 on), before Luck
 		levelsPerRebirth: 4, // every completed rebirth lifts the spawn window and cap of every monster by this many levels (`rebirthLevelBonus`)
 		dangerStep: 8, // a monster that appears this many tiles (Chebyshev) further from the castle spawns one level higher: the frontier is more dangerous than the home land
+		powerPushShare: 0.5, // a normal monster spawns this share of the levels a strong player still beats safely above the window (`powerPush`, IDL-433)...
+		powerPushMax: 6, // ...at most this many levels above the window and the type's cap
 	},
 	// What drops (how often, which rarity and item level) is loot config: src/catalog/lootConfig.ts
 	// A kill pays seconds of income: gold and XP as `rewardSec` x the rate, hide as that x `hideShare` (hide only comes from the farm, so

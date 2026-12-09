@@ -6,7 +6,7 @@ import { MONSTERS } from '@/config/combatConfig';
 import { castleDistance } from '@/lib/distance';
 import { canSpawnOn, rollSpawnLevel, spawnTiles } from '@/lib/monsters';
 import type { PlayerProfile } from '@/lib/offline/fightTypes';
-import { growthCap, pickWeighted, spawnCells, spawnLevelCap, typeWeights } from '@/lib/offline/spawnWeights';
+import { growthCap, pickWeighted, powerPush, spawnCells, spawnLevelCap, typeWeights } from '@/lib/offline/spawnWeights';
 import {
 	monsterTypeOf,
 	rocksOf,
@@ -167,7 +167,9 @@ export const placeTickets = (
 		const spot = free[Math.floor(rollFor('spawnpos', ticket.n)() * free.length) % free.length];
 		taken.add(`${spot.x},${spot.y}`);
 		const cap = informed ? spawnLevelCap(hero, type, castleLevel, rebirths) : Infinity;
-		const spawnLevel = rollSpawnLevel(type, castleLevel, ticket.n, castleDistance(spot), Number.isFinite(cap) ? cap : undefined, rebirths);
+		// a player the whole window cannot challenge meets normal monsters a few levels higher (IDL-433); bosses keep their window
+		const push = informed && ticket.kind === 'normal' && !Number.isFinite(cap) ? powerPush(hero, type, castleLevel, rebirths) : 0;
+		const spawnLevel = rollSpawnLevel(type, castleLevel, ticket.n, castleDistance(spot), Number.isFinite(cap) ? cap : undefined, rebirths, push);
 		const grow = informed ? growthCap(hero, type, spawnLevel) : undefined;
 		return { ...ticket, type, x: spot.x, y: spot.y, spawnLevel, ...(grow !== undefined ? { growCap: grow } : {}) };
 	};
