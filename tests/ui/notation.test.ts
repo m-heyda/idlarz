@@ -2,16 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formatHeaderAmount, formatNumber, parseAmount, setNumberNotation } from '../../src/utils/formatters';
 
-// IDL-130: number notation. Suffixes reach Dc (1e33), and a setting switches the big numbers to scientific or engineering notation; nothing below a million changes.
+// IDL-130: number notation. Suffixes reach Vg (1e63, the resource cap), and a setting switches the big numbers to scientific or engineering notation; nothing below a million changes.
 
-test('suffix notation reaches Sp, Oc, No and Dc before it falls back to e-notation', () => {
+test('suffix notation reaches Sp, Oc, No, Dc and on to Vg (the resource cap) before it falls back to e-notation', () => {
 	setNumberNotation('suffix');
 	assert.equal(formatNumber(1.5e21), '1.5Sx');
 	assert.equal(formatNumber(2.5e24), '2.5Sp');
 	assert.equal(formatNumber(3e27), '3Oc');
 	assert.equal(formatNumber(4e30), '4No');
 	assert.equal(formatNumber(5e33), '5Dc');
-	assert.equal(formatNumber(1e36), '1e36');
+	assert.equal(formatNumber(1e36), '1Ud');
+	assert.equal(formatNumber(2e45), '2Qad');
+	assert.equal(formatNumber(3e60), '3Nod');
+	assert.equal(formatNumber(4e63), '4Vg');
+	assert.equal(formatNumber(1e66), '1e66');
+	assert.equal(parseAmount('2qad'), 2e45);
 	assert.equal(formatHeaderAmount(2.5e24), '2.5Sp');
 	assert.ok(Math.abs(parseAmount('2.5sp')! / 2.5e24 - 1) < 1e-12);
 });

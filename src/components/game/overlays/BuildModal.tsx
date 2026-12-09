@@ -70,7 +70,7 @@ export const IdolInfo: React.FC<{ id: string; remembered: number; buildTimePct?:
 					Upgrade up to level {max} as your castle grows; each level, the first one too, takes a builder (
 					{[0, 1, 2, 3, 4].map((l) => formatTime(buildingUpgradeDuration(l, prestige, buildTimePct, 'idol'))).join(', ')}).
 				</li>
-				<li>The Ember shop&apos;s Idol Mastery raises the cap (coming soon).</li>
+				<li>The Ember shop&apos;s Idol Mastery raises the cap.</li>
 			</ul>
 		</div>
 	);
