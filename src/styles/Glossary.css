@@ -1,0 +1,81 @@
+/* The Glossary window (GlossaryWindow.tsx): a search field over a list of entries, each a name with its icon, label/text lines and an optional paragraph of story */
+.glossary {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.glossary-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.glossary-entry {
+	padding: 8px 10px;
+	border: 1px solid rgba(255, 226, 160, 0.14);
+	border-radius: 4px;
+	background: rgba(0, 0, 0, 0.22);
+}
+.glossary-entry[data-tier='legendary'] {
+	border-color: rgba(244, 169, 60, 0.45);
+}
+.glossary-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 4px;
+}
+.glossary-icon {
+	width: 28px;
+	height: 28px;
+	object-fit: contain;
+	image-rendering: pixelated;
+	padding-bottom: 1px;
+	border-bottom: 2px solid transparent;
+}
+/* a resource's tier colour as a line under its icon, like the cost chips and the tooltips (common has none) */
+.glossary-icon[data-tier='uncommon'] {
+	border-bottom-color: var(--ds-r-uncommon, #55c264);
+}
+.glossary-icon[data-tier='rare'] {
+	border-bottom-color: var(--ds-r-rare, #5f86ff);
+}
+.glossary-icon[data-tier='epic'] {
+	border-bottom-color: var(--ds-r-epic, #b05cf5);
+}
+.glossary-icon[data-tier='legendary'] {
+	border-bottom-color: var(--ds-r-legendary, #f4a93c);
+}
+.glossary-name {
+	margin: 0;
+	font-size: 15px;
+	color: #ffe2a0;
+}
+.glossary-entry[data-tier='legendary'] .glossary-name {
+	color: var(--ds-r-legendary, #f4a93c);
+}
+.glossary-lines {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 2px 12px;
+	margin: 0;
+	font-size: 13px;
+}
+.glossary-lines dt {
+	color: rgba(255, 226, 160, 0.6);
+}
+.glossary-lines dd {
+	margin: 0;
+}
+.glossary-lore {
+	margin: 6px 0 0;
+	font-size: 13px;
+	font-style: italic;
+	color: rgba(255, 255, 255, 0.72);
+}
+.glossary-empty {
+	text-align: center;
+	margin-top: 24px;
+}

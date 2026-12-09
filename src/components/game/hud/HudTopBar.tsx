@@ -95,6 +95,7 @@ const HudTopBar: React.FC = () => {
 	const settingsOpen = useUiStore((state) => state.settingsOpen);
 	const kingdomOpen = useWindowStore((state) => state.order.includes('kingdom'));
 	const changelogOpen = useWindowStore((state) => state.order.includes('changelog'));
+	const glossaryOpen = useWindowStore((state) => state.order.includes('glossary'));
 
 	return (
 		<TopBar
@@ -102,6 +103,12 @@ const HudTopBar: React.FC = () => {
 				<>
 					<GlyphButton glyph='♛' label='Kingdom overview' active={kingdomOpen} onClick={() => useWindowStore.getState().toggleWindow('kingdom')} />
 					<GlyphButton glyph='✎' label='Changelog: what is new' active={changelogOpen} onClick={() => useWindowStore.getState().toggleWindow('changelog')} />
+					<GlyphButton
+						glyph='?'
+						label='Glossary: what everything is'
+						active={glossaryOpen}
+						onClick={() => useWindowStore.getState().toggleWindow('glossary')}
+					/>
 					<GlyphButton
 						glyph='⚙'
 						label='Game menu: settings, save'
