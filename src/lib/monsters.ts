@@ -72,14 +72,17 @@ export const rebirthLevelBonus = (rebirths = 0): number => COMBAT.spawn.levelsPe
  *
  * The level is rolled from a generator seeded by the monster's ticket number only, plus a **danger bonus** of 1 level per 8 tiles of Chebyshev distance from the castle ({@link dangerBonus}, `COMBAT.spawn.dangerStep`).
  * The per-band `dangerOffset` of `DISTANCE_BANDS` is added to it (frontier +1, wilds +2), and every completed rebirth lifts the window and the cap by {@link rebirthLevelBonus} levels.
+ * `push` (optional, IDL-433) lifts the window and the cap by that many more levels for a player far stronger than the window (`powerPush` in offline/spawnWeights.ts, at most `COMBAT.spawn.powerPushMax`);
+ * without it the roll is the one it always was.
  *
  * @category Monsters/Level scaling
  * @order 3
  */
-export const rollSpawnLevel = (type: MonsterType, castleLevel: number, monsterId: number, distance = 0, levelCap?: number, rebirths = 0): number => {
+export const rollSpawnLevel = (type: MonsterType, castleLevel: number, monsterId: number, distance = 0, levelCap?: number, rebirths = 0, push = 0): number => {
 	const { min, max } = spawnLevelRange(type, castleLevel, rebirths);
-	const bonus = dangerBonus(distance) + bandOf(distance).dangerOffset;
-	const cap = MONSTERS[type].spawnWindow.cap + rebirthLevelBonus(rebirths);
+	const lift = Math.max(0, Math.min(COMBAT.spawn.powerPushMax, Math.floor(Number.isFinite(push) ? push : 0)));
+	const bonus = dangerBonus(distance) + bandOf(distance).dangerOffset + lift;
+	const cap = MONSTERS[type].spawnWindow.cap + rebirthLevelBonus(rebirths) + lift;
 	const lo = Math.min(cap, min + bonus);
 	const rolled = randomInt(mulberry32(monsterId * 2654435761 + 17), lo, Math.min(cap, max + bonus));
 	// a weak player's cap pulls the roll down, but never below the bottom of the window (the roll itself is the same with or without a cap)

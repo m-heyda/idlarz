@@ -67,11 +67,11 @@ export const pickWeighted = (weights: readonly number[], roll: number): number =
 	return n - 1;
 };
 
-/** The highest level of this type the player still beats at least as often as not (`COMBAT.auto.minWinChance`), or `from - 1` when not even `from`. */
-const beatableLevel = (profile: PlayerProfile, type: MonsterType, from: number, to: number): number => {
+/** The highest level of this type the player still beats at least `chance` of the time (default `COMBAT.auto.minWinChance`, as often as not), or `from - 1` when not even `from`. */
+const beatableLevel = (profile: PlayerProfile, type: MonsterType, from: number, to: number, chance: number = COMBAT.auto.minWinChance): number => {
 	let best = from - 1;
 	for (let level = from; level <= to; level++) {
-		if (winChanceAt(profile, type, level) < COMBAT.auto.minWinChance) break;
+		if (winChanceAt(profile, type, level) < chance) break;
 		best = level;
 	}
 	return best;
@@ -82,6 +82,27 @@ export const spawnLevelCap = (profile: PlayerProfile, type: MonsterType, castleL
 	const { min, max } = spawnLevelRange(type, castleLevel, rebirths);
 	const best = beatableLevel(profile, type, min, max);
 	return best >= max ? Infinity : best;
+};
+
+/**
+ * Monsters follow player power (IDL-433): how many levels a new normal monster of this type spawns above its usual window for a player far stronger than that window.
+ * The surplus is how many levels above the window's top at that distance (`spawnLevelRange` max plus `distanceBonus`, the danger levels of the tile) the player still wins safely (`COMBAT.auto.safeWinChance`); the push is a share of it
+ * (`COMBAT.spawn.powerPushShare`), at most `COMBAT.spawn.powerPushMax` levels, so the monster stays well inside what the player beats safely. 0 for anyone the window
+ * still challenges. Bosses keep their window (they come sooner instead, `bossIntervalFor`). The server passes it to `rollSpawnLevel`, which lifts the type's cap by the same amount.
+ *
+ * @category Monsters/Level scaling
+ * @order 6
+ * @formula
+ * top     = window max + the tile's danger levels
+ * surplus = (highest level won at >= 80 %, searched up to top + max / share) - top
+ * push    = min(powerPushMax, floor(surplus x powerPushShare))
+ */
+export const powerPush = (profile: PlayerProfile, type: MonsterType, castleLevel: number, rebirths = 0, distanceBonus = 0): number => {
+	const { powerPushShare: share, powerPushMax: most } = COMBAT.spawn;
+	const max = spawnLevelRange(type, castleLevel, rebirths).max + Math.max(0, distanceBonus);
+	const top = max + Math.ceil(most / share);
+	const surplus = beatableLevel(profile, type, max + 1, top, COMBAT.auto.safeWinChance) - max;
+	return Math.max(0, Math.min(most, Math.floor(surplus * share)));
 };
 
 /**

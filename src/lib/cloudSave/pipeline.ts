@@ -66,7 +66,7 @@ import { gemBuildersOf, gemCraftOf } from '@/config/gemShop';
 import type { PrestigeState } from '@/types/game';
 import { calculateLevel, reconcileCharacter } from '@/utils/game/character';
 import { restoreMerchantLevels, sameRunAs, trustedEconomy } from './trustedEconomy';
-import { FORGED_GOLD_FLAGS, FORGED_LAND_FLAGS, VERIFY, verifyTransition, type SaveFlag, type Snapshot } from './verify';
+import { FORGED_GOLD_FLAGS, FORGED_LAND_FLAGS, VERIFY, mapBiomeFlags, verifyTransition, type SaveFlag, type Snapshot } from './verify';
 
 /** Accepted saves are copied into the history when this long passed since the last copy (not every N revisions: event saves make the revision count race ahead of the clock). */
 export const HISTORY_EVERY_MS = 30 * 60_000;
@@ -412,6 +412,7 @@ export const acceptSave = async (
 	if (ledger && gemsClaimed > ledger.gems + ledger.gemShop.spentSinceSave) flags.push('gems_increase');
 	if (emberVerdict.clamped) flags.push('ember_jump');
 	if (discoveryVerdict.illegal.length > 0) flags.push('discovered_illegal');
+	flags.push(...mapBiomeFlags(state.tiles, state.prestige.rebirths, newGame ? [] : (previous?.summary.derived.deedWorld?.biomes ?? [])));
 	const worth = checkNetWorth(state, summary, ledger?.granted);
 	if (worth.exceeds) flags.push('networth_exceeds');
 

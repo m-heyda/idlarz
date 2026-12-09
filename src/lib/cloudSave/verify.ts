@@ -1,11 +1,14 @@
+import { BIOME_RULES } from '@/config/biomeRules';
 import { BUILDINGS_FLAG, IDOL_RULES } from '@/config/buildings';
 import { CASTLE_UPGRADE } from '@/config/castle';
 import { HARD_LIMITS } from '@/config/limits';
 import { shortestUpgradeSec } from '@/lib/buildings';
+import { castleDistance } from '@/lib/distance';
 import { idolDef } from '@/catalog/idols';
 import { MERCHANT_RESOURCE_PRICES, MERCHANT_UPGRADES } from '@/config/merchant';
 import type { GrantTotals } from '@/lib/offline/ledger';
 import type { BuildingUpgradeState, Resources } from '@/types/game';
+import { forEachOwned, type World } from '@/utils/world';
 import { derivedJobs, type SaveSummary } from './summary';
 import { settleXp } from './xpModel';
 
@@ -66,6 +69,8 @@ export type SaveFlag =
 	| 'timer_jump'
 	| 'building_copies'
 	| 'discovered_illegal'
+	| 'biome_locked'
+	| 'biome_too_near'
 	| 'ember_jump';
 
 /**
@@ -88,6 +93,8 @@ export type FlagDecision = 'flag' | 'clamp';
  * - `timer_jump`: a building level or timer faster than real time (the building system, off unless `BUILDINGS_FLAG` is on): the same rule as `castle_jump`, with the buildings sharing the castle's builder. A new building is level 1; every later level needs a running upgrade whose timer the real time between the saves covers.
  * - `building_copies`: one Producer or Extractor stands more often than the save's own Ember Building Slots levels (1 + the level) and the ledger's Gem shop slot allow. It only records.
  * - `discovered_illegal`: the save's `discovered` list names a biome that neither its map, the previous save's map nor the stored list holds. The server stores the list without it.
+ * - `biome_locked`: the map owns a tile of a biome the save's rebirth count has not opened (`BIOME_RULES.unlockAfterRebirths`; the map resets on a rebirth, so a run only ever rolls its own). `biome_too_near`: the map owns a tile
+ *   nearer the castle than its biome's `BIOME_RULES.minCastleDistance`, for a biome the previous save's map did not hold (a map rolled before the distance rules keeps its old tiles unflagged). Both only record ({@link mapBiomeFlags}).
  * - `castle_jump`: castle level or timer faster than real time. It only records: a browser left open or asleep, an auto-clicker or a late save trips it in normal play, and a forged level's cost is what `networth_exceeds` clamps. A baseline frozen by the net-worth check keeps its timer running on the server clock ({@link trustedEconomy}) and is believed again once the real time covers the claim (`believableAfterFreeze`). `ember_jump`: Embers above what the last save's castle and land can pay ({@link EMBER_MODEL}).
  *
  * No flag refuses a save, and none takes an account out of the rankings. A structurally invalid save is refused earlier, by `sanitizeSave`.
@@ -108,6 +115,8 @@ export const FLAG_POLICY: Readonly<Record<SaveFlag, FlagDecision>> = {
 	timer_jump: 'flag',
 	building_copies: 'flag', // more copies of a Producer or Extractor than the save's Ember Building Slots and the ledger's Gem slot allow: recorded only
 	discovered_illegal: 'flag', // a discovered biome that neither the map, the previous save nor the stored list explains: left out of the stored list ({@link settleDiscovered}), recorded
+	biome_locked: 'flag', // a tile of a biome the rebirth count has not opened: recorded only (the tile's output is what `networth_exceeds` judges)
+	biome_too_near: 'flag', // a tile nearer the castle than its biome may roll: recorded only
 	ember_jump: 'clamp',
 };
 
@@ -273,6 +282,26 @@ const goldWorthRate = (summary: SaveSummary): number => {
 	for (const [key, price] of Object.entries(MERCHANT_RESOURCE_PRICES) as [keyof Resources, number][])
 		perSec += (summary.rates[key] ?? 0) * price * VERIFY.sellBonusMax;
 	return perSec;
+};
+
+/**
+ * The biome rules of the map, checked tile by tile (IDL-434): a purchase rolls its biome on the server's rules ({@link biomeVerdicts}), so an owned tile of a biome the run's rebirth count has not opened (`biome_locked`),
+ * or nearer the castle than its biome's minimum distance (`biome_too_near`), is a map the game could not have rolled. The distance check skips the biomes in `previousBiomes` (the previous save's map), so a map
+ * rolled before the distance rules existed is not flagged on every save; a first save is judged in full. Pure; flags only ({@link FLAG_POLICY}).
+ *
+ * @category Saves & Server/Accepting a save
+ * @order 8
+ */
+export const mapBiomeFlags = (tiles: World, rebirths: number, previousBiomes: readonly string[] = []): SaveFlag[] => {
+	let locked = false;
+	let tooNear = false;
+	forEachOwned(tiles, (tile, x, y) => {
+		const biome = tile.biome;
+		if ((BIOME_RULES.unlockAfterRebirths[biome] ?? 0) > rebirths) locked = true;
+		const min = BIOME_RULES.minCastleDistance[biome];
+		if (min !== undefined && !previousBiomes.includes(biome) && castleDistance({ x, y }) < min) tooNear = true;
+	});
+	return [...(locked ? (['biome_locked'] as const) : []), ...(tooNear ? (['biome_too_near'] as const) : [])];
 };
 
 /**

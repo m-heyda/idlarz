@@ -186,8 +186,8 @@ export const RESOURCES = {
 		emoji: '💎',
 		label: 'Gems',
 		description: 'Rare gems. Everyone starts with a purse of them.',
-		usedFor: 'Upgrades (coming soon). They are never lost by a rebirth.',
-		source: 'Your starting purse; more ways to earn them are coming.',
+		usedFor: 'The Gem shop: class and name changes, respecs, name colours, castle skins and permanent upgrades. They are never lost by a rebirth.',
+		source: 'Your starting purse, the daily bonus, Bestiary mastery tiers and biome goals, and some deeds.',
 		color: '#7fd8ff',
 	},
 	// The rebirth currency (not in Resources: it lives in the prestige state, saved as prestige.legacyPoints / legacyEarned)

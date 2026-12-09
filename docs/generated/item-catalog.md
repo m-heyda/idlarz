@@ -357,7 +357,7 @@ Pools: `general_equipment`, `equipment_plains`, `equipment_forest`, `equipment_s
 | `milk` | Milk | 3 | Cows on the farm. Cannot be bought. |
 | `hide` | Hide | 2 | Pigs on the farm, and the monsters you beat. Cannot be bought. |
 | `xp` | XP |  | The castle, buying tiles and your stats. |
-| `gems` | Gems |  | Your starting purse; more ways to earn them are coming. |
+| `gems` | Gems |  | Your starting purse, the daily bonus, Bestiary mastery tiers and biome goals, and some deeds. |
 | `embers` | Embers |  | Rebirthing from castle level 6: the higher your castle and land, the more you get. |
 | `herbs` | Herbs | 5 | The Herb Garden on a plains tile. Sells to the merchant (he does not sell it back). |
 | `sap` | Sap | 5 | The Sap Tapper on a forest tile. Sells to the merchant (he does not sell it back). |
