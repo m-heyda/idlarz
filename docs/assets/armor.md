@@ -224,19 +224,19 @@ Head, shoulder, chest, hands, legs, feet, cape and belt icons, by grade.
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_sunhoney_vestments` | <img src="../../public/pixel/items/chest/sunhoney_vestments.png" width="96" alt="art_sunhoney_vestments"> | 64x64 | planned | sunhoney_vestments | `pixel/items/chest/sunhoney_vestments.png` |
+| `art_sunhoney_vestments` | <img src="../../public/pixel/items/chest/sunhoney_vestments.png" width="96" alt="art_sunhoney_vestments"> | 64x64 | used | sunhoney_vestments | `pixel/items/chest/sunhoney_vestments.png` |
 
 ## chest S2
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_ashen_plate` | <img src="../../public/pixel/items/chest/ashen_plate.png" width="96" alt="art_ashen_plate"> | 64x64 | planned | ashen_plate | `pixel/items/chest/ashen_plate.png` |
+| `art_ashen_plate` | <img src="../../public/pixel/items/chest/ashen_plate.png" width="96" alt="art_ashen_plate"> | 64x64 | used | ashen_plate | `pixel/items/chest/ashen_plate.png` |
 
 ## chest S3
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_blightbound_robe` | <img src="../../public/pixel/items/chest/blightbound_robe.png" width="96" alt="art_blightbound_robe"> | 64x64 | planned | blightbound_robe | `pixel/items/chest/blightbound_robe.png` |
+| `art_blightbound_robe` | <img src="../../public/pixel/items/chest/blightbound_robe.png" width="96" alt="art_blightbound_robe"> | 64x64 | used | blightbound_robe | `pixel/items/chest/blightbound_robe.png` |
 
 ## cut-outs: cape (pixel)
 
@@ -422,19 +422,19 @@ Head, shoulder, chest, hands, legs, feet, cape and belt icons, by grade.
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_sunhoney_gloves` | <img src="../../public/pixel/items/hands/sunhoney_gloves.png" width="96" alt="art_sunhoney_gloves"> | 64x64 | planned | sunhoney_gloves | `pixel/items/hands/sunhoney_gloves.png` |
+| `art_sunhoney_gloves` | <img src="../../public/pixel/items/hands/sunhoney_gloves.png" width="96" alt="art_sunhoney_gloves"> | 64x64 | used | sunhoney_gloves | `pixel/items/hands/sunhoney_gloves.png` |
 
 ## hands S2
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_warlords_gauntlets` | <img src="../../public/pixel/items/hands/warlords_gauntlets.png" width="96" alt="art_warlords_gauntlets"> | 64x64 | planned | warlords_gauntlets | `pixel/items/hands/warlords_gauntlets.png` |
+| `art_warlords_gauntlets` | <img src="../../public/pixel/items/hands/warlords_gauntlets.png" width="96" alt="art_warlords_gauntlets"> | 64x64 | used | warlords_gauntlets | `pixel/items/hands/warlords_gauntlets.png` |
 
 ## hands S3
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_shroud_claws` | <img src="../../public/pixel/items/hands/shroud_claws.png" width="96" alt="art_shroud_claws"> | 64x64 | planned | shroud_claws | `pixel/items/hands/shroud_claws.png` |
+| `art_shroud_claws` | <img src="../../public/pixel/items/hands/shroud_claws.png" width="96" alt="art_shroud_claws"> | 64x64 | used | shroud_claws | `pixel/items/hands/shroud_claws.png` |
 
 ## head
 
@@ -506,19 +506,19 @@ Head, shoulder, chest, hands, legs, feet, cape and belt icons, by grade.
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_sunhoney_crown` | <img src="../../public/pixel/items/head/sunhoney_crown.png" width="96" alt="art_sunhoney_crown"> | 64x64 | planned | sunhoney_crown | `pixel/items/head/sunhoney_crown.png` |
+| `art_sunhoney_crown` | <img src="../../public/pixel/items/head/sunhoney_crown.png" width="96" alt="art_sunhoney_crown"> | 64x64 | used | sunhoney_crown | `pixel/items/head/sunhoney_crown.png` |
 
 ## head S2
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_ashen_warlords_visor` | <img src="../../public/pixel/items/head/ashen_warlords_visor.png" width="96" alt="art_ashen_warlords_visor"> | 64x64 | planned | ashen_warlords_visor | `pixel/items/head/ashen_warlords_visor.png` |
+| `art_ashen_warlords_visor` | <img src="../../public/pixel/items/head/ashen_warlords_visor.png" width="96" alt="art_ashen_warlords_visor"> | 64x64 | used | ashen_warlords_visor | `pixel/items/head/ashen_warlords_visor.png` |
 
 ## head S3
 
 | Name | Picture | Size | Status | Used by | Source file |
 | --- | --- | --- | --- | --- | --- |
-| `art_blightbound_cowl` | <img src="../../public/pixel/items/head/blightbound_cowl.png" width="96" alt="art_blightbound_cowl"> | 64x64 | planned | blightbound_cowl | `pixel/items/head/blightbound_cowl.png` |
+| `art_blightbound_cowl` | <img src="../../public/pixel/items/head/blightbound_cowl.png" width="96" alt="art_blightbound_cowl"> | 64x64 | used | blightbound_cowl | `pixel/items/head/blightbound_cowl.png` |
 
 ## legs
 

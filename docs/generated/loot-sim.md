@@ -59,20 +59,23 @@ Each biome's boss drops from a source of its own (`boss_<biome>`, IDL-44): a gua
 | boss_coast | 27 | Tidecaller Axe | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
 | boss_hills | 32 | Stormtrident | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
 | boss_lake | 37 | Voidrune Blade | 1.00 | 9.7 | 2 | 8 | 18 | 14 |
-| boss_jungle | 58 | Dawnbringer Trident | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
-| boss_fields | 66 | Reaper's Crescent | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
+| boss_jungle | 58 | Dawnbringer Trident | 1.50 | 9.7 | 2 | 8 | 19 | 15 |
+| boss_fields | 66 | Reaper's Crescent | 1.50 | 9.7 | 2 | 8 | 19 | 15 |
 | boss_orchard | 74 | Cinderflight Bow | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
-| boss_blight | 82 | Runeforged Titanhammer | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
-| boss_battlefield | 90 | Cindercrescent Glaive | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
+| boss_blight | 82 | Runeforged Titanhammer | 1.50 | 9.7 | 2 | 8 | 19 | 15 |
+| boss_battlefield | 90 | Cindercrescent Glaive | 1.50 | 9.7 | 2 | 8 | 19 | 15 |
 | boss_lava | 90 | The Tyrant's Fang | 1.00 | 9.7 | 2 | 8 | 19 | 15 |
 
-### A full set from one boss (projection)
+### A full set from its boss
 
-No set of the four biomes has live pieces yet (`BOSS_LOOT[biome].setId` is null for all of them, the Obsidian set is out of item level reach and S1-S3 are disabled), so this is a projection on a copy of the data: the tundra boss owns Blightbound with its pieces made reachable. The set table triggers 50 % per kill, +15 % per miss up to +50 %, and gives one piece, missing pieces first (the player's bag and gear count as owned). Kills are bosses killed until the whole set is owned.
+Each set has one boss (`BOSS_LOOT[biome].setId`): Obsidian the Jungle's (it also still drops from monsters and chests, so a real player gets it sooner), Sunhoney the Fields', Blightbound the Blight's, Ashen Warlord the Battlefield's. The set table triggers 50 % per kill, +15 % per miss up to +50 %, and gives one piece, missing pieces first (the player's bag and gear count as owned), at the boss's level (the Jungle's at least item level 55). "Every piece" is every distinct piece of the set; "wearable" is one piece for every slot the set has, two of the ring (14 for S1-S3, 13 for Obsidian, whose weapons are not set pieces); the set table treats a ring as missing until two are owned. Boss level: the middle of its window.
 
-| Pieces | Kills for the whole set: mean | p10 | p50 | p90 | Hours at 1 boss / timer (mean) | Hours (p90) |
-|---:|---:|---:|---:|---:|---:|---:|
-| 13 | 22.2 | 18 | 22 | 26 | 33 | 39 |
+| Boss | Set | Level | Pieces | Every piece: mean | p10 | p50 | p90 | Wearable: mean | p90 | Hours at 1 boss / timer (wearable, mean) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| boss_jungle | obsidian | 53 | 12 | 21.8 | 18 | 22 | 26 | 22.3 | 26 | 33 |
+| boss_fields | sunhoney | 61 | 13 | 23.7 | 20 | 24 | 28 | 23.9 | 28 | 36 |
+| boss_blight | blightbound | 76 | 13 | 23.7 | 20 | 24 | 28 | 23.9 | 28 | 36 |
+| boss_battlefield | ashen_warlord | 77 | 13 | 23.7 | 20 | 24 | 28 | 23.9 | 28 | 36 |
 
 ## Per biome
 
@@ -200,11 +203,11 @@ A normal kill drops the chest of its biome's tier with a 2 % chance, a boss alwa
 - **boss_coast**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_hills**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **boss_lake**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
-- **boss_jungle**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
-- **boss_fields**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
+- **boss_jungle**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, set, king_potions
+- **boss_fields**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, set, king_potions
 - **boss_orchard**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
-- **boss_blight**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
-- **boss_battlefield**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
+- **boss_blight**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, set, king_potions
+- **boss_battlefield**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, set, king_potions
 - **boss_lava**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 20.0%, uncommon 30.0%, rare 30.0%, epic 15.0%, legendary 5.0%; bonus: unique, king_potions
 - **basic_chest**: 1-1 roll(s), 0 guaranteed, 82% per roll; rarity weights common 62.0%, uncommon 24.0%, rare 9.0%, epic 4.0%, legendary 1.0%; bonus: chest_legendary, chest_potion
 - **craft**: 1-1 roll(s), 1 guaranteed, 100% per roll; rarity weights common 70.7%, uncommon 22.2%, rare 6.1%, epic 1.0%; bonus: none

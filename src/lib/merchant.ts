@@ -1,4 +1,4 @@
-import { GRADES, GRADE_INFO, gradeOfItem, type Grade } from '@/catalog/items/grades';
+import { GRADES, GRADE_INFO, SET_REFERENCE_GRADE, gradeOfItem, isSetGrade, type Grade } from '@/catalog/items/grades';
 import { ITEM_CATALOG } from '@/catalog';
 import { MERCHANT_GOODS } from '@/config/merchant';
 import { LOOT_SOURCES } from '@/catalog/lootConfig';
@@ -73,7 +73,7 @@ export const afterRefresh = (refresh: MerchantRefresh, playSeconds: number, free
 
 /**
  * The best ladder grade the player wears (G1 with nothing worn, or only pieces outside the ladder). The shelf never sells above it:
- * the next grade stays a reward for fights and chests until the player has worn the one before it (IDL-48).
+ * the next grade stays a reward for fights and chests until the player has worn the one before it (IDL-48). A piece of a special set counts as its reference row (`SET_REFERENCE_GRADE`, G6), so a boss's set never opens the shelf above that.
  *
  * @category Economy/Merchant
  * @order 11
@@ -81,7 +81,8 @@ export const afterRefresh = (refresh: MerchantRefresh, playSeconds: number, free
 export const bestWornGrade = (equipment: Equipment): Grade => {
 	let best = 0;
 	for (const item of Object.values(equipment)) {
-		const grade = item ? gradeOfItem(ITEM_CATALOG[item.base] ?? {}) : undefined;
+		const worn = item ? gradeOfItem(ITEM_CATALOG[item.base] ?? {}) : undefined;
+		const grade = worn && isSetGrade(worn) ? SET_REFERENCE_GRADE : worn;
 		if (grade) best = Math.max(best, GRADES.indexOf(grade));
 	}
 	return GRADES[best];
