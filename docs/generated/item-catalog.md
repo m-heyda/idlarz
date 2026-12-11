@@ -63,7 +63,7 @@ Pieces: obsidian_aegis, obsidian_helm, obsidian_pauldrons, obsidian_cuirass, obs
 
 ### Sunhoney Raiment (14 slots)
 
-The economy set: income, XP, kill rewards, away time and gold find, with no defence at all.
+The economy set: income, XP, kill rewards, away time and gold find, and no defence in its bonus.
 
 | Pieces worn | Bonus | Total so far |
 |---|---|---|
@@ -77,21 +77,21 @@ Pieces: sunhoney_crown, sunhoney_shawl, sunhoney_vestments, sunhoney_gloves, sun
 
 ### Ashen Warlord (14 slots)
 
-The combat plate: percent damage and HP, armor, crits and a slow regeneration.
+The combat plate: percent damage and HP, thorns, crits and a slow regeneration.
 
 | Pieces worn | Bonus | Total so far |
 |---|---|---|
-| 3 | +6% Damage, +6 Armor | +6 Armor, +6% Damage |
-| 6 | +10% Max HP, +4% Crit Chance | +6 Armor, +4% Crit Chance, +6% Damage, +10% Max HP |
-| 9 | +12% Damage, +8 Armor, +2.0/s HP Regen | +14 Armor, +4% Crit Chance, +2.0/s HP Regen, +18% Damage, +10% Max HP |
-| 12 | +10% Damage, +8% Max HP, +4% Crit Chance, +6 Armor | +20 Armor, +8% Crit Chance, +2.0/s HP Regen, +28% Damage, +18% Max HP |
-| 14 | +10% Damage, +7% Max HP, +4% Crit Chance, +2.0/s HP Regen, +10% Kill Rewards, +4 Armor | +24 Armor, +12% Crit Chance, +4.0/s HP Regen, +38% Damage, +25% Max HP, +10% Kill Rewards |
+| 3 | +6% Damage, +3% Thorns | +3% Thorns, +6% Damage |
+| 6 | +10% Max HP, +4% Crit Chance | +4% Crit Chance, +3% Thorns, +6% Damage, +10% Max HP |
+| 9 | +12% Damage, +4% Thorns, +2.0/s HP Regen | +4% Crit Chance, +2.0/s HP Regen, +7% Thorns, +18% Damage, +10% Max HP |
+| 12 | +10% Damage, +8% Max HP, +4% Crit Chance, +3% Thorns | +8% Crit Chance, +2.0/s HP Regen, +10% Thorns, +28% Damage, +18% Max HP |
+| 14 | +10% Damage, +7% Max HP, +4% Crit Chance, +2.0/s HP Regen, +10% Kill Rewards, +2% Thorns | +12% Crit Chance, +4.0/s HP Regen, +12% Thorns, +38% Damage, +25% Max HP, +10% Kill Rewards |
 
 Pieces: ashen_warlords_visor, warlords_bulwark, ashen_plate, warlords_gauntlets, warlords_cuisses, warlords_sabatons, medal_of_the_fallen, warlords_banner_cloak, warlords_signet, war_medal_charm, warden_plate_belt, ashen_warlords_greataxe, ashen_tower_shield
 
 ### Blightbound (14 slots)
 
-The caster and leech set: the strongest raw power, fragile (no armor, no max HP).
+The caster and leech set: the strongest raw power, fragile (half the armor and max HP of other pieces).
 
 | Pieces worn | Bonus | Total so far |
 |---|---|---|
@@ -121,45 +121,45 @@ Gear is authored at the start of its item level window; bases roll their rarity,
 | Obsidian Ring | `obsidian_ring` | accessory | 3 | base | 8-100 | +6 Max HP, +1.5% Crit Chance |  | general pool |
 | Obsidian Charm | `obsidian_charm` | accessory | 3 | base | 8-100 | +1 Armor, +7 Max HP, +1% Super Crit |  | general pool |
 | Obsidian Belt | `obsidian_belt` | accessory | 3 | base | 55-100 | +7 Armor, +13 Max HP |  | general pool |
-| Sunhoney Crown | `sunhoney_crown` | armor | 5 | base | 100-100 | +1281 Armor, +1281 Max HP, +6.6 s Boss Time |  | general pool |
-| Sunhoney Shawl | `sunhoney_shawl` | armor | 5 | base | 100-100 | +1050 Armor, +1050 Max HP, +6.6 s Boss Time |  | general pool |
-| Sunhoney Vestments | `sunhoney_vestments` | armor | 5 | base | 100-100 | +2121 Armor, +2541 Max HP, +8.8% Build Speed |  | general pool |
-| Sunhoney Gloves | `sunhoney_gloves` | armor | 5 | base | 100-100 | +630 Armor, +630 Max HP, +7.68% Crit Chance, +6.6% Build Speed, +11.0% Farm Yield |  | general pool |
-| Sunhoney Skirt | `sunhoney_skirt` | armor | 5 | base | 100-100 | +1491 Armor, +1680 Max HP |  | general pool |
-| Sunhoney Slippers | `sunhoney_slippers` | armor | 5 | base | 100-100 | +840 Armor, +840 Max HP |  | general pool |
-| Honeydrop Amulet | `honeydrop_amulet` | accessory | 5 | base | 100-100 | +420 Armor, +1680 Max HP, +7.68% Crit Chance, +12% Gold Find, +4.4% Tile Discount |  | general pool |
-| Sunhoney Cape | `sunhoney_cape` | accessory | 5 | base | 100-100 | +630 Armor, +1050 Max HP, +4.0% Dodge, +4.4% Tile Discount |  | general pool |
-| Honeycomb Ring | `honeycomb_ring` | accessory | 5 | base | 100-100 | +441 Damage, +735 Max HP, +12.8% Crit Chance, +2.56% Super Crit |  | general pool |
-| Hive Charm | `hive_charm` | accessory | 5 | base | 100-100 | +210 Armor, +1491 Max HP, +5.12% Super Crit |  | general pool |
-| Sunforged Cincture | `sunforged_cincture` | accessory | 5 | base | 100-100 | +420 Armor, +840 Max HP |  | general pool |
-| Honeycomb Scepter | `honeycomb_scepter` | weapon (mace) | 5 | base | 100-100 | +5839 Damage |  | general pool |
-| Golden Ledger | `golden_ledger` | offhand (tome) | 5 | base | 100-100 | +1281 Max HP, +10.7/s HP Regen, +24 Max Mana, +3.24/s Mana Regen, +23.62% Spell Power |  | general pool |
-| Ashen Warlord's Visor | `ashen_warlords_visor` | armor | 5 | base | 100-100 | +1617 Armor, +1617 Max HP, +8.4 s Boss Time |  | general pool |
-| Warlord's Bulwark | `warlords_bulwark` | armor | 5 | base | 100-100 | +1344 Armor, +1344 Max HP, +8.4 s Boss Time |  | general pool |
-| Ashen Plate | `ashen_plate` | armor | 5 | base | 100-100 | +2688 Armor, +3234 Max HP, +11.2% Build Speed |  | general pool |
-| Warlord's Gauntlets | `warlords_gauntlets` | armor | 5 | base | 100-100 | +819 Armor, +819 Max HP, +9.78% Crit Chance, +8.4% Build Speed, +14.0% Farm Yield |  | general pool |
-| Warlord's Cuisses | `warlords_cuisses` | armor | 5 | base | 100-100 | +1890 Armor, +2142 Max HP |  | general pool |
-| Warlord's Sabatons | `warlords_sabatons` | armor | 5 | base | 100-100 | +1071 Armor, +1071 Max HP |  | general pool |
-| Medal of the Fallen | `medal_of_the_fallen` | accessory | 5 | base | 100-100 | +546 Armor, +2142 Max HP, +9.78% Crit Chance, +12% Gold Find, +5.6% Tile Discount |  | general pool |
-| Warlord's Banner Cloak | `warlords_banner_cloak` | accessory | 5 | base | 100-100 | +819 Armor, +1344 Max HP, +4.0% Dodge, +5.6% Tile Discount |  | general pool |
-| Warlord's Signet | `warlords_signet` | accessory | 5 | base | 100-100 | +567 Damage, +945 Max HP, +16.29% Crit Chance, +3.26% Super Crit |  | general pool |
-| War Medal Charm | `war_medal_charm` | accessory | 5 | base | 100-100 | +273 Armor, +1890 Max HP, +6.52% Super Crit |  | general pool |
-| Warden Plate Belt | `warden_plate_belt` | accessory | 5 | base | 100-100 | +546 Armor, +1071 Max HP |  | general pool |
-| Ashen Warlord's Greataxe | `ashen_warlords_greataxe` | weapon (axe) | 5 | base | 100-100 | +5650 Damage, +9.31% Crit Chance |  | general pool |
-| Ashen Tower Shield | `ashen_tower_shield` | offhand (shield) | 5 | base | 100-100 | +2961 Armor, +3234 Max HP |  | general pool |
-| Blightbound Cowl | `blightbound_cowl` | armor | 5 | base | 100-100 | +10 Luck, +9.6 s Boss Time |  | general pool |
-| Shroud Mantle | `shroud_mantle` | armor | 5 | base | 100-100 | +10 Luck, +9.6 s Boss Time |  | general pool |
-| Blightbound Robe | `blightbound_robe` | armor | 5 | base | 100-100 | +10 Luck, +12.8% Build Speed |  | general pool |
-| Shroud Claws | `shroud_claws` | armor | 5 | base | 100-100 | +11.17% Crit Chance, +10 Luck, +9.6% Build Speed, +16.0% Farm Yield |  | general pool |
-| Blightbound Leggings | `blightbound_leggings` | armor | 5 | base | 100-100 | +10 Luck |  | general pool |
-| Shroud Treads | `shroud_treads` | armor | 5 | base | 100-100 | +10 Luck |  | general pool |
-| Ichor Locket | `ichor_locket` | accessory | 5 | base | 100-100 | +11.17% Crit Chance, +12% Gold Find, +10 Luck, +6.4% Tile Discount |  | general pool |
-| Blightbound Shroud | `blightbound_shroud` | accessory | 5 | base | 100-100 | +4.0% Dodge, +10 Luck, +6.4% Tile Discount |  | general pool |
-| Ichor Ring | `ichor_ring` | accessory | 5 | base | 100-100 | +651 Damage, +18.62% Crit Chance, +3.72% Super Crit, +10 Luck |  | general pool |
-| Core Charm | `core_charm` | accessory | 5 | base | 100-100 | +7.45% Super Crit, +10 Luck |  | general pool |
-| Hunter Trophy Belt | `hunter_trophy_belt` | accessory | 5 | base | 100-100 | +10 Luck |  | general pool |
-| Blight Staff | `blight_staff` | weapon (staff) | 5 | base | 100-100 | +6112 Damage, +11.2/s HP Regen, +33 Max Mana, +30.13% Spell Power |  | general pool |
-| Blight Orb | `blight_orb` | offhand (tome) | 5 | base | 100-100 | +15.6/s HP Regen, +35 Max Mana, +4.71/s Mana Regen, +34.35% Spell Power, +10 Luck |  | general pool |
+| Sunhoney Crown | `sunhoney_crown` | armor | 5 | base | 46-100 | +17 Armor, +17 Max HP, +1.8 s Boss Time |  | general pool |
+| Sunhoney Shawl | `sunhoney_shawl` | armor | 5 | base | 46-100 | +14 Armor, +14 Max HP, +1.8 s Boss Time |  | general pool |
+| Sunhoney Vestments | `sunhoney_vestments` | armor | 5 | base | 46-100 | +28 Armor, +33 Max HP, +2.4% Build Speed |  | general pool |
+| Sunhoney Gloves | `sunhoney_gloves` | armor | 5 | base | 46-100 | +8 Armor, +8 Max HP, +2.12% Crit Chance, +1.8% Build Speed, +3.0% Farm Yield |  | general pool |
+| Sunhoney Skirt | `sunhoney_skirt` | armor | 5 | base | 46-100 | +20 Armor, +22 Max HP |  | general pool |
+| Sunhoney Slippers | `sunhoney_slippers` | armor | 5 | base | 46-100 | +11 Armor, +11 Max HP |  | general pool |
+| Honeydrop Amulet | `honeydrop_amulet` | accessory | 5 | base | 46-100 | +6 Armor, +22 Max HP, +2.12% Crit Chance, +12% Gold Find, +1.2% Tile Discount |  | general pool |
+| Sunhoney Cape | `sunhoney_cape` | accessory | 5 | base | 46-100 | +8 Armor, +14 Max HP, +4.0% Dodge, +1.2% Tile Discount |  | general pool |
+| Honeycomb Ring | `honeycomb_ring` | accessory | 5 | base | 46-100 | +6 Damage, +10 Max HP, +3.54% Crit Chance, +0.71% Super Crit |  | general pool |
+| Hive Charm | `hive_charm` | accessory | 5 | base | 46-100 | +3 Armor, +20 Max HP, +1.42% Super Crit |  | general pool |
+| Sunforged Cincture | `sunforged_cincture` | accessory | 5 | base | 46-100 | +6 Armor, +11 Max HP |  | general pool |
+| Honeycomb Scepter | `honeycomb_scepter` | weapon (mace) | 5 | base | 46-100 | +77 Damage |  | general pool |
+| Golden Ledger | `golden_ledger` | offhand (tome) | 5 | base | 46-100 | +17 Max HP, +3.0/s HP Regen, +7 Max Mana, +0.90/s Mana Regen, +6.53% Spell Power |  | general pool |
+| Ashen Warlord's Visor | `ashen_warlords_visor` | armor | 5 | base | 53-100 | +19 Armor, +19 Max HP, +2.0 s Boss Time |  | general pool |
+| Warlord's Bulwark | `warlords_bulwark` | armor | 5 | base | 53-100 | +15 Armor, +15 Max HP, +2.0 s Boss Time |  | general pool |
+| Ashen Plate | `ashen_plate` | armor | 5 | base | 53-100 | +31 Armor, +37 Max HP, +2.7% Build Speed |  | general pool |
+| Warlord's Gauntlets | `warlords_gauntlets` | armor | 5 | base | 53-100 | +9 Armor, +9 Max HP, +2.37% Crit Chance, +2.0% Build Speed, +3.4% Farm Yield |  | general pool |
+| Warlord's Cuisses | `warlords_cuisses` | armor | 5 | base | 53-100 | +22 Armor, +25 Max HP |  | general pool |
+| Warlord's Sabatons | `warlords_sabatons` | armor | 5 | base | 53-100 | +12 Armor, +12 Max HP |  | general pool |
+| Medal of the Fallen | `medal_of_the_fallen` | accessory | 5 | base | 53-100 | +6 Armor, +25 Max HP, +2.37% Crit Chance, +12% Gold Find, +1.4% Tile Discount |  | general pool |
+| Warlord's Banner Cloak | `warlords_banner_cloak` | accessory | 5 | base | 53-100 | +9 Armor, +15 Max HP, +4.0% Dodge, +1.4% Tile Discount |  | general pool |
+| Warlord's Signet | `warlords_signet` | accessory | 5 | base | 53-100 | +7 Damage, +11 Max HP, +3.95% Crit Chance, +0.79% Super Crit |  | general pool |
+| War Medal Charm | `war_medal_charm` | accessory | 5 | base | 53-100 | +3 Armor, +22 Max HP, +1.58% Super Crit |  | general pool |
+| Warden Plate Belt | `warden_plate_belt` | accessory | 5 | base | 53-100 | +6 Armor, +12 Max HP |  | general pool |
+| Ashen Warlord's Greataxe | `ashen_warlords_greataxe` | weapon (axe) | 5 | base | 53-100 | +65 Damage, +2.26% Crit Chance |  | general pool |
+| Ashen Tower Shield | `ashen_tower_shield` | offhand (shield) | 5 | base | 53-100 | +34 Armor, +37 Max HP |  | general pool |
+| Blightbound Cowl | `blightbound_cowl` | armor | 5 | base | 60-100 | +15 Armor, +15 Max HP, +3 Luck, +2.5 s Boss Time |  | general pool |
+| Shroud Mantle | `shroud_mantle` | armor | 5 | base | 60-100 | +13 Armor, +13 Max HP, +3 Luck, +2.5 s Boss Time |  | general pool |
+| Blightbound Robe | `blightbound_robe` | armor | 5 | base | 60-100 | +27 Armor, +32 Max HP, +3 Luck, +3.3% Build Speed |  | general pool |
+| Shroud Claws | `shroud_claws` | armor | 5 | base | 60-100 | +2.88% Crit Chance, +8 Armor, +8 Max HP, +3 Luck, +2.5% Build Speed, +4.1% Farm Yield |  | general pool |
+| Blightbound Leggings | `blightbound_leggings` | armor | 5 | base | 60-100 | +18 Armor, +21 Max HP, +3 Luck |  | general pool |
+| Shroud Treads | `shroud_treads` | armor | 5 | base | 60-100 | +11 Armor, +11 Max HP, +3 Luck |  | general pool |
+| Ichor Locket | `ichor_locket` | accessory | 5 | base | 60-100 | +2.88% Crit Chance, +12% Gold Find, +6 Armor, +21 Max HP, +3 Luck, +1.6% Tile Discount |  | general pool |
+| Blightbound Shroud | `blightbound_shroud` | accessory | 5 | base | 60-100 | +4.0% Dodge, +8 Armor, +13 Max HP, +3 Luck, +1.6% Tile Discount |  | general pool |
+| Ichor Ring | `ichor_ring` | accessory | 5 | base | 60-100 | +11 Damage, +4.81% Crit Chance, +0.96% Super Crit, +10 Max HP, +3 Luck |  | general pool |
+| Core Charm | `core_charm` | accessory | 5 | base | 60-100 | +1.92% Super Crit, +3 Armor, +18 Max HP, +3 Luck |  | general pool |
+| Hunter Trophy Belt | `hunter_trophy_belt` | accessory | 5 | base | 60-100 | +6 Armor, +11 Max HP, +3 Luck |  | general pool |
+| Blight Staff | `blight_staff` | weapon (staff) | 5 | base | 60-100 | +105 Damage, +2.9/s HP Regen, +8 Max Mana, +7.78% Spell Power |  | general pool |
+| Blight Orb | `blight_orb` | offhand (tome) | 5 | base | 60-100 | +4.0/s HP Regen, +9 Max Mana, +1.22/s Mana Regen, +8.87% Spell Power, +15 Max HP, +3 Luck |  | general pool |
 
 ## Affixes
 
@@ -308,10 +308,12 @@ Rarity chances are the profile weights normalised over the rarities that pass th
 - **boss_jungle level 38** (profile `boss_jungle`, item level 38): 32 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_jungle level 68** (profile `boss_jungle`, item level 68): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
   - bonus `unique` from pool `boss_unique_jungle`, chance 0.05
+  - bonus `set` from pool `boss_set_jungle`, chance 0.5
   - bonus `king_potions` from pool `potions_king`
 - **boss_fields level 46** (profile `boss_fields`, item level 46): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_fields level 76** (profile `boss_fields`, item level 76): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
   - bonus `unique` from pool `boss_unique_fields`, chance 0.05
+  - bonus `set` from pool `boss_set_fields`, chance 0.5
   - bonus `king_potions` from pool `potions_king`
 - **boss_orchard level 54** (profile `boss_orchard`, item level 54): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_orchard level 84** (profile `boss_orchard`, item level 84): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
@@ -320,10 +322,12 @@ Rarity chances are the profile weights normalised over the rarities that pass th
 - **boss_blight level 60** (profile `boss_blight`, item level 60): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_blight level 92** (profile `boss_blight`, item level 92): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
   - bonus `unique` from pool `boss_unique_blight`, chance 0.05
+  - bonus `set` from pool `boss_set_blight`, chance 0.5
   - bonus `king_potions` from pool `potions_king`
 - **boss_battlefield level 53** (profile `boss_battlefield`, item level 53): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_battlefield level 100** (profile `boss_battlefield`, item level 100): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
   - bonus `unique` from pool `boss_unique_battlefield`, chance 0.05
+  - bonus `set` from pool `boss_set_battlefield`, chance 0.5
   - bonus `king_potions` from pool `potions_king`
 - **boss_lava level 54** (profile `boss_lava`, item level 54): 36 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
 - **boss_lava level 100** (profile `boss_lava`, item level 100): 19 bases eligible; Common 20.0%, Uncommon 30.0%, Rare 30.0%, Epic 15.0%, Legendary 5.0%
@@ -336,7 +340,7 @@ Rarity chances are the profile weights normalised over the rarities that pass th
 - **craft level 1** (profile `craft`, item level 1): 33 bases eligible; Common 70.7%, Uncommon 22.2%, Rare 6.1%, Epic 1.0%
 - **craft level 100** (profile `craft`, item level 100): 31 bases eligible; Common 70.7%, Uncommon 22.2%, Rare 6.1%, Epic 1.0%
 
-Pools: `general_equipment`, `equipment_plains`, `equipment_forest`, `equipment_swamp`, `equipment_tundra`, `equipment_coast`, `equipment_hills`, `equipment_lake`, `equipment_jungle`, `equipment_fields`, `equipment_orchard`, `equipment_blight`, `equipment_battlefield`, `equipment_lava`, `equipment_craft`, `legendary_weapons`, `legendary_top`, `monster_legendary`, `boss_general`, `boss_general_plains`, `boss_general_forest`, `boss_general_swamp`, `boss_general_tundra`, `boss_general_coast`, `boss_general_hills`, `boss_general_lake`, `boss_general_jungle`, `boss_general_fields`, `boss_general_orchard`, `boss_general_blight`, `boss_general_battlefield`, `boss_general_lava`, `boss_unique_plains`, `boss_unique_forest`, `boss_unique_swamp`, `boss_unique_tundra`, `boss_unique_coast`, `boss_unique_hills`, `boss_unique_lake`, `boss_unique_jungle`, `boss_unique_fields`, `boss_unique_orchard`, `boss_unique_blight`, `boss_unique_battlefield`, `boss_unique_lava`, `potions_rat`, `potions_king`, `potions_chest`
+Pools: `general_equipment`, `equipment_plains`, `equipment_forest`, `equipment_swamp`, `equipment_tundra`, `equipment_coast`, `equipment_hills`, `equipment_lake`, `equipment_jungle`, `equipment_fields`, `equipment_orchard`, `equipment_blight`, `equipment_battlefield`, `equipment_lava`, `equipment_craft`, `legendary_weapons`, `legendary_top`, `monster_legendary`, `boss_general`, `boss_general_plains`, `boss_general_forest`, `boss_general_swamp`, `boss_general_tundra`, `boss_general_coast`, `boss_general_hills`, `boss_general_lake`, `boss_general_jungle`, `boss_general_fields`, `boss_general_orchard`, `boss_general_blight`, `boss_general_battlefield`, `boss_general_lava`, `boss_unique_plains`, `boss_unique_forest`, `boss_unique_swamp`, `boss_unique_tundra`, `boss_unique_coast`, `boss_unique_hills`, `boss_unique_lake`, `boss_unique_jungle`, `boss_set_jungle`, `boss_unique_fields`, `boss_set_fields`, `boss_unique_orchard`, `boss_unique_blight`, `boss_set_blight`, `boss_unique_battlefield`, `boss_set_battlefield`, `boss_unique_lava`, `potions_rat`, `potions_king`, `potions_chest`
 
 ## Merchant stock
 

@@ -63,7 +63,8 @@ test('every building and Idol is listed with its kind and where it stands', () =
 });
 
 test('every enabled legendary is listed with a source and its lore; every boss unique names its boss', () => {
-	const live = Object.values(ITEM_CATALOG).filter((d) => d.rarity === 'legendary' && d.enabled !== false && !d.retired);
+	// set pieces (S1-S3 drop legendary) are not legendaries of their own
+	const live = Object.values(ITEM_CATALOG).filter((d) => d.rarity === 'legendary' && d.enabled !== false && !d.retired && !d.set);
 	assert.deepEqual(ids('legendaries').sort(), live.map((d) => d.id).sort());
 	for (const def of live) assert.ok(legendarySources(def).length > 0, `${def.id} has a source`);
 	const entries = glossaryEntries('legendaries');

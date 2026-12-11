@@ -72,8 +72,8 @@ export interface BonusTable {
 	noDuplicates?: boolean;
 	/** The first legendary (IDL-402): while the account has never been given one and the hero is `LEGENDARY_FIRST.minHeroLevel` or higher, the table always triggers (chance 1). A kill or a chest passes `firstLegendary` for it. */
 	firstGuaranteed?: boolean;
-	/** Own item level window; default: the profile's */
-	itemLevel?: Pick<ItemLevelDef, 'offset' | 'variance'>;
+	/** Own item level window; default: the profile's. `min` raises the floor (a boss's set table rolls at least at its set's first drop level) */
+	itemLevel?: Pick<ItemLevelDef, 'offset' | 'variance'> & Partial<Pick<ItemLevelDef, 'min'>>;
 	/** Bad-luck protection: each miss adds `perMiss` to the chance (up to `maxBonus`); a drop resets it */
 	pity?: { perMiss: number; maxBonus: number };
 	placement?: 'extra' | 'fallback' | 'replace';
@@ -156,13 +156,13 @@ export const monsterSourceId = (biome: string): string => `monster_${biome}`;
 
 /**
  * Every set's id is also the tag its pieces carry. Set pieces are boss loot (IDL-44): a boss's general roll ({@link bossGeneralPool}) never contains a set piece, and the only way a boss gives one is its own `set` table ({@link BOSS_LOOT}).
- * The rest of the sources keep the pieces of {@link OPEN_SETS} in their pools and leave every other set out: the special sets S1-S3 wait for their bosses (their pieces are disabled anyway).
+ * The rest of the sources keep the pieces of {@link OPEN_SETS} in their pools and leave every other set out, so the special sets S1-S3 come from their bosses only.
  */
 const SET_TAGS: readonly string[] = SET_DEFS.filter((set) => !set.retired).map((set) => set.id);
 
 /**
- * Sets whose pieces still drop from the general pools (monsters, chests, the shelf is plain gear only). Today that is the Obsidian set, which predates the boss sets and has no owner yet (its pieces are grade G6, item level 55 and up, beyond what any
- * source reaches). TODO: give it to a boss when G6 becomes reachable, then empty this list; `tests/loot/bossOwnership.test.ts` fails if a set is neither owned nor listed here.
+ * Sets whose pieces still drop from the general pools (monsters, chests, the shelf is plain gear only). Today that is the Obsidian set: its pieces are most of the G6 row (item level 55 and up), so taking it out would leave G6 drops with almost no armour.
+ * It also has a boss (owner 2026-12-11): the Jungle's set table gives a missing piece ({@link BOSS_LOOT}).
  */
 export const OPEN_SETS: readonly string[] = ['obsidian'];
 const GENERAL_EXCLUDED_TAGS: readonly string[] = ['named', ...SET_TAGS.filter((tag) => !OPEN_SETS.includes(tag))];
@@ -194,9 +194,11 @@ export interface BossLootDef {
 	uniques: readonly string[];
 	/**
 	 * The set this boss owns (a `SetDef` id, also the tag of its pieces): the boss gives one piece of it per kill that triggers its set table, preferring pieces the player does not own yet.
-	 * `null`: no set is wired to this boss yet. No set of the four biomes that exist today has live pieces, so every entry is `null`; the set table appears as soon as an id is filled in.
+	 * `null`: no set is wired to this boss. Four bosses own a set today (Jungle: Obsidian, Fields: Sunhoney, Blight: Blightbound, Battlefield: Ashen Warlord); the set table appears as soon as an id is filled in.
 	 */
 	setId: string | null;
+	/** The lowest item level the set table rolls at, when the set's pieces start above the boss's lowest level (the Obsidian pieces drop from item level 55, the Jungle's boss starts at 38). Default: the boss's level. */
+	setMinItemLevel?: number;
 	/** The levels the boss can have: its spawn window plus the growth (`limitOf('monsterGrowthLevels')`); `validateLootData` checks the biome's pool covers every item level they reach */
 	levels: { min: number; max: number };
 }
@@ -215,7 +217,7 @@ export const bossSourceId = (biome: string): string => `boss_${biome}`;
  * No boss drops another boss's unique or set: set pieces are kept out of every general pool (`GENERAL_EXCLUDED_TAGS`, the boss pools exclude all of them) and each unique sits in exactly one boss's pool. `tests/loot/bossOwnership.test.ts` enumerates every boss's source.
  *
  * **Adding a biome's boss (post release):** add the biome to {@link BIOME_LOOT}, its boss to `MONSTERS` with `lootSourceId: bossSourceId(biome)`, and one entry here. **Wiring a set:** fill in `setId`; its pieces must be enabled and have item levels the boss reaches (the validator reports an empty set pool).
- * The sets S1-S3 and Obsidian have no boss yet (their pieces are disabled or out of item level reach), so `setId` is `null` for all four bosses; `PENDING_SETS` in the test lists them so a set cannot be forgotten.
+ * Every set has its boss (owner 2026-12-11): Obsidian the Jungle's (it also stays in the general pools, {@link OPEN_SETS}), S1 Sunhoney the Fields', S3 Blightbound the Blight's and S2 Ashen Warlord the Battlefield's; the test fails if a set is left without one.
  * **Every boss has one unique** (IDL-402), each in exactly one boss's pool, rolled at {@link BOSS_UNIQUE_CHANCE} with {@link BOSS_UNIQUE_PITY}, never while held, and guaranteed as the account's first legendary ({@link LEGENDARY_FIRST}):
  * - the three classic legendary weapons (Titan Maul from the Winter Wyrm, Emberbrand from the Mire Matriarch, Starfall Bow from the Elder Stag);
  * - six mid-tier legendaries (Frostbloom Fan from the Great Auroch, Tidecaller Axe from the coast, Stormtrident from the hills, Voidrune Blade from the lake, Cinderflight Bow from the orchard, Cindercrescent Glaive from the Cinder Warlord).
@@ -236,13 +238,15 @@ export const BOSS_LOOT: Record<LootBiome, BossLootDef> = {
 	hills: { uniques: ['stormtrident'], setId: null, levels: { min: 22, max: 42 } },
 	lake: { uniques: ['voidrune_blade'], setId: null, levels: { min: 27, max: 47 } },
 	// IDL-146: the top-tier legendaries with a live perk, one boss each: the Dawnbringer Trident (+25 % income) from the Jungle's boss, Reaper's Crescent (+25 % kill rewards) from the Fields'
-	jungle: { uniques: ['dawnbringer_trident'], setId: null, levels: { min: 38, max: 68 } },
-	fields: { uniques: ['reapers_crescent'], setId: null, levels: { min: 46, max: 76 } },
+	// the Obsidian set (owner 2026-12-11): it keeps dropping from the general pools as the G6 row (OPEN_SETS), and the Jungle's boss also owns it, so a set roll gives a missing piece (item level 55 and up, `setMinItemLevel`)
+	jungle: { uniques: ['dawnbringer_trident'], setId: 'obsidian', setMinItemLevel: 55, levels: { min: 38, max: 68 } },
+	// the special sets (IDL-39, IDL-44, docs/plan/ROADMAP.md): S1 Sunhoney from the Fields' boss, S3 Blightbound from the Blight's, S2 Ashen Warlord from the Cinder Warlord; each set grade's window starts at its boss's `levels.min` (`SET_WINDOW_START`)
+	fields: { uniques: ['reapers_crescent'], setId: 'sunhoney', levels: { min: 46, max: 76 } },
 	orchard: { uniques: ['cinderflight_bow'], setId: null, levels: { min: 54, max: 84 } },
 	// IDL-145: the third top-tier legendary, Runeforged Titanhammer (-25 % build time), from the Blight's boss
-	blight: { uniques: ['runeforged_titanhammer'], setId: null, levels: { min: 60, max: 92 } },
+	blight: { uniques: ['runeforged_titanhammer'], setId: 'blightbound', levels: { min: 60, max: 92 } },
 	// the Cinder Warlord's window starts at 53 since 0.9.14 (he was unbeatable before); the top stays at 100
-	battlefield: { uniques: ['cindercrescent_glaive'], setId: null, levels: { min: 53, max: 100 } },
+	battlefield: { uniques: ['cindercrescent_glaive'], setId: 'ashen_warlord', levels: { min: 53, max: 100 } },
 	// the Magma Tyrant (rebirth 6, IDL-371): the fourth top-tier legendary, The Tyrant's Fang (ignores 20 % of armor), only from him
 	lava: { uniques: ['tyrants_fang'], setId: null, levels: { min: 54, max: 100 } },
 };
@@ -280,7 +284,7 @@ export const BOSS_UNIQUE_CHANCE = 0.05;
  */
 export const LEGENDARY_FIRST = { minHeroLevel: 15 } as const;
 export const BOSS_UNIQUE_PITY = { perMiss: 0.01, maxBonus: 0.1 };
-/** A boss's chance per kill that a piece of its set drops, and its pity: +15 % per miss up to +50 %, so a piece is certain after at most 4 kills in a row without one. TODO tune with `loot-sim` once a set is wired. */
+/** A boss's chance per kill that a piece of its set drops, and its pity: +15 % per miss up to +50 %, so a piece is certain after at most 4 kills in a row without one. Measured with `loot-sim` ("A full set from its boss"): a wearable set (14 slots, both rings) takes about 24 kills, 36 hours at one boss per timer. */
 export const BOSS_SET_CHANCE = 0.5;
 export const BOSS_SET_PITY = { perMiss: 0.15, maxBonus: 0.5 };
 
@@ -329,7 +333,7 @@ export const buildBossLoot = (
 				pity: BOSS_SET_PITY,
 				rolls: { min: 1, max: 1, guaranteed: 1, chancePerRoll: 1 },
 				preferMissing: true,
-				itemLevel: { offset: 0, variance: 0 },
+				itemLevel: { offset: 0, variance: 0, ...(def.setMinItemLevel ? { min: def.setMinItemLevel } : {}) },
 			});
 		}
 		profiles[id] = { ...BOSS_BASE, id, generalPoolId: bossGeneralPool(biome), bonusTables: [...tables, ...BOSS_BASE.bonusTables] };
