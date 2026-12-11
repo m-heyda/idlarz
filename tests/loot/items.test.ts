@@ -106,7 +106,8 @@ test('rarity follows the family: wood and cloth common, steel uncommon, obsidian
 	assert.deepEqual([...rarityOf('obsidian')], ['rare']);
 	// Only the enabled items count: the disabled reserve legendaries (catalog/items/reuse.ts) are not part of the game yet.
 	// the three classics plus the roster legendaries whose perk is live (IDL-143, IDL-146); a named item without a perk stays disabled
-	const live = Object.values(ITEM_CATALOG).filter((d) => d.rarity === 'legendary' && d.enabled !== false && !d.craftOnly);
+	// the pieces of the special sets S1-S3 are legendary too, but they are set pieces from their bosses, not named legendaries
+	const live = Object.values(ITEM_CATALOG).filter((d) => d.rarity === 'legendary' && d.enabled !== false && !d.craftOnly && !d.set);
 	assert.deepEqual(live.map((d) => d.id).sort(), [
 		'amethyst_spire',
 		'cindercrescent_glaive',

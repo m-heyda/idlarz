@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ITEM_CATALOG, SETS, STAT_DEFS, levelScale, weaponDps } from '../../src/catalog';
-import { CRAFT_ONLY_GRADES } from '../../src/catalog/items/grades';
+import { ITEM_CATALOG, RARITIES, SETS, STAT_DEFS, levelScale, weaponDps } from '../../src/catalog';
+import { baseStatsAt } from '../../src/lib/itemInstance';
+import { CRAFT_ONLY_GRADES, LIVE_SET_GRADES, SET_POWER, SET_WINDOW_START, type SetGrade } from '../../src/catalog/items/grades';
 import { CRAFTED_LEGENDARIES } from '../../src/catalog/items/ladder';
 import { ARMOUR_SLOTS, GRADES, GRADE_INFO, LADDER, LIVE_GRADES, LADDER_ITEMS, SPECIAL_SET, WEAPON_TYPES } from '../../src/catalog/items/ladder';
 import { gradeLevels, gradeOwnedLevels, gradeOwnedRarities, gradeRarities } from '../../src/catalog/items/grades';
@@ -28,10 +29,11 @@ test('every cell of the ladder resolves to an item', () => {
 	}
 });
 
-test('generated ladder items are graded by tag, inside the grade window, and enabled only for the live grades (G1-G6) and the craft-only ones (G7, G8)', () => {
+test('generated ladder items are graded by tag, inside the grade window, and enabled only for the live grades (G1-G6), the live sets (S1-S3) and the craft-only ones (G7, G8)', () => {
 	for (const def of LADDER_ITEMS) {
 		const craftOnly = CRAFT_ONLY_GRADES.includes(gradeOf(def)) || CRAFTED_LEGENDARIES.includes(def.id);
-		assert.equal(def.enabled, LIVE_GRADES.includes(gradeOf(def)) || craftOnly, def.id);
+		const liveSet = (LIVE_SET_GRADES as readonly Grade[]).includes(gradeOf(def));
+		assert.equal(def.enabled, LIVE_GRADES.includes(gradeOf(def)) || liveSet || craftOnly, def.id);
 		assert.equal(def.craftOnly, craftOnly ? true : undefined, `${def.id}: craft-only exactly for G7, G8 and the three crafted legendaries`);
 		assert.ok(GRADES.includes(gradeOf(def)), def.id);
 		assert.deepEqual([def.minItemLevel, def.maxItemLevel], gradeOwnedLevels(gradeOf(def)), def.id);
@@ -83,13 +85,13 @@ test('weapon damage per second rises with the grade within a type, one table per
 	}
 });
 
-test('each special set has 14 slots, the thresholds 3 / 6 / 9 / 12 / 14, and its pieces are disabled', () => {
+test('each special set has 14 slots, the thresholds 3 / 6 / 9 / 12 / 14, and its pieces are enabled (they drop from their boss only)', () => {
 	for (const [grade, setId] of Object.entries(SPECIAL_SET)) {
 		const set = SETS[setId];
 		assert.equal(set.size, 14, setId);
 		assert.deepEqual(Object.keys(set.bonuses).map(Number), [3, 6, 9, 12, 14], setId);
 		for (const id of set.pieces) {
-			assert.equal(ITEM_CATALOG[id].enabled, false, id);
+			assert.equal(ITEM_CATALOG[id].enabled, true, id);
 			assert.ok(ITEM_CATALOG[id].tags!.includes(`grade:${grade}`), id);
 		}
 	}
@@ -130,4 +132,23 @@ test('a kit per grade: the defence of the kits rises along G1-G9, and the strong
 			.sort(),
 		'the live kit has no disabled belt',
 	);
+});
+
+test('a special set piece is its G6 cell times SET_POWER at every item level it drops at (S3: half the armor and max HP)', () => {
+	const rarity = RARITIES.common;
+	for (const grade of ['S1', 'S2', 'S3'] as SetGrade[]) {
+		for (const slot of ['head', 'chest', 'legs'] as const) {
+			const set = ITEM_CATALOG[LADDER[grade][slot]!];
+			const g6 = ITEM_CATALOG[LADDER.G6[slot]!];
+			for (const level of [SET_WINDOW_START[grade], 70, 100]) {
+				const ours = baseStatsAt(set, Math.max(level, 55), 50, rarity);
+				const ref = baseStatsAt(g6, Math.max(level, 55), 50, rarity);
+				for (const key of ['armor', 'maxHp', 'damage'] as const) {
+					if (!ref[key] || !(set.stats ?? {})[key]) continue;
+					const want = ref[key]! * SET_POWER[grade] * (grade === 'S3' && key !== 'damage' ? 0.5 : 1);
+					assert.ok(Math.abs(ours[key]! / want - 1) < 0.1, `${set.id} ${key} at ${level}: ${ours[key]} vs ${want.toFixed(0)}`);
+				}
+			}
+		}
+	}
 });

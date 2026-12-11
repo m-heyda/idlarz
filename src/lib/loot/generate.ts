@@ -192,6 +192,8 @@ interface Ctx {
 	/** The pity counters of this kill: starts as the request's and is what the result returns */
 	pity: Record<string, number>;
 	taken: Set<string>;
+	/** How many of each base the player owns (the request's `owned`, duplicates counted), for `preferMissing` */
+	ownedCount: Map<string, number>;
 	/** Tables whose `noDuplicates` roll found every item of the pool already held (the pity of such a table stays where it is) */
 	held: Set<string>;
 	trace: RollTrace[];
@@ -227,6 +229,14 @@ const noteRarityPity = (ctx: Ctx, byRarity: Record<string, Candidate[]>, rolled:
 	ctx.pity[key] = order(rolled) >= order(pity.rarity) ? 0 : (ctx.pity[key] ?? 0) + 1;
 };
 
+/** How many copies of a set piece a full set wears: two of a ring (both ring slots), one of the rest */
+const copiesWanted = (def: ItemDef): number => (def.slot === 'ring' ? 2 : 1);
+const countOwned = (owned: readonly string[] | undefined): Map<string, number> => {
+	const counts = new Map<string, number>();
+	for (const id of owned ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
+	return counts;
+};
+
 /** One equipment roll from a pool with the rarity rolled from the profile's weights (the general path). */
 const rollRarityGear = (ctx: Ctx, table: string, poolId: string, itemLevel: number, preferMissing = false): LootDrop | null => {
 	const { data, profile } = ctx;
@@ -257,8 +267,8 @@ const rollRarityGear = (ctx: Ctx, table: string, poolId: string, itemLevel: numb
 		);
 		trace.eligible[id] = candidates.length;
 		if (candidates.length === 0) continue;
-		// a table with `preferMissing` (a boss's set) takes a piece the player does not own yet while any of this rarity remain
-		const missing = preferMissing ? candidates.filter((c) => !ctx.taken.has(c.def.id)) : [];
+		// a table with `preferMissing` (a boss's set) takes a piece the player does not own yet while any of this rarity remain; a ring counts as missing until two are owned (a set fills both ring slots)
+		const missing = preferMissing ? candidates.filter((c) => (ctx.ownedCount.get(c.def.id) ?? 0) < copiesWanted(c.def)) : [];
 		byRarity[id] = missing.length ? missing : candidates;
 		const boost = ctx.req.rarityBoost?.rarity === id ? Math.max(0, ctx.req.rarityBoost.multiplier) : 1;
 		weights.push({ id, weight: weight * scale * lucky * boost * rarityPityBoost(ctx, id) });
@@ -274,7 +284,10 @@ const rollRarityGear = (ctx: Ctx, table: string, poolId: string, itemLevel: numb
 	}
 	noteRarityPity(ctx, byRarity, rarityId);
 	const def = weightedPick(byRarity[rarityId], (c) => c.weight, ctx.rng)!.def;
-	if (preferMissing) ctx.taken.add(def.id);
+	if (preferMissing) {
+		ctx.taken.add(def.id);
+		ctx.ownedCount.set(def.id, (ctx.ownedCount.get(def.id) ?? 0) + 1);
+	}
 	const item = makeInstance(def, itemLevel, rarityId, data, ctx.rng, ctx.req.qualityBias);
 	trace.rarity = rarityId;
 	trace.itemId = def.id;
@@ -402,7 +415,20 @@ export const generateLoot = (req: LootRequest, rng: Rng, data: LootData = LOOT_D
 	if (req.level === undefined && !source.level) warnings.push(`${req.sourceId}: the source has no level of its own and the caller gave none`);
 	const sourceLevel = req.level !== undefined ? clampItemLevel(req.level) : source.level ? resolveSourceLevel(source.level, req.castleLevel ?? 1) : 1;
 	const pity: Record<string, number> = { ...req.pity };
-	const ctx: Ctx = { data, req, profile, sourceLevel, level, rng, pity, taken: new Set(req.owned ?? []), held: new Set(), trace: [], warnings };
+	const ctx: Ctx = {
+		data,
+		req,
+		profile,
+		sourceLevel,
+		level,
+		rng,
+		pity,
+		taken: new Set(req.owned ?? []),
+		ownedCount: countOwned(req.owned),
+		held: new Set(),
+		trace: [],
+		warnings,
+	};
 
 	let drops: LootDrop[] = [];
 	if (profile.generalPoolId) {
