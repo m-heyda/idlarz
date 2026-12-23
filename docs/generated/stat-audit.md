@@ -109,11 +109,11 @@ Level factor: `1 + 0.07 x (level - 1)` relative to the base's authored level; ca
 
 | Pieces | Adds | Total so far |
 | --- | --- | --- |
-| 3 pieces | damagePct 6, armor 6 | damagePct 6, armor 6 |
-| 6 pieces | maxHpPct 10, critChance 4 | damagePct 6, armor 6, maxHpPct 10, critChance 4 |
-| 9 pieces | damagePct 12, armor 8, regen 2 | damagePct 18, armor 14, maxHpPct 10, critChance 4, regen 2 |
-| 12 pieces | damagePct 10, maxHpPct 8, critChance 4, armor 6 | damagePct 28, armor 20, maxHpPct 18, critChance 8, regen 2 |
-| 14 pieces | damagePct 10, maxHpPct 7, critChance 4, regen 2, killRewardPct 10, armor 4 | damagePct 38, armor 24, maxHpPct 25, critChance 12, regen 4, killRewardPct 10 |
+| 3 pieces | damagePct 6, thorns 3 | damagePct 6, thorns 3 |
+| 6 pieces | maxHpPct 10, critChance 4 | damagePct 6, thorns 3, maxHpPct 10, critChance 4 |
+| 9 pieces | damagePct 12, thorns 4, regen 2 | damagePct 18, thorns 7, maxHpPct 10, critChance 4, regen 2 |
+| 12 pieces | damagePct 10, maxHpPct 8, critChance 4, thorns 3 | damagePct 28, thorns 10, maxHpPct 18, critChance 8, regen 2 |
+| 14 pieces | damagePct 10, maxHpPct 7, critChance 4, regen 2, killRewardPct 10, thorns 2 | damagePct 38, thorns 12, maxHpPct 25, critChance 12, regen 4, killRewardPct 10 |
 
 **Blightbound** (14 slots)
 

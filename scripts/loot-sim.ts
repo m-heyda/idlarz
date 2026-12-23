@@ -5,18 +5,7 @@
 import { MONSTER_CHEST, MONSTER_CHEST_TIERS } from '../src/config/monsterChests';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import {
-	BIOME_LOOT,
-	BOSS_LOOT,
-	ITEM_CATALOG,
-	LOOT_PROFILES,
-	RARITIES,
-	RARITY_ORDER,
-	bossSourceId,
-	buildBossLoot,
-	monsterSourceId,
-	type BossLootDef,
-} from '../src/catalog';
+import { BIOME_LOOT, BOSS_LOOT, ITEM_CATALOG, LOOT_PROFILES, RARITIES, RARITY_ORDER, bossSourceId, monsterSourceId } from '../src/catalog';
 import { COMBAT } from '../src/config/combatConfig';
 import { gradeOfItem } from '../src/catalog/items/grades';
 import { baseStatsAt } from '../src/lib/itemInstance';
@@ -129,17 +118,18 @@ const killsUntil = (
 	runs: number,
 	data: LootData,
 	seed: number,
-	step: (drops: ReturnType<typeof generateLoot>['drops'], owned: Set<string>) => boolean,
+	/** `owned` is every base the player holds, duplicates counted (what the server passes as `owned`) */
+	step: (drops: ReturnType<typeof generateLoot>['drops'], owned: string[]) => boolean,
 ): number[] => {
 	const rng = mulberry32(seed);
 	const results: number[] = [];
 	for (let i = 0; i < runs; i++) {
 		let pity: Record<string, number> = {};
-		const owned = new Set<string>();
+		const owned: string[] = [];
 		let kills = 0;
 		for (;;) {
 			kills++;
-			const r = generateLoot({ sourceId, level, owned: [...owned], pity }, rng, data);
+			const r = generateLoot({ sourceId, level, owned, pity }, rng, data);
 			pity = r.pity;
 			if (step(r.drops, owned) || kills >= 10_000) break;
 		}
@@ -169,31 +159,40 @@ for (const [biome, def] of Object.entries(BOSS_LOOT)) {
 	if (!def.uniques.length) out(`| ${sourceId} | ${level} | nothing yet | ${(gear / KILLS).toFixed(2)} | - | - | - | - | - |`);
 }
 out();
-out('### A full set from one boss (projection)');
+out('### A full set from its boss');
 out();
 out(
-	`No set of the four biomes has live pieces yet (\`BOSS_LOOT[biome].setId\` is null for all of them, the Obsidian set is out of item level reach and S1-S3 are disabled), so this is a projection on a copy of the data: the tundra boss owns Blightbound with its pieces made reachable. The set table triggers ${(BOSS_SET_CHANCE * 100).toFixed(0)} % per kill, +${(BOSS_SET_PITY.perMiss * 100).toFixed(0)} % per miss up to +${(BOSS_SET_PITY.maxBonus * 100).toFixed(0)} %, and gives one piece, missing pieces first (the player's bag and gear count as owned). Kills are bosses killed until the whole set is owned.`,
+	`Each set has one boss (\`BOSS_LOOT[biome].setId\`): Obsidian the Jungle's (it also still drops from monsters and chests, so a real player gets it sooner), Sunhoney the Fields', Blightbound the Blight's, Ashen Warlord the Battlefield's. The set table triggers ${(BOSS_SET_CHANCE * 100).toFixed(0)} % per kill, +${(BOSS_SET_PITY.perMiss * 100).toFixed(0)} % per miss up to +${(BOSS_SET_PITY.maxBonus * 100).toFixed(0)} %, and gives one piece, missing pieces first (the player's bag and gear count as owned), at the boss's level (the Jungle's at least item level 55). "Every piece" is every distinct piece of the set; "wearable" is one piece for every slot the set has, two of the ring (14 for S1-S3, 13 for Obsidian, whose weapons are not set pieces); the set table treats a ring as missing until two are owned. Boss level: the middle of its window.`,
 );
 out();
-out('| Pieces | Kills for the whole set: mean | p10 | p50 | p90 | Hours at 1 boss / timer (mean) | Hours (p90) |');
-out('|---:|---:|---:|---:|---:|---:|---:|');
-{
-	const data = JSON.parse(JSON.stringify(LOOT_DATA)) as LootData;
-	const loot: Record<string, BossLootDef> = Object.fromEntries(
-		Object.entries(BOSS_LOOT).map(([b, d]) => [b, { ...d, setId: b === 'tundra' ? 'blightbound' : null }]),
+out('| Boss | Set | Level | Pieces | Every piece: mean | p10 | p50 | p90 | Wearable: mean | p90 | Hours at 1 boss / timer (wearable, mean) |');
+out('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+for (const [biome, def] of Object.entries(BOSS_LOOT)) {
+	if (!def.setId) continue;
+	const setId = def.setId;
+	const sourceId = bossSourceId(biome);
+	const level = Math.round((def.levels.min + def.levels.max) / 2);
+	const pieces = Object.values(LOOT_DATA.items).filter((d) => d.set === setId && d.enabled);
+	const setDrops = (drops: ReturnType<typeof generateLoot>['drops']) =>
+		drops.flatMap((d) => (d.kind === 'gear' && LOOT_DATA.items[d.item.base].set === setId ? [d.item.base] : []));
+	const all = summary(
+		killsUntil(sourceId, level, RUNS, LOOT_DATA, SEED, (drops, owned) => {
+			owned.push(...setDrops(drops));
+			return new Set(owned).size >= pieces.length;
+		}),
 	);
-	const built = buildBossLoot(loot);
-	Object.assign(data.pools, built.pools);
-	Object.assign(data.profiles, built.profiles);
-	Object.assign(data.sources, built.sources);
-	const pieces = Object.values(data.items).filter((d) => d.set === 'blightbound');
-	for (const d of pieces) Object.assign(d, { enabled: true, minItemLevel: 1, maxItemLevel: 100, dropLevels: undefined });
-	const kills = killsUntil('boss_tundra', 40, RUNS, data, SEED, (drops, owned) => {
-		for (const d of drops) if (d.kind === 'gear' && data.items[d.item.base].set) owned.add(d.item.base);
-		return owned.size >= pieces.length;
-	});
-	const k = summary(kills);
-	out(`| ${pieces.length} | ${k.mean.toFixed(1)} | ${k.p10} | ${k.p50} | ${k.p90} | ${hours(k.mean)} | ${hours(k.p90)} |`);
+	// wearable: one piece for every slot the set has, and two rings
+	const slots = [...new Set(pieces.map((d) => d.slot!))];
+	const wearable = summary(
+		killsUntil(sourceId, level, RUNS, LOOT_DATA, SEED + 1, (drops, owned) => {
+			owned.push(...setDrops(drops));
+			const count = (slot: string) => owned.filter((id) => LOOT_DATA.items[id].slot === slot).length;
+			return slots.every((slot) => count(slot) >= (slot === 'ring' ? 2 : 1));
+		}),
+	);
+	out(
+		`| ${sourceId} | ${setId} | ${level} | ${pieces.length} | ${all.mean.toFixed(1)} | ${all.p10} | ${all.p50} | ${all.p90} | ${wearable.mean.toFixed(1)} | ${wearable.p90} | ${hours(wearable.mean)} |`,
+	);
 }
 
 out();

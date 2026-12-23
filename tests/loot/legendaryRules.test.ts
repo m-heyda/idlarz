@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BOSS_LOOT, LEGENDARY_FIRST, MONSTER_LEGENDARY_IDS, bossSourceId } from '@/catalog';
+import { BOSS_LOOT, ITEM_CATALOG, LEGENDARY_FIRST, MONSTER_LEGENDARY_IDS, bossSourceId } from '@/catalog';
 import { MONSTERS } from '@/config/combatConfig';
 import { generateLoot } from '@/lib/loot/generate';
 import { mulberry32 } from '@/lib/rng';
@@ -19,8 +19,9 @@ import { readStats, statsToJson } from '../../src/lib/offline/stats';
 const biome = 'forest';
 const unique = BOSS_LOOT[biome].uniques[0];
 const source = bossSourceId(biome);
+/** The legendaries a kill gave, set pieces left out (a boss's set table can roll a legendary piece of its set too) */
 const legendaryIds = (drops: ReturnType<typeof generateLoot>['drops']) =>
-	drops.flatMap((d) => (d.kind === 'gear' && d.item.rarity === 'legendary' ? [d.item.base] : []));
+	drops.flatMap((d) => (d.kind === 'gear' && d.item.rarity === 'legendary' && !ITEM_CATALOG[d.item.base]?.set ? [d.item.base] : []));
 const pityKey = `${source}:unique`;
 
 test('the first legendary is guaranteed: a boss with a unique table always gives it when the account asks for it', () => {

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BIOME_LOOT, BOSS_LOOT, OPEN_SETS, bossSourceId, buildBossLoot, type BossLootDef } from '@/catalog';
 import { SET_DEFS } from '@/catalog/sets';
+import { SET_WINDOW_START, type SetGrade } from '@/catalog/items/grades';
+import { SPECIAL_SET } from '@/catalog/items/ladder';
 import { MONSTERS } from '@/config/combatConfig';
 import { limitOf } from '@/lib/limits';
 import { LOOT_DATA, type LootData } from '@/lib/loot/data';
@@ -14,12 +16,6 @@ import { mulberry32 } from '@/lib/rng';
 
 const biomes = Object.keys(BOSS_LOOT) as (keyof typeof BOSS_LOOT)[];
 const bossOf = (biome: string) => Object.values(MONSTERS).find((m) => m.grade === 'boss' && m.spawn.biomes[0] === biome)!;
-
-/**
- * Sets with no boss yet and no open pool either: S1-S3 (pieces disabled until their biomes exist). Wiring one is `setId` in BOSS_LOOT; this list must shrink with it (the partition test fails otherwise).
- * TODO (post release): hills, coast, lake and the new biomes bring their bosses; S2 and S3 drop from theirs (docs/plan/20-monster-families-and-rewards.md).
- */
-const PENDING_SETS = ['sunhoney', 'ashen_warlord', 'blightbound'];
 
 /** Every item a source can give: its general pool and each bonus table's pool, at every level the source can have (and the item level offsets of its tables) */
 const reachable = (data: LootData, sourceId: string): Map<string, Set<string>> => {
@@ -34,7 +30,8 @@ const reachable = (data: LootData, sourceId: string): Map<string, Set<string>> =
 	};
 	for (let level = source.levels!.min; level <= source.levels!.max; level++) {
 		if (profile.generalPoolId) add(profile.generalPoolId, level + profile.itemLevel.offset);
-		for (const table of profile.bonusTables) add(table.poolId, level + (table.itemLevel?.offset ?? profile.itemLevel.offset));
+		for (const table of profile.bonusTables)
+			add(table.poolId, Math.max(table.itemLevel?.min ?? 1, level + (table.itemLevel?.offset ?? profile.itemLevel.offset)));
 	}
 	return out;
 };
@@ -99,13 +96,10 @@ test("no boss drops another biome's set, or any set it does not own; every uniqu
 test('set pieces come only from their boss: the general pools hold none (except an open set), so no other source can drop them', () => {
 	const sets = SET_DEFS.filter((s) => !s.retired).map((s) => s.id);
 	const owned = biomes.flatMap((b) => (BOSS_LOOT[b].setId ? [BOSS_LOOT[b].setId!] : []));
-	// every set has one owner, is open (legacy, drops from the general pools) or is pending (listed above)
-	assert.deepEqual(
-		[...owned, ...OPEN_SETS, ...PENDING_SETS].sort(),
-		[...sets].sort(),
-		'a set is owned by a boss, open or pending: update PENDING_SETS when you wire one',
-	);
+	// every set has exactly one boss (owner 2026-12-11); an open set (Obsidian) also drops from the general pools
+	assert.deepEqual([...owned].sort(), [...sets].sort(), 'every set is owned by one boss');
 	assert.equal(new Set(owned).size, owned.length, 'a set has one owner');
+	for (const set of OPEN_SETS) assert.ok(owned.includes(set), `the open set ${set} has a boss too`);
 	for (const source of Object.values(LOOT_DATA.sources)) {
 		if (source.id.startsWith('boss')) continue;
 		for (const [id] of reachable(
@@ -118,13 +112,26 @@ test('set pieces come only from their boss: the general pools hold none (except 
 	}
 });
 
-test('PENDING_SETS: their pieces are disabled or out of reach, so nothing leaks while they wait', () => {
-	for (const set of PENDING_SETS)
-		for (const def of Object.values(LOOT_DATA.items).filter((d) => d.set === set))
-			assert.equal(def.enabled, false, `${def.id} is enabled but its set has no boss`);
+test("a boss's set table has a piece at every level the boss can have, and a special set's window starts at its boss's lowest level", () => {
+	for (const biome of biomes) {
+		const { setId, levels, setMinItemLevel } = BOSS_LOOT[biome];
+		if (!setId) continue;
+		for (let level = levels.min; level <= levels.max; level++) {
+			const at = Math.max(setMinItemLevel ?? 1, level);
+			assert.ok(eligibleCandidates(LOOT_DATA, `boss_set_${biome}`, at).length > 0, `${biome} boss (${setId}) has no piece at item level ${at}`);
+		}
+	}
+	for (const [grade, setId] of Object.entries(SPECIAL_SET) as [SetGrade, string][]) {
+		const biome = biomes.find((b) => BOSS_LOOT[b].setId === setId)!;
+		assert.equal(SET_WINDOW_START[grade], BOSS_LOOT[biome].levels.min, `${setId} starts at the ${biome} boss's lowest level`);
+		for (const def of Object.values(LOOT_DATA.items).filter((d) => d.set === setId)) {
+			assert.equal(def.enabled, true, def.id);
+			assert.deepEqual(def.dropRarities, ['legendary'], `${def.id} drops legendary`);
+		}
+	}
 });
 
-// ---- a boss with a set (no set has live pieces today: the structure is proved on a copy where the tundra boss owns Blightbound) ------------------------------------
+// ---- a boss with a set (the structure is proved on a copy where the tundra boss owns Blightbound and no other boss owns a set) ------------------------------------
 
 const withSet = (setId: string | null, biome: keyof typeof BOSS_LOOT = 'tundra'): LootData => {
 	const data = JSON.parse(JSON.stringify(LOOT_DATA)) as LootData;
@@ -151,22 +158,26 @@ test('a boss that owns a set drops its pieces (missing ones first, certain withi
 	assert.ok(pieces.length >= 12, `a set has its pieces (${pieces.length})`);
 	assert.ok(validateLootData(data).errors.length === 0, validateLootData(data).errors.join('; '));
 	const rng = mulberry32(44);
-	const owned = new Set<string>();
+	// a full set wears every piece once and the ring twice (both ring slots): the table treats a ring as missing until two are owned
+	const wanted = (id: string) => (data.items[id].slot === 'ring' ? 2 : 1);
+	const need = pieces.reduce((n, d) => n + wanted(d.id), 0);
+	const owned: string[] = [];
+	const count = (id: string) => owned.filter((o) => o === id).length;
 	let pity: Record<string, number> = {};
 	let kills = 0;
-	while (owned.size < pieces.length && kills < 200) {
+	while (owned.length < need && kills < 200) {
 		kills++;
-		const r = generateLoot({ sourceId: 'boss_tundra', level: 40, owned: [...owned], pity }, rng, data);
+		const r = generateLoot({ sourceId: 'boss_tundra', level: 40, owned, pity }, rng, data);
 		pity = r.pity;
 		const got = r.drops.flatMap((d) => (d.kind === 'gear' && data.items[d.item.base].set ? [d.item.base] : []));
 		assert.ok(got.length <= 1, 'at most one set piece per kill');
 		for (const id of got) {
-			assert.ok(!owned.has(id), `${id}: a duplicate while pieces are missing`);
-			owned.add(id);
+			assert.ok(count(id) < wanted(id), `${id}: a duplicate while pieces are missing`);
+			owned.push(id);
 		}
 	}
-	assert.equal(owned.size, pieces.length, `a full set after ${kills} kills`);
-	assert.ok(kills >= pieces.length && kills <= 60, `${kills} kills for ${pieces.length} pieces`);
+	assert.equal(owned.length, need, `a full set after ${kills} kills`);
+	assert.ok(kills >= need && kills <= 60, `${kills} kills for ${need} pieces`);
 	for (const biome of ['plains', 'forest', 'swamp'] as const)
 		for (let i = 0; i < 400; i++)
 			for (const d of generateLoot({ sourceId: bossSourceId(biome), level: 30 + (i % 10) }, rng, data).drops)

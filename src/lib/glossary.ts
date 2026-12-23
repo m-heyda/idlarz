@@ -101,10 +101,10 @@ export const legendarySources = (def: ItemDef): string[] => {
 	return sources;
 };
 
-/** Every legendary in the game (enabled, not retired): its perks, where it drops and its story (`lore.ts`). */
+/** Every legendary in the game (enabled, not retired): its perks, where it drops and its story (`lore.ts`). The pieces of the special sets drop legendary too, but they are set pieces, not legendaries of their own, and stay out. */
 const legendaries = (): GlossaryEntry[] =>
 	Object.values(ITEM_CATALOG)
-		.filter((d) => d.rarity === 'legendary' && d.enabled !== false && !d.retired)
+		.filter((d) => d.rarity === 'legendary' && d.enabled !== false && !d.retired && !d.set)
 		.sort((a, b) => a.name.localeCompare(b.name))
 		.map((d) => {
 			const perks = Object.entries(d.perks ?? {}).map(([stat, value]) => formatStat(stat, value as number));

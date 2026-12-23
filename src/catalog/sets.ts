@@ -36,13 +36,14 @@ export const SET_DEFS: SetDef[] = [
 			12: { incomePct: 12, xpPct: 15, killRewardPct: 25, offlineCapHours: 3, goldFind: 20, armor: 12, superCrit: 6 },
 		},
 	},
-	// ---- the special sets S1-S3 (decided 2026-11-07, IDL-39; docs/plan/28-reuse-items-and-stats.md section 1): 14 pieces each, thresholds 3 / 6 / 9 / 12 / 14. Their
-	// pieces are `enabled: false` (catalog/items/ladder.ts), so nobody can wear them yet. NUMBERS ARE PLACEHOLDERS, TODO tune in R2 C5
-	// with fight-sim and sim: a full set reaches 70-90 % of the family caps of IDL-149 (the caps then; today `PERK_CAPS` is income 50, XP 50, kill reward 60, click 40, damage 50).
+	// ---- the special sets S1-S3 (decided 2026-11-07, IDL-39; docs/plan/28-reuse-items-and-stats.md section 1): 14 pieces each, thresholds 3 / 6 / 9 / 12 / 14. Each drops from one boss (`BOSS_LOOT`:
+	// Sunhoney from the Fields', Blightbound from the Blight's, Ashen Warlord from the Cinder Warlord), at its boss's item levels and always legendary (`SET_WINDOW_START`, `SET_POWER` in items/grades.ts).
+	// Tuned 2026-12-11 with `fight-sim` (the rebirth heroes of lib/fightSim.ts against the late bosses) and `scripts/perk-caps.ts`: a full set stays inside the family caps of `PERK_CAPS` (income 50, XP 50,
+	// kill reward 60, click 40, damage 50). The flat armor of Ashen Warlord's first draft (24 in all) was nothing next to the 1,300 armor of a kit at item level 70, so it became Thorns (12 % in all, cap 25).
 	{
 		id: 'sunhoney',
 		label: 'Sunhoney Raiment',
-		theme: 'The economy set: income, XP, kill rewards, away time and gold find, with no defence at all.',
+		theme: 'The economy set: income, XP, kill rewards, away time and gold find, and no defence in its bonus.',
 		bonuses: {
 			3: { incomePct: 8, goldFind: 10 },
 			6: { xpPct: 10, clickPct: 8 },
@@ -54,19 +55,19 @@ export const SET_DEFS: SetDef[] = [
 	{
 		id: 'ashen_warlord',
 		label: 'Ashen Warlord',
-		theme: 'The combat plate: percent damage and HP, armor, crits and a slow regeneration.',
+		theme: 'The combat plate: percent damage and HP, thorns, crits and a slow regeneration.',
 		bonuses: {
-			3: { damagePct: 6, armor: 6 },
+			3: { damagePct: 6, thorns: 3 },
 			6: { maxHpPct: 10, critChance: 4 },
-			9: { damagePct: 12, armor: 8, regen: 2 },
-			12: { damagePct: 10, maxHpPct: 8, critChance: 4, armor: 6 },
-			14: { damagePct: 10, maxHpPct: 7, critChance: 4, regen: 2, killRewardPct: 10, armor: 4 },
+			9: { damagePct: 12, thorns: 4, regen: 2 },
+			12: { damagePct: 10, maxHpPct: 8, critChance: 4, thorns: 3 },
+			14: { damagePct: 10, maxHpPct: 7, critChance: 4, regen: 2, killRewardPct: 10, thorns: 2 },
 		},
 	},
 	{
 		id: 'blightbound',
 		label: 'Blightbound',
-		theme: 'The caster and leech set: the strongest raw power, fragile (no armor, no max HP).',
+		theme: 'The caster and leech set: the strongest raw power, fragile (half the armor and max HP of other pieces).',
 		bonuses: {
 			3: { damagePct: 8, luck: 3 },
 			6: { lifeLeech: 3, critChance: 4 },

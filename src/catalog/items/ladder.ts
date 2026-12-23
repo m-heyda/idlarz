@@ -5,7 +5,7 @@ import { STAT_DEFS, baseStat, levelScale, levelTail, type ItemStatKey, type Item
 import { WEAPON_ATTACK_SPEED } from '../weapons';
 import { CLOTH_ITEMS } from './cloth';
 import { gear } from './define';
-import { GRADES, GRADE_INFO, gradeAvailability, gradeLevels, gradeOwnedLevels, gradeOwnedRarities, gradeRarities, type Grade } from './grades';
+import { GRADES, GRADE_INFO, gradeAvailability, gradeLevels, gradeOwnedLevels, gradeOwnedRarities, gradeRarities, isSetGrade, type Grade } from './grades';
 import { LEGENDARY_ITEMS } from './legendary';
 import { OBSIDIAN_ITEMS } from './obsidian';
 import { RESERVE_ITEMS } from './reuse';
@@ -36,7 +36,7 @@ const SIGNATURE_STATS: Readonly<Record<string, { stats: ItemStats; description: 
 
 /** The set a special grade's pieces belong to (SetDef ids in catalog/sets.ts) */
 export const SPECIAL_SET: Record<'S1' | 'S2' | 'S3', string> = { S1: 'sunhoney', S2: 'ashen_warlord', S3: 'blightbound' };
-const isSpecial = (grade: Grade): grade is 'S1' | 'S2' | 'S3' => grade === 'S1' || grade === 'S2' || grade === 'S3';
+const isSpecial = isSetGrade;
 
 /** The armour-side cells of a grade; the ring is one cell (it fits both ring slots) */
 export const ARMOUR_SLOTS = ['head', 'shoulder', 'chest', 'hands', 'legs', 'feet', 'neck', 'cape', 'ring', 'charm', 'belt'] as const;
@@ -144,7 +144,10 @@ const weaponStats = (type: LadderWeapon, index: number, tier: number): ItemStats
 	return { damage: Math.max(1, Math.round(damage)), ...scaled(WEAPON_EXTRA[type] ?? {}, index, tier) };
 };
 
-/** Blightbound is the fragile set: no armor and no max HP on its pieces, Luck instead */
+/**
+ * Blightbound is the fragile set: its pieces carry this share of the armor and max HP of their cell, and Luck instead of the rest. With none at all (the first draft) a full set left a level 60 hero with 350 HP and lost every late boss fight in `fight-sim`, whatever its damage.
+ */
+const S3_DEFENCE = 0.5;
 /** The first two grades keep the old defensive ring (a flat point of damage per ring is a third of a starter weapon: the early bosses are tuned without it) */
 const EARLY_RING: PerIndex = { maxHp: 0.86, critChance: 0.21 };
 
@@ -152,7 +155,8 @@ const forGrade = (grade: Grade, perIndex: PerIndex): PerIndex => {
 	if (perIndex === SLOT_STATS.ring && (grade === 'G1' || grade === 'G2')) return EARLY_RING;
 	if (grade !== 'S3') return perIndex;
 	const { armor, maxHp, ...rest } = perIndex;
-	return armor || maxHp ? { ...rest, luck: 0.15 } : rest;
+	if (!armor && !maxHp) return rest;
+	return { ...rest, ...(armor ? { armor: armor * S3_DEFENCE } : {}), ...(maxHp ? { maxHp: maxHp * S3_DEFENCE } : {}), luck: 0.15 };
 };
 
 // ---- the names (working titles) ------------------------------------------
@@ -284,7 +288,7 @@ const iconOf = new Map(ITEM_ICONS.flatMap((e) => (e.item ? [[e.item, e.icon] as 
 
 const generated: ItemDef[] = [];
 
-/** The flat stats of a cell grown by the late-game tail of the item level its grade starts at (`levelTail`: 1 for G1-G6, 2.3 at G7, 5.1 at G8, 11 at G9, 21 for the sets), so a higher grade is a real step up and a level above it steeper still */
+/** The flat stats of a cell grown by the late-game tail of the item level its grade starts at (`levelTail`: 1 for G1-G6, 2.3 at G7, 5.1 at G8, 11 at G9, 1-2.6 for the sets, which start at their boss's level), so a higher grade is a real step up and a level above it steeper still */
 const withTail = (grade: Grade, stats: ItemStats): ItemStats => {
 	const tail = levelTail(GRADE_INFO[grade].levels[0]);
 	if (tail === 1) return stats;
@@ -320,7 +324,7 @@ const cell = (grade: Grade, key: LadderCell, name: string, slot: NonNullable<Ite
 		...(iconOf.get(id) ? { icon: iconOf.get(id) as PixelIconName } : {}),
 		...(set ? { set } : {}),
 		...(weaponType ? { weaponType } : {}),
-		description: signature ? signature.description : `${info.label} grade, placeholder numbers.`,
+		description: signature ? signature.description : isSpecial(grade) ? `Part of the ${info.label} set.` : `${info.label} grade, placeholder numbers.`,
 	});
 	generated.push({ ...def, allowedRarities: [...gradeOwnedRarities(grade)], dropLevels: gradeLevels(grade), dropRarities: gradeRarities(grade) });
 };

@@ -12,11 +12,12 @@ import { bossClockSec } from '../../src/lib/offline/winChance';
 import { effectiveTileDiscount } from '../../src/utils/game/rebirth';
 import { calculateResourceBreakdown } from '../../src/utils/game/income';
 import { api, freshGame } from '../helpers';
+import { withSetBonus } from '../setBonus';
 import type { Equipment, EquipmentSlot } from '../../src/types/game';
 
 // IDL-176: the economy stats of the ladder's gear. Build Speed (hands, chest), Tile Discount (cape, neck) and Boss Timer (head, shoulder) are fixed base stats from G4 on, each total capped where it is read.
 
-const worn = (grade: 'G3' | 'G4' | 'G6' | 'S3'): Equipment => {
+const worn = (grade: 'G3' | 'G4' | 'G6'): Equipment => {
 	const eq: Equipment = {};
 	const cells: [EquipmentSlot, keyof (typeof LADDER)['G4']][] = [
 		['head', 'head'],
@@ -29,6 +30,9 @@ const worn = (grade: 'G3' | 'G4' | 'G6' | 'S3'): Equipment => {
 	for (const [slot, cell] of cells) eq[slot] = plainItem(LADDER[grade][cell]!);
 	return eq;
 };
+/** Gear past every cap: the G6 row (six Obsidian pieces) with a set bonus that adds far more than any cap (the sets' own pieces stopped overshooting once they dropped at their boss's level) */
+const OVER = { buildSpeed: 100, tileDiscount: 100, bossTimer: 100, farmYield: 100 };
+const overCap = <T>(fn: (eq: Equipment) => T): T => withSetBonus('obsidian', 6, OVER, () => fn(worn('G6')));
 const stat = (id: string, key: 'buildSpeed' | 'farmYield' | 'tileDiscount' | 'bossTimer') => ITEM_CATALOG[id]?.stats?.[key] ?? 0;
 
 test('the ladder gives each stat to its slots from G4 on, and G3 and below stay without them', () => {
@@ -46,8 +50,10 @@ test('Build Speed joins the build time bucket and stops at its cap', () => {
 	assert.equal(gearBuildTimePct({}), 0);
 	const g6 = gearBuildTimePct(worn('G6'));
 	assert.ok(g6 > 0 && g6 < STAT_RULES.buildSpeedCap, `G6 gives ${g6} %`);
-	assert.ok(aggregateStats(worn('S3')).buildSpeed > STAT_RULES.buildSpeedCap, 'the top set overshoots the cap');
-	assert.equal(gearBuildTimePct(worn('S3')), STAT_RULES.buildSpeedCap);
+	overCap((eq) => {
+		assert.ok(aggregateStats(eq).buildSpeed > STAT_RULES.buildSpeedCap, 'the gear overshoots the cap');
+		assert.equal(gearBuildTimePct(eq), STAT_RULES.buildSpeedCap);
+	});
 });
 
 test('Tile Discount adds to the tile discount, under its gear cap and the tile discount cap', () => {
@@ -57,7 +63,7 @@ test('Tile Discount adds to the tile discount, under its gear cap and the tile d
 	const withGear = effectiveTileDiscount(stats, undefined, undefined, undefined, worn('G6'));
 	assert.ok(withGear > base, 'worn gear lowers the price');
 	assert.equal(withGear - base, gearTileDiscountPct(worn('G6')));
-	assert.equal(gearTileDiscountPct(worn('S3')), STAT_RULES.tileDiscountGearCap);
+	overCap((eq) => assert.equal(gearTileDiscountPct(eq), STAT_RULES.tileDiscountGearCap));
 	assert.equal(gearTileDiscountPct(undefined), 0);
 });
 
@@ -67,8 +73,7 @@ test('Boss Timer reaches the profile, the fight clock and the win estimate, and 
 	assert.equal('bossTimerSec' in plain, false, 'no gear, no new field');
 	const profile = playerProfile(core(worn('G6')));
 	assert.equal(profile.bossTimerSec, gearBossTimerSec(worn('G6')));
-	assert.equal(gearBossTimerSec(worn('S3')), Math.min(STAT_RULES.bossTimerCapSec, aggregateStats(worn('S3')).bossTimer));
-	assert.ok(gearBossTimerSec(worn('S3')) <= STAT_RULES.bossTimerCapSec);
+	overCap((eq) => assert.equal(gearBossTimerSec(eq), STAT_RULES.bossTimerCapSec));
 	// a boss's clock is its own limit plus the seconds the gear adds; a monster with no clock has none
 	assert.equal(bossClockSec('bossGreatAuroch', { bossTimerSec: 5 })! - bossClockSec('bossGreatAuroch', {})!, 5);
 	assert.equal(bossClockSec('thistleBoar', { bossTimerSec: 5 }), undefined, 'a normal monster has no clock');
@@ -79,7 +84,7 @@ test('Farm Yield (hands) raises the farm products and nothing else, and stops at
 	assert.equal(stat(LADDER.G3.hands!, 'farmYield'), 0, 'G3 and below have none');
 	assert.equal(stat(LADDER.G6.chest!, 'farmYield'), 0, 'only the hands carry it');
 	assert.deepEqual(gearIncome({}), { incomePct: 0, farmYieldPct: 0 });
-	assert.equal(gearIncome(worn('S3')).farmYieldPct, Math.min(STAT_RULES.farmYieldCap, aggregateStats(worn('S3')).farmYield));
+	overCap((eq) => assert.equal(gearIncome(eq).farmYieldPct, STAT_RULES.farmYieldCap));
 	freshGame();
 	const s = api();
 	const at = (gear: Parameters<typeof calculateResourceBreakdown>[6]) =>
