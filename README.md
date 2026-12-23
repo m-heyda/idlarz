@@ -31,7 +31,7 @@ The game sits behind email/password login and **cannot be played without a worki
 
 1. Supabase → Authentication → Providers: Email on, **Confirm email off**.
 2. Database: on a **fresh** project run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor (profiles, cloud save and ledger tables, access rules, the atomic save function). A project with an older version runs the files in [`supabase/migrations/`](supabase/migrations) instead, **in this order**: `autosave_history_by_time.sql`, `offline_ledger.sql`, `combat_ledger.sql`, `inventory_ledger.sql`, and before deploying the code that needs them.
-3. Copy `.env.example` to `.env.local` and fill the variables below. On Vercel add the same ones as server-side env vars (no `NEXT_PUBLIC_`).
+3. Pull the Vercel Development variables using the steps below, or copy `.env.example` to `.env.local` and fill in the variables manually. Configure the same variables on Vercel as server-side env vars (no `NEXT_PUBLIC_`).
 4. Restart `npm run dev`. On localhost every browser key the game writes carries a `.dev` suffix (`src/lib/storageScope.ts`), so a dev session starts from a fresh local game and never touches a save of the real site; the account (cloud) save is the same wherever you sign in.
 
 | Variable | Needed for | If missing |
@@ -41,6 +41,21 @@ The game sits behind email/password login and **cannot be played without a worki
 | `LOOT_SECRET` (16+ characters, its own value for every deployment; generate one, never reuse a committed one) | sealing spawns, chests and fights | `/api/offline`, `/api/spawn`, `/api/chest` and `/api/fight` answer 503 `not_configured`; the game loads, but nothing spawns and the offline claim times out after 6 s |
 
 See the `@category Saves & Server` JSDoc (`grep -rn "@category Saves" src`).
+
+### Sync local development variables from Vercel
+
+With the [Vercel CLI](https://vercel.com/docs/cli) installed, run these from the checkout where you will run `npm run dev`:
+
+```bash
+vercel login
+vercel link
+npm run env:pull
+npm run dev
+```
+
+During `vercel link`, select the existing Vercel project connected to `m-heyda/idlarz`. The link is per checkout and is stored in the ignored `.vercel/` directory. `npm run env:pull` downloads the project's **Development** variables to the ignored `.env.development.local`, which Next.js gives precedence over `.env.local` in dev mode. Rerun the pull and restart the server after changing the variables in Vercel.
+
+Make sure Development has the full set of required variables listed above for the same development backend. Use that backend for account and cloud-save testing. Keep local credentials in ignored env files.
 
 ## Documentation
 

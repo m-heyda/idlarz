@@ -7,6 +7,7 @@
 	},
 	"scripts": {
 		"dev": "next dev",
+		"env:pull": "vercel env pull .env.development.local --environment=development",
 		"build": "next build",
 		"start": "next start",
 		"lint": "eslint . --max-warnings=0",
